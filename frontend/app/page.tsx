@@ -138,6 +138,33 @@ function selectedSitesFromReceipt(receipt: PaymentReceipt): SelectedSite[] {
   return receipt.sites.map((site) => ({ ...site, da: 0, dr: 0, traffic: 0, turnaround: '', recordId: null }));
 }
 
+function AnchorInputs({ sites, values, onSingle, onPerSite, singleValue, errorPrefix, errors, labelClass, inputClass, inputErrorClass }: {
+  sites: SelectedSite[]; values: Record<string, string>; onSingle: (value: string) => void;
+  onPerSite: (domain: string, value: string) => void; singleValue: string; errorPrefix: string;
+  errors: Record<string, string>; labelClass: string; inputClass: string; inputErrorClass: string;
+}) {
+  if (sites.length > 1) {
+    return (
+      <div className="space-y-3">
+        {sites.map((site) => (
+          <div key={site.domain}>
+            <label className={labelClass} htmlFor={`${errorPrefix}-${site.domain}`}>Anchor Text for {site.domain} *</label>
+            <input id={`${errorPrefix}-${site.domain}`} value={values[site.domain] || ''} onChange={(event) => onPerSite(site.domain, event.target.value)} placeholder='e.g. "best SEO tools"' className={errors[`anchor-${site.domain}`] ? inputErrorClass : inputClass} />
+            {errors[`anchor-${site.domain}`] && <p className="mt-1.5 text-[13px] text-[#26351F]">{errors[`anchor-${site.domain}`]}</p>}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div>
+      <label className={labelClass} htmlFor={`${errorPrefix}-single`}>Anchor Text *</label>
+      <input id={`${errorPrefix}-single`} value={singleValue} onChange={(event) => onSingle(event.target.value)} placeholder='e.g. "best SEO tools"' className={errors.anchor ? inputErrorClass : inputClass} />
+      {errors.anchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{errors.anchor}</p>}
+    </div>
+  );
+}
+
 declare global {
   interface Window { Stripe?: (key: string) => any; }
 }
@@ -820,29 +847,6 @@ export default function App() {
     );
   }
 
-  function AnchorInputs({ values, onSingle, onPerSite, singleValue, errorPrefix }: { values: Record<string, string>; onSingle: (v: string) => void; onPerSite: (domain: string, v: string) => void; singleValue: string; errorPrefix: string }) {
-    if (selected.length > 1) {
-      return (
-        <div className="space-y-3">
-          {selected.map((s) => (
-            <div key={s.domain}>
-              <label className={labelClass} htmlFor={`${errorPrefix}-${s.domain}`}>Anchor Text for {s.domain} *</label>
-              <input id={`${errorPrefix}-${s.domain}`} value={values[s.domain] || ''} onChange={(e) => onPerSite(s.domain, e.target.value)} placeholder='e.g. "best SEO tools"' className={articleErrors[`anchor-${s.domain}`] ? inputErrorClass : inputClass} />
-              {articleErrors[`anchor-${s.domain}`] && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors[`anchor-${s.domain}`]}</p>}
-            </div>
-          ))}
-        </div>
-      );
-    }
-    return (
-      <div>
-        <label className={labelClass} htmlFor={`${errorPrefix}-single`}>Anchor Text *</label>
-        <input id={`${errorPrefix}-single`} value={singleValue} onChange={(e) => onSingle(e.target.value)} placeholder='e.g. "best SEO tools"' className={articleErrors.anchor ? inputErrorClass : inputClass} />
-        {articleErrors.anchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.anchor}</p>}
-      </div>
-    );
-  }
-
   function PriceRows({ showExtras = true }: { showExtras?: boolean }) {
     return (
       <div className="space-y-2.5 text-sm">
@@ -1007,7 +1011,7 @@ export default function App() {
                           <div><label className={labelClass} htmlFor="req-primary">Primary Keyword *</label><input id="req-primary" value={reqPrimaryKeyword} onChange={(e) => setReqPrimaryKeyword(e.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.primaryKeyword ? inputErrorClass : inputClass} />{articleErrors.primaryKeyword && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.primaryKeyword}</p>}</div>
                           <div><label className={labelClass} htmlFor="req-secondary">Secondary Keywords</label><input id="req-secondary" value={reqSecondaryKeywords} onChange={(e) => setReqSecondaryKeywords(e.target.value)} placeholder="Comma separated" className={inputClass} /></div>
                           <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-target">Target URL *</label><input id="req-target" value={reqTargetUrl} onChange={(e) => setReqTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
-                          {selected.length > 0 && <div className="sm:col-span-2"><AnchorInputs values={reqPerSiteAnchor} onSingle={setReqAnchor} onPerSite={(d, v) => setReqPerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={reqAnchor} errorPrefix="req" /></div>}
+                          {selected.length > 0 && <div className="sm:col-span-2"><AnchorInputs sites={selected} values={reqPerSiteAnchor} onSingle={setReqAnchor} onPerSite={(d, v) => setReqPerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={reqAnchor} errorPrefix="req" errors={articleErrors} labelClass={labelClass} inputClass={inputClass} inputErrorClass={inputErrorClass} /></div>}
                           {packageQuantity > 0 && <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-package-anchor">Anchor Text for Package Links *</label><input id="req-package-anchor" value={packageAnchor} onChange={(event) => setPackageAnchor(event.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.packageAnchor ? inputErrorClass : inputClass} />{articleErrors.packageAnchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.packageAnchor}</p>}</div>}
                           <div><label className={labelClass} htmlFor="req-words">Word Count</label><select id="req-words" value={reqWordCount} disabled className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div>
                           <div><label className={labelClass} htmlFor="req-tone">Tone</label><select id="req-tone" value={reqTone} onChange={(e) => setReqTone(e.target.value)} className={selectClass}>{['Professional', 'Conversational', 'Informative', 'Sales'].map((t) => <option key={t}>{t}</option>)}</select></div>
@@ -1035,7 +1039,7 @@ export default function App() {
                         </div>
                       )}
                       <div><label className={labelClass} htmlFor="have-target">Target URL *</label><input id="have-target" value={haveTargetUrl} onChange={(e) => setHaveTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
-                      {selected.length > 0 && <AnchorInputs values={havePerSiteAnchor} onSingle={setHaveAnchor} onPerSite={(d, v) => setHavePerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={haveAnchor} errorPrefix="have" />}
+                      {selected.length > 0 && <AnchorInputs sites={selected} values={havePerSiteAnchor} onSingle={setHaveAnchor} onPerSite={(d, v) => setHavePerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={haveAnchor} errorPrefix="have" errors={articleErrors} labelClass={labelClass} inputClass={inputClass} inputErrorClass={inputErrorClass} />}
                       {packageQuantity > 0 && <div><label className={labelClass} htmlFor="have-package-anchor">Anchor Text for Package Links *</label><input id="have-package-anchor" value={packageAnchor} onChange={(event) => setPackageAnchor(event.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.packageAnchor ? inputErrorClass : inputClass} />{articleErrors.packageAnchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.packageAnchor}</p>}</div>}
                       <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]">
                         <input type="checkbox" checked={haveUnique} onChange={(e) => setHaveUnique(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
