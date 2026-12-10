@@ -782,7 +782,7 @@ export default function App() {
           id={id}
           value={search}
           onChange={(e) => applyFilter(() => setSearch(e.target.value))}
-          placeholder="Search by domain, e.g. techdailyhub.com"
+          placeholder={compact ? 'Search sites…' : 'Search by domain'}
           className={`w-full rounded-full border border-[#E7E8D9] bg-white text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere] ${compact ? 'py-2.5 pl-10 pr-9' : 'py-2.5 pl-10 pr-9'}`}
         />
         {search && (
@@ -876,9 +876,9 @@ export default function App() {
     : `${selected.length > 1 ? selected.map((s) => `${s.domain}: ${havePerSiteAnchor[s.domain] || '—'}`).join(' · ') : (selected.length === 1 ? haveAnchor || '—' : '')}${packageQuantity > 0 ? `${selected.length > 0 ? ' · ' : ''}Package: ${packageAnchor || '—'}` : ''}`;
 
   return (
-    <div data-safe-area-inset-root className="min-h-screen bg-white text-[#26351F]" style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}>
+    <div data-safe-area-inset-root className="min-h-screen bg-white text-[#26351F]" style={{ boxSizing: 'border-box', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       {toast && (
-        <div key={toast.id} role="status" className="animate-fade-in fixed right-4 z-[60] flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-sm font-medium text-[#26351F] shadow-[0_8px_30px_rgba(38,53,31,0.08)]" style={{ top: 'calc(var(--safe-area-inset-top) + 80px)' }}>
+        <div key={toast.id} role="status" className="animate-fade-in fixed right-4 z-[60] flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-sm font-medium text-[#26351F] shadow-[0_8px_30px_rgba(38,53,31,0.08)]" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 80px)' }}>
           <CheckCircle2 size={16} className="shrink-0 text-[#4F7D32]" /> <span className="[overflow-wrap:anywhere]">{toast.text}</span>
         </div>
       )}
@@ -886,11 +886,11 @@ export default function App() {
       {/* ============ CHECKOUT VIEW ============ */}
       {view === 'checkout' && (
         <div className="bg-white">
-          <header data-safe-area-sticky-top className="sticky z-40 border-b border-[#E7E8D9] bg-white/95 backdrop-blur" style={{ top: 'var(--safe-area-inset-top)' }}>
+          <header data-safe-area-sticky-top className="sticky z-40 border-b border-[#E7E8D9] bg-white/95 backdrop-blur" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
-              <button onClick={() => { if (paidReceipt) { showToast('Your payment is saved. Submit the order requirements to finish.'); return; } setActiveOrderId(''); setPaymentClientSecret(''); setView('marketplace'); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /> Back to Marketplace</button>
-              <span className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.02em] text-[#26351F]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-[13px] font-medium text-[#26351F]">Total <span className="font-semibold tabular-nums">${checkoutTotal}</span></span>
+              <button onClick={() => { if (paidReceipt) { showToast('Your payment is saved. Submit the order requirements to finish.'); return; } setActiveOrderId(''); setPaymentClientSecret(''); setView('marketplace'); }} aria-label="Back to Marketplace" title="Back to Marketplace" className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /><span className="hidden sm:inline">Back to Marketplace</span></button>
+              <span className="flex shrink-0 items-center gap-1.5 text-[16px] font-semibold tracking-[-0.02em] text-[#26351F] sm:gap-2 sm:text-[19px]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E8] px-2.5 py-2 text-[12px] font-medium text-[#26351F] sm:gap-2 sm:px-3.5 sm:text-[13px]">Total <span className="font-semibold tabular-nums">${checkoutTotal}</span></span>
             </div>
           </header>
 
@@ -1069,7 +1069,7 @@ export default function App() {
       )}
 
       {view === 'checkout' && stripeModalOpen && paymentClientSecret && paymentConfig?.stripePublishableKey && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#26351F]/55 p-4 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={() => { if (!placing) setStripeModalOpen(false); }}>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#26351F]/55 p-4 pt-[max(1rem,env(safe-area-inset-top,0px))]" onClick={() => { if (!placing) setStripeModalOpen(false); }}>
           <section className="my-auto w-full max-w-md rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_24px_80px_rgba(20,30,15,0.25)] sm:p-6" role="dialog" aria-modal="true" aria-labelledby="stripe-payment-title" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
               <div><h2 id="stripe-payment-title" className="text-xl font-semibold text-[#26351F]">Card payment</h2><p className="mt-1 text-sm text-[#59624D]">Enter your card details securely with Stripe.</p></div>
@@ -1113,7 +1113,7 @@ export default function App() {
       {/* ============ MARKETPLACE (hidden during checkout / thank you) ============ */}
       {view === 'marketplace' && (
         <>
-          <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white/95 backdrop-blur transition-all duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_8px_24px_rgba(38,53,31,0.04)]' : 'border-transparent'}`} style={{ top: 'var(--safe-area-inset-top)' }}>
+          <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white/95 backdrop-blur transition-all duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_8px_24px_rgba(38,53,31,0.04)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
               <a href="#home" className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
                 <span className="text-[19px] font-semibold tracking-[-0.02em] text-[#26351F]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span></span>
@@ -1127,7 +1127,7 @@ export default function App() {
                 <a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a>
               </nav>
               <div className="flex items-center gap-2">
-                <a href="#marketplace" className={`${primaryBtn} hidden !px-4 !py-2.5 !text-[13px] sm:inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
+                <a href="#marketplace" className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
                 <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
               </div>
             </div>
@@ -1145,7 +1145,7 @@ export default function App() {
             )}
           </header>
 
-          <main id="home" className="pb-24">
+          <main id="home" className={hasOrderItems ? 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-24'}>
             {lastPaidOrder && <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
             <section className="bg-white">
               <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
@@ -1246,7 +1246,7 @@ export default function App() {
                 </div>
                 <FilterPanel prefix="desk" />
               </div>
-              <div data-safe-area-sticky-top className="sticky z-30 -mx-4 mt-6 border-y border-[#E7E8D9] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6" style={{ top: 'calc(var(--safe-area-inset-top) + 68px)' }}>
+              <div data-safe-area-sticky-top className="sticky z-30 -mx-4 mt-6 border-y border-[#E7E8D9] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 68px)' }}>
                 <div className="flex items-center gap-2">
                   <button onClick={() => setFiltersOpen(true)} className={`${secondaryBtn} !px-4 !py-2.5 !text-[13px] md:hidden`}><SlidersHorizontal size={14} /> Filters {activePills.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#4F7D32] px-1 text-[11px] font-medium text-white tabular-nums">{activePills.length}</span>}</button>
                   <div className="min-w-0 flex-1"><SearchField id="sticky-search" compact /></div>
@@ -1400,10 +1400,10 @@ export default function App() {
 
       {/* SELECTED BAR — marketplace only */}
       {view === 'marketplace' && hasOrderItems && (
-        <div className="animate-slide-up fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-4">
-          <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#E7E8D9] bg-white py-2.5 pl-5 pr-2.5 shadow-[0_8px_30px_rgba(38,53,31,0.06)]">
-            <p className="flex items-center gap-2.5 text-sm font-medium text-[#26351F]"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><ShoppingCart size={15} /></span><span><span className="tabular-nums">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} selected</span> <span className="text-[#6D775F]">•</span> Total <span className="font-semibold tabular-nums">${baseSubtotal}</span></span></p>
-            <div className="flex items-center gap-1">
+        <div className="animate-slide-up fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] sm:px-6 sm:pb-4">
+          <div className="mx-auto flex max-w-[720px] flex-col gap-2 rounded-2xl border border-[#E7E8D9] bg-white p-3 shadow-[0_8px_30px_rgba(38,53,31,0.06)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:rounded-full sm:py-2.5 sm:pl-5 sm:pr-2.5">
+            <p className="flex w-full min-w-0 items-center justify-between gap-2 text-xs font-medium text-[#26351F] sm:w-auto sm:justify-start sm:gap-2.5 sm:text-sm"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><ShoppingCart size={15} /></span><span className="min-w-0"><span className="tabular-nums">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} selected</span> <span className="text-[#6D775F]">•</span> Total <span className="font-semibold tabular-nums">${baseSubtotal}</span></span></p>
+            <div className="flex w-full items-center justify-end gap-1 sm:w-auto">
               <button onClick={clearSelection} disabled={bulkBusy} className="cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] disabled:opacity-60">Clear</button>
               <button onClick={openCheckout} disabled={!hasOrderItems} className={`${primaryBtn} !px-5 !py-2.5 !text-[13px]`}>View Order <ArrowUpRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
             </div>
@@ -1412,7 +1412,7 @@ export default function App() {
       )}
 
       {filtersOpen && view === 'marketplace' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,var(--safe-area-inset-top))] pb-4" onClick={() => setFiltersOpen(false)}>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]" onClick={() => setFiltersOpen(false)}>
           <div className="flex min-h-full items-end justify-center sm:items-center">
             <div className="w-full max-w-lg rounded-t-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.06)] sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Filters">
               <div className="mb-5 flex items-start justify-between"><div><h2 className="text-lg font-semibold text-[#26351F]">Filters</h2><p className="text-sm text-[#59624D]"><span className="tabular-nums">{filtered.length}</span> sites • <span className="tabular-nums">{selected.length}</span> selected</p></div><button onClick={() => setFiltersOpen(false)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close filters"><X size={16} /></button></div>
@@ -1424,7 +1424,7 @@ export default function App() {
       )}
 
       {detailSite && view === 'marketplace' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={closeDetail}>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)]" onClick={closeDetail}>
           <div className="flex min-h-full items-stretch justify-end">
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
               <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]"><span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[#4F7D32]">{detailSite.category}</span> Do-Follow</p><h2 className="mt-2 text-lg font-semibold text-[#26351F] [overflow-wrap:anywhere]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
@@ -1441,7 +1441,7 @@ export default function App() {
       )}
 
       {drawerOpen && view === 'marketplace' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={() => setDrawerOpen(false)}>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)]" onClick={() => setDrawerOpen(false)}>
           <div className="flex min-h-full items-stretch justify-end">
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Selected sites">
               <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div><h2 className="text-lg font-semibold text-[#26351F]">Selected sites</h2><p className="text-sm text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} in your selection</p></div><button onClick={() => setDrawerOpen(false)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close selected sites"><X size={16} /></button></div>
