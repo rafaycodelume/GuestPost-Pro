@@ -5,14 +5,17 @@ if (currency !== "USD") throw new Error("This marketplace is priced in USD. Set 
 
 export function getPaymentConfig() {
   const stripeKey = process.env.STRIPE_SECRET_KEY ?? "";
+  const stripePublishableKey = process.env.STRIPE_PUBLISHABLE_KEY ?? "";
+  const stripeTestMode = stripeKey.startsWith("sk_test_") && stripePublishableKey.startsWith("pk_test_");
+  const stripeLiveMode = stripeKey.startsWith("sk_live_") && stripePublishableKey.startsWith("pk_live_");
   const paypalSandbox = process.env.PAYPAL_ENVIRONMENT !== "live";
   const livePaymentsEnabled = process.env.PAYMENTS_LIVE_ENABLED === "true";
   return {
     currency,
-    stripe: Boolean(stripeKey && process.env.STRIPE_PUBLISHABLE_KEY && process.env.STRIPE_WEBHOOK_SECRET && (!stripeKey.startsWith("sk_live_") || livePaymentsEnabled)),
-    stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY ?? "",
+    stripe: Boolean(stripeTestMode || (stripeLiveMode && process.env.STRIPE_WEBHOOK_SECRET && livePaymentsEnabled)),
+    stripePublishableKey,
     paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && (paypalSandbox || livePaymentsEnabled)),
-    stripeTestMode: stripeKey.startsWith("sk_test_"),
+    stripeTestMode,
     paypalSandbox,
   };
 }
@@ -29,7 +32,10 @@ function amountMinor(amount) {
 
 export async function createStripePaymentIntent(order) {
   const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret || !process.env.STRIPE_PUBLISHABLE_KEY || !process.env.STRIPE_WEBHOOK_SECRET) throw new Error("Stripe needs STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY and STRIPE_WEBHOOK_SECRET in Render.");
+  const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY ?? "";
+  const stripeTestMode = secret?.startsWith("sk_test_") && publishableKey.startsWith("pk_test_");
+  if (!secret || !publishableKey || (!process.env.STRIPE_WEBHOOK_SECRET && !stripeTestMode)) throw new Error("Stripe needs matching test keys for testing, or matching live keys plus a webhook secret for live payments.");
+  if (secret.startsWith("sk_test_") !== publishableKey.startsWith("pk_test_")) throw new Error("Stripe publishable and secret keys must both use the same test or live mode.");
   if (secret.startsWith("sk_live_") && process.env.PAYMENTS_LIVE_ENABLED !== "true") throw new Error("Live payments are disabled. Set PAYMENTS_LIVE_ENABLED=true only after live setup is ready.");
   const body = new URLSearchParams({
     amount: String(amountMinor(order.value.total)),
