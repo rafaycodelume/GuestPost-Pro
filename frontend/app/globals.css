@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  --surface: #FFFFFF;
+  --surface-muted: #FFFDF7;
+  --ink: #26351F;
+  --ink-deep: #26351F;
+  --ink-muted: #59624D;
+  --ink-light: #6D775F;
+  --primary: #4F7D32;
+  --primary-hover: #F5B52E;
+  --primary-ink: #FFFFFF;
+  --gold: #FFD16A;
+  --highlight: #FFD16A;
+  --secondary: #F5B52E;
+  --surface-warm: #FFF8E8;
+  --border: #E7E8D9;
+  --border-soft: #F3F3E8;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif; }
+a { color: inherit; }
+button, input, select { font: inherit; }
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236D775F' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+}
+::selection { background: #FFD16A; color: #26351F; }
+
+.gp-primary-button,
+.gp-primary-button:visited,
+.gp-primary-button:hover,
+.gp-primary-button:focus-visible {
+  color: var(--primary-ink) !important;
+  -webkit-text-fill-color: var(--primary-ink);
+}
+
+.gp-primary-button * {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+.gp-primary-button:hover,
+.gp-primary-button:hover * {
+  color: #26351F !important;
+  -webkit-text-fill-color: #26351F;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up { animation: slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fade-in 0.35s ease both; }
+
+.minimal-scroll { scrollbar-width: thin; scrollbar-color: #D9E1CC #FFF8E8; }
+.minimal-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+.minimal-scroll::-webkit-scrollbar-track { background: #FFF8E8; border-radius: 999px; }
+.minimal-scroll::-webkit-scrollbar-thumb { background: #D9E1CC; border-radius: 999px; }
+
+.serif-accent { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 500; }

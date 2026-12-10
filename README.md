@@ -1,0 +1,79 @@
+# GuestPost Pro
+
+GuestPost Pro is a guest-post publishing marketplace. Customers browse publishers by category, authority, traffic, delivery time and price; save sites to a private selection; then submit an order with their contact, target URL and article requirements.
+
+## Project layout
+
+```text
+frontend/       Next.js App Router website and customer checkout
+  app/          Page, shared layout and Tailwind styles
+  lib/api.ts    Typed browser API client
+backend/        Express 5 REST API
+  src/server.js HTTP routes and request validation
+  src/store.js  Local JSON persistence for the starter setup
+  src/sites.js  Server-owned marketplace catalog and prices
+  data/         Local persisted data (ignored by Git)
+```
+
+The backend owns the publisher catalog and verifies selection prices and order totals. Each browser receives a random session ID; selections and orders are scoped to that ID. The catalog is sample marketplace data: replace it with real publisher inventory before accepting live payments. Local development can use the JSON store; production requires PostgreSQL through `DATABASE_URL`.
+
+## Run locally
+
+Requirements: Node.js 20.9 or later.
+
+1. Install dependencies from the project root: `npm install`
+2. Start both apps: `npm run dev`
+3. Open [http://localhost:3000](http://localhost:3000). The API health check is at [http://localhost:4000/api/health](http://localhost:4000/api/health).
+
+The frontend defaults to `http://localhost:4000/api`. Copy `frontend/.env.example` to `frontend/.env.local` to change `NEXT_PUBLIC_API_URL`. Copy `backend/.env.example` to `backend/.env` and set the payment credentials there; never put secret keys in frontend files or commit them. Set `FRONTEND_URL` to the exact URL the customer uses (for example, `http://localhost:3001` if Next.js selected port 3001).
+
+## Stripe and PayPal checkout
+
+The backend creates Stripe Checkout Sessions and PayPal Orders, validates the amount against its own catalog, and marks orders paid only after provider confirmation. Stripe completion is handled by both a signed webhook and a server-side session verification. PayPal payment is captured server-side after the buyer returns from approval.
+
+1. Use provider **test/sandbox** credentials first. Put `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID`, and `PAYPAL_CLIENT_SECRET` in `backend/.env`. Leave `PAYPAL_ENVIRONMENT=sandbox` while testing. The website only shows a method once its required backend credentials are set.
+2. In Stripe, configure a webhook endpoint at `https://YOUR_API_HOST/api/webhooks/stripe` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`; put its signing secret in `STRIPE_WEBHOOK_SECRET`. For local testing, forward Stripe CLI events to `http://localhost:4000/api/webhooks/stripe` and use the CLI's signing secret.
+3. Restart the backend after changing `.env`. This catalog is priced in USD, so keep `PAYMENT_CURRENCY=USD` and configure both provider accounts for USD checkout.
+4. Before live mode, replace the sample publisher catalog, deploy both apps with HTTPS, set the production `FRONTEND_URL`, and use the live provider credentials/webhook secret. Live keys and PayPal's live environment stay disabled until `PAYMENTS_LIVE_ENABLED=true` is explicitly set. The current integration collects buyer payment only. It does not split funds or pay publishers; automatic marketplace payouts need a provider platform account, seller onboarding, and payout configuration.
+
+## Deploy: Vercel + Render + PostgreSQL
+
+The root `render.yaml` is a Render Blueprint for the Express API and a PostgreSQL database in Singapore, colocated to use Render's private database connection. The database plan in that file is paid; review Render's current pricing and choose the region/plan before applying the Blueprint.
+
+1. Push the repository to GitHub/GitLab and import it into Render as a Blueprint. Set `FRONTEND_URL` to your final Vercel URL and `FRONTEND_ORIGIN` to the allowed Vercel origin(s), comma separated. Keep payment secrets in Render's environment settings, not Git.
+2. Create the Vercel project from the same repository. Set Root Directory to `frontend`, enable **Include source files outside of the Root Directory in the Build Step** (the npm workspace and lockfile are at the repo root), and set `NEXT_PUBLIC_API_URL` to `https://YOUR-RENDER-SERVICE.onrender.com/api` for Production, Preview, and Development as needed.
+3. Deploy the API and confirm `https://YOUR-RENDER-SERVICE.onrender.com/api/health` returns `status: ok`. Then deploy the frontend and test it against that API.
+4. The Render app runs `initializeStore()` before listening. With `DATABASE_URL`, it creates indexed `marketplace_selections` and `marketplace_orders` tables and persists there. `backend/data/records.json` is gitignored, so if it has local records, migrate before deploying: set the new database's **External** URL in your local `backend/.env` and start the backend while the database is empty; startup imports those records once. Then put Render's **Internal** URL in the Render service environment. If your database already contains rows, the importer will not overwrite them. Keep the Render app and database in the same region; Render recommends the internal URL for same-region services.
+
+## Admin orders and completion email
+
+Open `/orders` on the deployed frontend. The API only returns paid orders after admin authentication; new paid orders start with fulfillment status `pending`. Set `ADMIN_PASSWORD` (at least 12 characters) and a unique random `ADMIN_TOKEN_SECRET` (at least 32 characters) in the backend environment. The dashboard uses a short-lived bearer token held in the current browser session; it is not stored in frontend source or a public environment variable.
+
+To email a customer when an order is complete, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` on Render. In the order detail, change the status and use **Mark complete & email customer**; the message box can contain the publication URLs or report details. The dashboard records the email sent time and allows an admin to send it again if needed. SMTP credentials and the admin password must remain backend-only.
+
+Vercel's Root Directory isolation and the Render database's internal connection URL are documented in their official deployment guides: [Vercel monorepos](https://vercel.com/docs/monorepos/monorepo-faq) and [Render Postgres connections](https://render.com/docs/postgresql-creating-connecting).
+
+For separate development, use `npm run dev:frontend` and `npm run dev:backend` from the project root. From inside `backend/`, use `npm run dev` (or `npm run dev:backend`). `node server.js` also works from the backend folder. Build the website with `npm run build`; run production services with `npm start` after the build.
+
+## API outline
+
+All API responses use `{ "data": ... }`; errors use `{ "error": "..." }`.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service health |
+| `GET` | `/api/sites` | Public marketplace catalog |
+| `GET` | `/api/selections` | Current browser's saved sites |
+| `POST` | `/api/selections` | Save a site from the catalog |
+| `DELETE` | `/api/selections/:id` | Remove one saved site |
+| `GET` | `/api/payments/config` | Show configured payment methods and currency |
+| `POST` | `/api/payments/checkout` | Validate order and create provider checkout |
+| `GET` | `/api/payments/stripe/:sessionId` | Verify Stripe payment and return receipt |
+| `POST` | `/api/payments/paypal/capture` | Capture PayPal order and return receipt |
+| `POST` | `/api/webhooks/stripe` | Verify Stripe payment events |
+
+Selection and order routes require the frontend's `X-Session-Id` header. Order creation also requires an `Idempotency-Key` header.
+
+## Production follow-up
+
+When running locally without `DATABASE_URL`, the backend writes a JSON data file; with `DATABASE_URL`, it uses PostgreSQL. Customer contact details and submitted article content are stored in the order record. Before handling real customers, set retention/access controls, deploy the API behind HTTPS, use live provider credentials only after the catalog is real, and replace the sample publisher data. Automatic publisher payouts are not part of this buyer checkout integration.

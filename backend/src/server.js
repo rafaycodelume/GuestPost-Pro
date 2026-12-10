@@ -1,0 +1,439 @@
+import "dotenv/config";
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import { z } from "zod";
+import {
+  closeStore,
+  createOwnerSelection,
+  createPendingOrder,
+  deleteOwnerSelection,
+  getOwnerOrderByPayment,
+  getAdminOrderById,
+  initializeStore,
+  listAdminOrders,
+  listOwnerSelections,
+  markOrderPaid,
+  markOrderPaymentFailed,
+  recordOrderCompletionEmail,
+  updateAdminOrderStatus,
+  updateOrderPaymentReference,
+} from "./store.js";
+import { isEmailConfigured, sendOrderCompletionEmail } from "./mailer.js";
+import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
+import { SITES } from "./sites.js";
+import {
+  amountMinor,
+  capturePayPalOrder,
+  createPayPalCheckout,
+  createStripeCheckout,
+  getPaymentConfig,
+  paymentCurrency,
+  retrieveStripeCheckout,
+  verifyStripeWebhook,
+} from "./payments.js";
+
+const app = express();
+app.set("trust proxy", 1);
+const port = Number(process.env.PORT) || 4000;
+const allowedOrigins = new Set(
+  (process.env.FRONTEND_ORIGIN ?? "http://localhost:3000,http://localhost:3001")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+
+function isLocalFrontendOrigin(origin) {
+  if (process.env.NODE_ENV === "production") return false;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== "http:" || !["3000", "3001"].includes(url.port)) return false;
+    const host = url.hostname.replace(/^\[|\]$/g, "");
+    return host === "localhost" || host === "::1" || host === "127.0.0.1" ||
+      /^10(?:\.\d{1,3}){3}$/.test(host) ||
+      /^192\.168(?:\.\d{1,3}){2}$/.test(host) ||
+      /^172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}$/.test(host);
+  } catch {
+    return false;
+  }
+}
+
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin) || isLocalFrontendOrigin(origin)) return callback(null, true);
+      callback(new Error("This origin is not allowed to access the API."));
+    },
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Idempotency-Key", "X-Session-Id", "Authorization"],
+  }),
+);
+app.post("/api/webhooks/stripe", express.raw({ type: "application/json", limit: "1mb" }), async (req, res) => {
+  const event = verifyStripeWebhook(req.get("stripe-signature"), req.body);
+  if (!event) return res.status(400).json({ error: "Invalid Stripe webhook signature." });
+  if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
+    const session = event.data?.object;
+    if (session?.payment_status === "paid") {
+      const result = await markOrderPaid("Stripe", session.id, session.metadata?.orderId, session.amount_total, session.currency, amountMinor, paymentCurrency);
+      if (!result) return res.status(400).json({ error: "The Stripe session does not match a pending order." });
+    }
+  }
+  return res.json({ received: true });
+});
+
+app.use(express.json({ limit: "1mb" }));
+
+const sessionSchema = z.string().uuid();
+const emailSchema = z.string().trim().email().max(254);
+const requiredName = z.string().trim().min(1).max(160);
+const optionalText = z.string().max(100_000).optional().default("");
+
+function getSession(req, res) {
+  const parsed = sessionSchema.safeParse(req.get("x-session-id"));
+  if (!parsed.success) {
+    res.status(400).json({ error: "A valid browser session is required." });
+    return null;
+  }
+  return parsed.data;
+}
+
+function sendError(res, error) {
+  if (error?.name === "ZodError") {
+    return res.status(400).json({ error: "Please check the submitted details.", details: error.issues });
+  }
+  if (error?.message === "This origin is not allowed to access the API.") {
+    return res.status(403).json({ error: error.message });
+  }
+  console.error(error);
+  return res.status(500).json({ error: "The request could not be completed." });
+}
+
+const selectionInput = z.object({ site: z.object({ domain: z.string().trim().min(3).max(253) }) });
+
+const orderInput = z.object({
+  orderId: z.string().regex(/^GP-\d{5}$/),
+  email: emailSchema,
+  fullName: requiredName,
+  contact: z.string().trim().min(3).max(80),
+  website: z.string().trim().min(1).max(2048),
+  brand: z.string().max(160).optional().default(""),
+  sites: z.array(z.object({ domain: z.string().trim().min(3).max(253) })).min(1).max(100),
+  subtotal: z.number().int().nonnegative(),
+  articleWriting: z.number().int().nonnegative(),
+  wordExtra: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+  articleChoice: z.enum(["Need writing", "Have article"]),
+  payment: z.enum(["Stripe", "PayPal"]),
+  articleMethod: z.enum(["text", "link"]).nullable().optional(),
+  topic: optionalText,
+  primaryKeyword: optionalText,
+  secondaryKeywords: optionalText,
+  targetUrl: optionalText,
+  anchors: z.record(z.string(), z.string()).optional().default({}),
+  wordCount: z.string().max(80).nullable().optional(),
+  tone: z.string().max(80).nullable().optional(),
+  instructions: optionalText,
+  articleText: optionalText,
+  articleLink: z.string().max(2048).optional().default(""),
+});
+
+const sitesByDomain = new Map(SITES.map((site) => [site.domain.toLowerCase(), site]));
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", service: "guestpost-pro-api" });
+});
+
+app.get("/api/payments/config", (_req, res) => res.json({ data: getPaymentConfig() }));
+
+const adminLoginSchema = z.object({ password: z.string().min(1).max(256) });
+const adminStatusSchema = z.object({
+  status: z.enum(["pending", "in_progress", "completed", "cancelled"]),
+  message: z.string().max(10_000).optional().default(""),
+});
+const adminEmailSchema = z.object({ message: z.string().max(10_000).optional().default("") });
+const adminLoginAttempts = new Map();
+
+function adminLoginAllowed(ip) {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const current = adminLoginAttempts.get(ip);
+  if (!current || current.expiresAt <= now) {
+    adminLoginAttempts.set(ip, { count: 1, expiresAt: now + windowMs });
+    return true;
+  }
+  current.count += 1;
+  return current.count <= 8;
+}
+
+function requireAdmin(req, res) {
+  const authorization = req.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!verifyAdminToken(token)) {
+    res.status(401).json({ error: "Admin sign-in is required." });
+    return false;
+  }
+  return true;
+}
+
+function adminOrderResponse(record) {
+  return {
+    id: record.id,
+    order: record.value,
+    payment: record.payment,
+    status: record.fulfillmentStatus ?? "pending",
+    message: record.completionMessage ?? "",
+    createdAt: record.createdAt,
+    completedAt: record.completedAt ?? null,
+    completionEmailSentAt: record.completionEmailSentAt ?? null,
+  };
+}
+
+app.post("/api/admin/login", (req, res) => {
+  const parsed = adminLoginSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter your admin password." });
+  if (!isAdminAuthConfigured()) return res.status(503).json({ error: "Admin login is not configured on the backend." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!adminLoginAllowed(ip)) return res.status(429).json({ error: "Too many sign-in attempts. Try again in 15 minutes." });
+  if (!verifyAdminPassword(parsed.data.password)) return res.status(401).json({ error: "The admin password is incorrect." });
+  adminLoginAttempts.delete(ip);
+  return res.json({ data: { token: issueAdminToken(), expiresIn: 8 * 60 * 60 } });
+});
+
+app.get("/api/admin/orders", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const requestedStatus = req.query.status === "all" || !req.query.status ? null : req.query.status;
+  if (requestedStatus && !["pending", "in_progress", "completed", "cancelled"].includes(requestedStatus)) {
+    return res.status(400).json({ error: "Choose a valid order status filter." });
+  }
+  try {
+    const records = await listAdminOrders(requestedStatus);
+    return res.json({ data: { orders: records.map(adminOrderResponse), emailConfigured: isEmailConfigured() } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.patch("/api/admin/orders/:id", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const id = z.string().uuid().safeParse(req.params.id);
+  const parsed = adminStatusSchema.safeParse(req.body);
+  if (!id.success || !parsed.success) return res.status(400).json({ error: "Check the order status and message." });
+  try {
+    const record = await updateAdminOrderStatus(id.data, parsed.data.status, parsed.data.message.trim());
+    if (!record) return res.status(404).json({ error: "Paid order not found." });
+    return res.json({ data: { order: adminOrderResponse(record), emailConfigured: isEmailConfigured() } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.post("/api/admin/orders/:id/email", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const id = z.string().uuid().safeParse(req.params.id);
+  const parsed = adminEmailSchema.safeParse(req.body);
+  if (!id.success || !parsed.success) return res.status(400).json({ error: "Check the completion message." });
+  if (!isEmailConfigured()) return res.status(503).json({ error: "Customer email is not configured. Add SMTP settings to Render first." });
+  try {
+    const order = await getAdminOrderById(id.data);
+    if (!order) return res.status(404).json({ error: "Paid order not found." });
+    if (order.fulfillmentStatus !== "completed") return res.status(409).json({ error: "Mark the order completed before emailing the customer." });
+    const message = parsed.data.message.trim();
+    await sendOrderCompletionEmail(order, message);
+    const updated = await recordOrderCompletionEmail(id.data, message);
+    if (!updated) return res.status(409).json({ error: "Email was sent, but the order changed before the sent status was saved. Refresh this page." });
+    return res.json({ data: { order: adminOrderResponse(updated), emailConfigured: true } });
+  } catch (error) {
+    console.error("Order completion email failed:", error?.message ?? "unknown error");
+    return res.status(502).json({ error: "The customer email could not be sent. Check SMTP settings and try again." });
+  }
+});
+
+app.get("/api/sites", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=300");
+  res.json({ data: SITES });
+});
+
+app.get("/api/selections", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const records = (await listOwnerSelections(ownerId)).map(({ id, value }) => ({ id, value }));
+    return res.json({ data: { records } });
+  } catch (error) {
+    return sendError(res, error);
+  }
+});
+
+app.post("/api/selections", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const { site } = selectionInput.parse(req.body);
+    const catalogSite = sitesByDomain.get(site.domain.toLowerCase());
+    if (!catalogSite) return res.status(404).json({ error: "That site is not in the marketplace." });
+
+    const record = await createOwnerSelection(ownerId, {
+      domain: catalogSite.domain,
+      category: catalogSite.category,
+      price: catalogSite.price,
+      da: catalogSite.da,
+      dr: catalogSite.dr,
+      traffic: catalogSite.traffic,
+      turnaround: catalogSite.turnaround,
+    });
+    return res.status(201).json({ data: { id: record.id } });
+  } catch (error) {
+    return sendError(res, error);
+  }
+});
+
+app.delete("/api/selections/:id", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const removed = await deleteOwnerSelection(ownerId, req.params.id);
+    if (!removed) return res.status(404).json({ error: "That selection was not found." });
+    return res.json({ data: { id: req.params.id } });
+  } catch (error) {
+    return sendError(res, error);
+  }
+});
+
+app.post("/api/payments/checkout", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const order = orderInput.parse(req.body);
+    const idempotencyKey = req.get("idempotency-key");
+    if (!idempotencyKey || idempotencyKey.length > 120) {
+      return res.status(400).json({ error: "An idempotency key is required to place an order." });
+    }
+
+    const validation = validateOrder(order);
+    if (validation.error) return res.status(400).json({ error: validation.error });
+    const config = getPaymentConfig();
+    if ((order.payment === "Stripe" && !config.stripe) || (order.payment === "PayPal" && !config.paypal)) {
+      return res.status(503).json({ error: `${order.payment} is not configured on the backend yet.` });
+    }
+    const record = await createPendingOrder({
+      ownerId,
+      idempotencyKey,
+      domains: validation.domains,
+      value: { ...order, sites: validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category })) },
+    });
+    if (!record) return res.status(409).json({ error: "Please refresh your saved sites before checkout." });
+    if (record.payment?.status === "paid") return res.status(409).json({ error: "This order has already been paid." });
+    if (record.payment?.provider !== order.payment) return res.status(409).json({ error: "This order is already being checked out with another provider." });
+
+    try {
+      const checkout = order.payment === "Stripe"
+        ? await createStripeCheckout(record)
+        : await createPayPalCheckout(record);
+      await updateOrderPaymentReference(record.id, checkout.id);
+      return res.status(201).json({ data: { url: checkout.url } });
+    } catch (error) {
+      await markOrderPaymentFailed(record.id);
+      throw error;
+    }
+  } catch (error) {
+    return sendError(res, error);
+  }
+});
+
+app.get("/api/payments/stripe/:sessionId", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const record = await getOwnerOrderByPayment(ownerId, "Stripe", req.params.sessionId);
+    if (!record) return res.status(404).json({ error: "That Stripe checkout session was not found." });
+    const session = await retrieveStripeCheckout(req.params.sessionId);
+    if (session.metadata?.orderId !== record.value.orderId || session.amount_total !== amountMinor(record.value.total) || session.currency !== paymentCurrency.toLowerCase()) {
+      return res.status(409).json({ error: "The Stripe payment details do not match this order." });
+    }
+    if (session.payment_status !== "paid") return res.status(402).json({ error: "Stripe has not confirmed this payment yet." });
+    const refreshed = await markOrderPaid("Stripe", session.id, record.value.orderId, session.amount_total, session.currency, amountMinor, paymentCurrency);
+    if (!refreshed) return res.status(409).json({ error: "Stripe could not confirm the expected order payment." });
+    return res.json({ data: receiptFor(refreshed) });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.post("/api/payments/paypal/capture", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const paypalOrderId = z.string().min(1).max(128).parse(req.body?.orderId);
+    const record = await getOwnerOrderByPayment(ownerId, "PayPal", paypalOrderId);
+    if (!record) return res.status(404).json({ error: "That PayPal checkout was not found." });
+    if (record.payment.status === "paid") return res.json({ data: receiptFor(record) });
+    const capture = await capturePayPalOrder(paypalOrderId);
+    if (capture.status !== "COMPLETED" || capture.orderId !== record.value.orderId || Number(capture.amount) !== record.value.total || capture.currency !== paymentCurrency) {
+      return res.status(409).json({ error: "PayPal has not confirmed the expected amount for this order." });
+    }
+    const refreshed = await markOrderPaid("PayPal", paypalOrderId, record.value.orderId, amountMinor(record.value.total), paymentCurrency.toLowerCase(), amountMinor, paymentCurrency);
+    if (!refreshed) return res.status(409).json({ error: "PayPal could not confirm the expected order payment." });
+    return res.json({ data: receiptFor(refreshed) });
+  } catch (error) { return sendError(res, error); }
+});
+
+function validateOrder(order) {
+  const domains = order.sites.map((site) => site.domain.toLowerCase());
+  if (new Set(domains).size !== domains.length) return { error: "An order cannot contain the same site more than once." };
+  const canonicalSites = domains.map((domain) => sitesByDomain.get(domain));
+  if (canonicalSites.some((site) => !site)) return { error: "One or more selected sites are no longer available." };
+  if (!order.targetUrl.trim()) return { error: "A target URL is required for this order." };
+  if (countAnchorKeys(canonicalSites.length, domains).some((key) => !order.anchors[key]?.trim())) return { error: "Anchor text is required for every selected site." };
+  if (order.articleChoice === "Need writing") {
+    if (!order.topic.trim() || !order.primaryKeyword.trim()) return { error: "Article topic and primary keyword are required." };
+    if (!["800 words", "1000 words (+$0)", "1500 words (+$15/site)"].includes(order.wordCount ?? "")) return { error: "Choose a supported article length." };
+  } else {
+    if (order.articleMethod === "text" && !order.articleText.trim()) return { error: "Article text is required." };
+    if (order.articleMethod === "link" && !order.articleLink.trim()) return { error: "An article link is required." };
+    if (!order.articleMethod) return { error: "Choose how to provide your article." };
+  }
+  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0);
+  const count = canonicalSites.length;
+  const articleWriting = order.articleChoice === "Need writing" ? 29 * count : 0;
+  const wordExtra = order.articleChoice === "Need writing" && order.wordCount === "1500 words (+$15/site)" ? 15 * count : 0;
+  if (subtotal !== order.subtotal || articleWriting !== order.articleWriting || wordExtra !== order.wordExtra || subtotal + articleWriting + wordExtra !== order.total) {
+    return { error: "The order totals do not match the selected services." };
+  }
+  return { domains, canonicalSites };
+}
+
+function receiptFor(record) {
+  if (!record) return null;
+  return {
+    orderId: record.value.orderId,
+    email: record.value.email,
+    total: record.value.total,
+    currency: paymentCurrency,
+    paymentProvider: record.payment?.provider,
+    paymentStatus: record.payment?.status,
+    sites: record.value.sites.map((site) => ({ ...site, recordId: null })),
+  };
+}
+
+function countAnchorKeys(siteCount, domains) {
+  return siteCount > 1 ? domains : ["single"];
+}
+
+app.use((error, _req, res, _next) => {
+  if (error?.type === "entity.too.large") {
+    return res.status(413).json({ error: "The request is too large." });
+  }
+  return sendError(res, error);
+});
+
+await initializeStore();
+const httpServer = app.listen(port, "0.0.0.0", () => {
+  console.log(`GuestPost Pro API listening on http://localhost:${port}`);
+});
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.once(signal, () => {
+    httpServer.close(() => {
+      closeStore().then(() => process.exit(0)).catch((error) => {
+        console.error("Failed to close PostgreSQL pool:", error.message);
+        process.exit(1);
+      });
+    });
+  });
+}

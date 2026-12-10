@@ -1,0 +1,1180 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { beginCheckout, capturePayPalPayment, confirmStripePayment, createSelection, deleteSelection, getPaymentConfig, listSelections, listSites, type PaymentConfig, type Site } from '@/lib/api';
+import {
+  Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
+  TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
+  PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
+  ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2,
+} from 'lucide-react';
+
+type SelectedSite = {
+  domain: string;
+  price: number;
+  category: string;
+  da: number;
+  dr: number;
+  traffic: number;
+  turnaround: string;
+  recordId: string | null;
+};
+
+
+
+const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports'];
+const QUICK_FILTERS = [
+  { id: 'high-da', label: 'High DA 60+', icon: TrendingUp },
+  { id: 'under-100', label: 'Under $100', icon: Sparkles },
+  { id: 'fast', label: 'Fast Delivery', icon: Zap },
+  { id: 'high-traffic', label: 'Traffic 100K+', icon: Globe },
+] as const;
+type QuickId = typeof QUICK_FILTERS[number]['id'];
+
+function formatTraffic(n: number) {
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+  return `${Math.round(n / 1000)}K`;
+}
+function dotColor(value: number) {
+  if (value >= 70) return '#4F7D32';
+  if (value >= 50) return '#F5B52E';
+  return '#FFD16A';
+}
+
+const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+const primaryBtn = `gp-primary-button group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-[22px] py-3 text-[14px] font-medium leading-none text-white transition-all duration-200 ease-out hover:-translate-y-[1px] hover:bg-[#F5B52E] hover:shadow-[0_8px_20px_rgba(79,125,50,0.18)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+const secondaryBtn = `inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-[22px] py-3 text-[14px] font-medium leading-none text-[#26351F] transition-all duration-200 ease-out hover:border-[#4F7D32] hover:bg-[#FFFDF7] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+const addBtnBase = 'inline-flex h-8 min-w-[88px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium leading-none transition-all duration-200 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 ';
+const chipBase = 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium leading-none transition-all duration-200 ease-out active:scale-[0.97] ';
+const textBtn = 'cursor-pointer text-sm font-medium text-[#59624D] underline decoration-[#E7E8D9] underline-offset-4 transition-all duration-200 ease-out hover:text-[#26351F] hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 rounded-sm';
+
+type CheckoutView = 'marketplace' | 'checkout' | 'thankyou';
+type Details = { fullName: string; email: string; contact: string; website: string; brand: string };
+type PlacedOrder = {
+  orderId: string;
+  email: string;
+  sites: SelectedSite[];
+  total: number;
+  subtotal: number;
+  articleWriting: number;
+  wordExtra: number;
+  articleChoice: string;
+  currency?: string;
+  paymentProvider?: string;
+};
+
+const STEPS = ['Review Order', 'Your Details', 'Article', 'Confirm & Place Order'];
+
+export default function App() {
+  const [sites, setSites] = useState<Site[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All Categories');
+  const [da, setDa] = useState('Any DA');
+  const [dr, setDr] = useState('Any DR');
+  const [traffic, setTraffic] = useState('Any Traffic');
+  const [price, setPrice] = useState('Any Price');
+  const [tat, setTat] = useState('Any Time');
+  const [sort, setSort] = useState('Featured');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [visible, setVisible] = useState(12);
+  const [quick, setQuick] = useState<QuickId[]>([]);
+  const [selected, setSelected] = useState<SelectedSite[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailSite, setDetailSite] = useState<Site | null>(null);
+  const [showSample, setShowSample] = useState(false);
+  const [faqOpen, setFaqOpen] = useState<number | null>(0);
+  const [syncError, setSyncError] = useState('');
+  const [checkoutNote, setCheckoutNote] = useState('');
+  const [mobileNav, setMobileNav] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkResult, setBulkResult] = useState<{ saved: number; remaining: number; error: string | null; reloadError: string | null } | null>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  // ---- Checkout state ----
+  const [view, setView] = useState<CheckoutView>('marketplace');
+  const [step, setStep] = useState(1);
+  const [details, setDetails] = useState<Details>({ fullName: '', email: '', contact: '', website: '', brand: '' });
+  const [detailsErrors, setDetailsErrors] = useState<Partial<Details>>({});
+  const [articleChoice, setArticleChoice] = useState<'have' | 'need' | null>(null);
+  const [articleMethod, setArticleMethod] = useState<'text' | 'link'>('text');
+  const [needWriting, setNeedWriting] = useState(false);
+  const [articleErrors, setArticleErrors] = useState<Record<string, string>>({});
+  const [reqTopic, setReqTopic] = useState('');
+  const [reqPrimaryKeyword, setReqPrimaryKeyword] = useState('');
+  const [reqSecondaryKeywords, setReqSecondaryKeywords] = useState('');
+  const [reqTargetUrl, setReqTargetUrl] = useState('');
+  const [reqAnchor, setReqAnchor] = useState('');
+  const [reqPerSiteAnchor, setReqPerSiteAnchor] = useState<Record<string, string>>({});
+  const [reqWordCount, setReqWordCount] = useState('1000 words (+$0)');
+  const [reqTone, setReqTone] = useState('Professional');
+  const [reqInstructions, setReqInstructions] = useState('');
+  const [haveText, setHaveText] = useState('');
+  const [haveLink, setHaveLink] = useState('');
+  const [haveTargetUrl, setHaveTargetUrl] = useState('');
+  const [haveAnchor, setHaveAnchor] = useState('');
+  const [havePerSiteAnchor, setHavePerSiteAnchor] = useState<Record<string, string>>({});
+  const [haveUnique, setHaveUnique] = useState(false);
+  const [payment, setPayment] = useState<'Stripe' | 'PayPal'>('Stripe');
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null);
+  const [agree, setAgree] = useState(false);
+  const [agreeError, setAgreeError] = useState('');
+  const [placing, setPlacing] = useState(false);
+  const [placeError, setPlaceError] = useState('');
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+  const [trackNote, setTrackNote] = useState('');
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    getPaymentConfig().then((config) => {
+      setPaymentConfig(config);
+      if (!config.stripe && config.paypal) setPayment('PayPal');
+    }).catch(() => setPaymentConfig({ currency: 'USD', stripe: false, paypal: false, stripeTestMode: false, paypalSandbox: true }));
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const flow = params.get('payment');
+    if (!flow) return;
+    const cleanUrl = () => window.history.replaceState({}, '', window.location.pathname);
+    if (flow === 'cancelled') {
+      setToast({ id: Date.now(), text: 'Payment was cancelled. Your saved sites are still in your cart.' });
+      cleanUrl();
+      return;
+    }
+    if (flow !== 'stripe-success' && flow !== 'paypal-return') return;
+    const confirm = flow === 'stripe-success'
+      ? (params.get('session_id') ? confirmStripePayment(params.get('session_id')!) : Promise.reject(new Error('Stripe session is missing.')))
+      : (params.get('token') ? capturePayPalPayment(params.get('token')!) : Promise.reject(new Error('PayPal order is missing.')));
+    confirm.then((receipt) => {
+      const sites = receipt.sites.map((site) => ({ ...site, da: 0, dr: 0, traffic: 0, turnaround: '', recordId: null }));
+      setPlacedOrder({
+        orderId: receipt.orderId, email: receipt.email, sites, total: receipt.total,
+        subtotal: receipt.total, articleWriting: 0, wordExtra: 0, articleChoice: '',
+        currency: receipt.currency, paymentProvider: receipt.paymentProvider,
+      });
+      setSelected([]);
+      setView('thankyou');
+      window.scrollTo({ top: 0 });
+    }).catch((error: unknown) => {
+      setToast({ id: Date.now(), text: error instanceof Error ? error.message : 'Payment could not be confirmed. Please contact support before retrying.' });
+    }).finally(cleanUrl);
+  }, []);
+
+  function showToast(text: string) {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    setToast({ id: Date.now(), text });
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  }
+
+  async function reloadRecords() {
+    const data = await listSelections();
+    const rows = data.records as Array<{ id: string; value: SelectedSite }>;
+    const mapped = rows.filter((r) => r.value && typeof r.value.domain === 'string').map((r) => ({ ...r.value, recordId: r.id }));
+    setSelected(mapped);
+  }
+
+  async function createRow(site: Site) {
+    const { featured: _featured, ...selection } = site;
+    return createSelection(selection);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [catalog, data] = await Promise.all([listSites(), listSelections()]);
+        if (cancelled) return;
+        setSites(catalog);
+        const rows = data.records as Array<{ id: string; value: SelectedSite }>;
+        const mapped = rows.filter((r) => r.value && typeof r.value.domain === 'string').map((r) => ({ ...r.value, recordId: r.id }));
+        setSelected(mapped);
+      } catch {
+        if (!cancelled) setSyncError('The marketplace API could not be reached. Check that the backend is running and try again.');
+      } finally {
+        if (!cancelled) setCatalogLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const daMin = da === 'Any DA' ? 0 : parseInt(da, 10);
+    const drMin = dr === 'Any DR' ? 0 : parseInt(dr, 10);
+    const trafficMin = traffic === 'Any Traffic' ? 0 : parseInt(traffic.replace('K+', '000').replace('K', '000'), 10) || 0;
+    const list = sites.filter((s) => {
+      if (q && !s.domain.toLowerCase().includes(q)) return false;
+      if (category !== 'All Categories' && s.category !== category) return false;
+      if (s.da < daMin) return false;
+      if (s.dr < drMin) return false;
+      if (s.traffic < trafficMin) return false;
+      if (price === 'Under $50' && s.price >= 50) return false;
+      if (price === '$50-$100' && (s.price < 50 || s.price > 100)) return false;
+      if (price === '$100-$200' && (s.price < 100 || s.price > 200)) return false;
+      if (price === '$200-$500' && (s.price < 200 || s.price > 500)) return false;
+      if (price === '$500+' && s.price < 500) return false;
+      if (tat !== 'Any Time' && s.turnaround !== tat) return false;
+      if (quick.includes('high-da') && s.da < 60) return false;
+      if (quick.includes('under-100') && s.price >= 100) return false;
+      if (quick.includes('fast') && !['24 Hours', '2-3 Days'].includes(s.turnaround)) return false;
+      if (quick.includes('high-traffic') && s.traffic < 100000) return false;
+      return true;
+    });
+    const sorted = [...list];
+    if (sort === 'Price Low to High') sorted.sort((a, b) => a.price - b.price);
+    if (sort === 'Price High to Low') sorted.sort((a, b) => b.price - a.price);
+    if (sort === 'Highest DA') sorted.sort((a, b) => (sortDir === 'asc' ? a.da - b.da : b.da - a.da));
+    if (sort === 'Highest DR') sorted.sort((a, b) => (sortDir === 'asc' ? a.dr - b.dr : b.dr - a.dr));
+    if (sort === 'Highest Traffic') sorted.sort((a, b) => (sortDir === 'asc' ? a.traffic - b.traffic : b.traffic - a.traffic));
+    if (sort === 'Featured') sorted.sort((a, b) => a.featured - b.featured);
+    return sorted;
+  }, [sites, search, category, da, dr, traffic, price, tat, sort, sortDir, quick]);
+
+  const shown = filtered.slice(0, visible);
+  const selectedIds = new Set(selected.map((s) => s.domain));
+  const total = selected.reduce((sum, s) => sum + s.price, 0);
+  const allShownSelected = shown.length > 0 && shown.every((s) => selectedIds.has(s.domain));
+  const activeColumn = sort === 'Highest DA' ? 'da' : sort === 'Highest DR' ? 'dr' : sort === 'Highest Traffic' ? 'traffic' : sort.includes('Price') ? 'price' : null;
+
+  // ---- Checkout pricing (live) ----
+  const articleWritingCost = articleChoice === 'need' && needWriting ? 29 * selected.length : 0;
+  const wordCountExtra = articleChoice === 'need' && needWriting && reqWordCount.startsWith('1500') ? 15 * selected.length : 0;
+  const checkoutTotal = total + articleWritingCost + wordCountExtra;
+
+  function resetFilters() {
+    setSearch(''); setCategory('All Categories'); setDa('Any DA'); setDr('Any DR');
+    setTraffic('Any Traffic'); setPrice('Any Price'); setTat('Any Time'); setSort('Featured'); setSortDir('desc'); setVisible(12); setQuick([]); setBulkResult(null);
+  }
+  function applyFilter(fn: () => void) { fn(); setVisible(12); }
+  function toggleQuick(id: QuickId) {
+    setQuick((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+    setVisible(12);
+  }
+  function handleSort(column: 'da' | 'dr' | 'traffic' | 'price') {
+    setVisible(12);
+    if (column === 'price') {
+      if (sort === 'Price Low to High') setSort('Price High to Low');
+      else if (sort === 'Price High to Low') setSort('Price Low to High');
+      else setSort('Price Low to High');
+      return;
+    }
+    const label = column === 'da' ? 'Highest DA' : column === 'dr' ? 'Highest DR' : 'Highest Traffic';
+    if (sort === label) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else { setSort(label); setSortDir('desc'); }
+  }
+  function onSortSelect(value: string) {
+    setSort(value);
+    if (value === 'Price Low to High') setSortDir('asc');
+    if (value === 'Price High to Low' || value.startsWith('Highest')) setSortDir('desc');
+    setVisible(12);
+  }
+
+  const activePills: Array<{ id: string; label: string; clear: () => void }> = [];
+  if (search.trim()) activePills.push({ id: 'search', label: `“${search.trim()}”`, clear: () => setSearch('') });
+  if (category !== 'All Categories') activePills.push({ id: 'cat', label: category, clear: () => setCategory('All Categories') });
+  if (da !== 'Any DA') activePills.push({ id: 'da', label: `DA ${da}`, clear: () => setDa('Any DA') });
+  if (dr !== 'Any DR') activePills.push({ id: 'dr', label: `DR ${dr}`, clear: () => setDr('Any DR') });
+  if (traffic !== 'Any Traffic') activePills.push({ id: 'traffic', label: `Traffic ${traffic}`, clear: () => setTraffic('Any Traffic') });
+  if (price !== 'Any Price') activePills.push({ id: 'price', label: price, clear: () => setPrice('Any Price') });
+  if (tat !== 'Any Time') activePills.push({ id: 'tat', label: tat, clear: () => setTat('Any Time') });
+  quick.forEach((id) => {
+    const q = QUICK_FILTERS.find((x) => x.id === id);
+    if (q) activePills.push({ id: `quick-${id}`, label: q.label, clear: () => toggleQuick(id) });
+  });
+
+  async function toggleSite(site: Site) {
+    if (selectedIds.has(site.domain)) {
+      const existing = selected.find((s) => s.domain === site.domain);
+      setSelected((prev) => prev.filter((s) => s.domain !== site.domain));
+      setSyncError('');
+      if (existing?.recordId) {
+        try { await deleteSelection(existing.recordId); }
+        catch { setSyncError('That site was removed here, but the saved copy could not be deleted. Please try again.'); }
+      }
+      return;
+    }
+    const next: SelectedSite = { ...site, recordId: 'pending' };
+    setSelected((prev) => [...prev, next]);
+    setSaving(site.domain);
+    setSyncError('');
+    try {
+      const created = await createRow(site);
+      if (created?.id) setSelected((prev) => prev.map((s) => (s.domain === site.domain ? { ...s, recordId: created.id } : s)));
+      showToast(`Added ${site.domain}`);
+    } catch {
+      setSelected((prev) => prev.filter((s) => s.domain !== site.domain));
+      setSyncError('Selection saved on this page only — the saved list could not be reached. Try removing and adding it again.');
+    } finally { setSaving(null); }
+  }
+
+  async function toggleSelectAllShown() {
+    if (bulkBusy) return;
+    if (allShownSelected) {
+      const toRemove = selected.filter((s) => shown.some((x) => x.domain === s.domain));
+      setBulkBusy(true);
+      setBulkResult(null);
+      try {
+        for (const s of toRemove) {
+          if (s.recordId && s.recordId !== 'pending') await deleteSelection(s.recordId);
+        }
+        await reloadRecords();
+      } catch { setSyncError('Some saved selections could not be removed. Please try again.'); }
+      setBulkBusy(false);
+      return;
+    }
+    const rows = shown.filter((s) => !selectedIds.has(s.domain));
+    if (rows.length === 0) return;
+    setBulkBusy(true);
+    setBulkResult(null);
+    let saved = 0;
+    let error: string | null = null;
+    try {
+      for (const row of rows) {
+        await createRow(row);
+        saved += 1;
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+    let reloadError: string | null = null;
+    try { await reloadRecords(); } catch (e) { reloadError = e instanceof Error ? e.message : String(e); }
+    setBulkResult({ saved, remaining: rows.length - saved, error, reloadError });
+    setBulkBusy(false);
+    if (saved > 0) showToast(`Added ${saved} ${saved === 1 ? 'site' : 'sites'}`);
+  }
+
+  async function clearSelection() {
+    if (bulkBusy) return;
+    const toRemove = [...selected];
+    setBulkBusy(true);
+    try {
+      for (const s of toRemove) {
+        if (s.recordId && s.recordId !== 'pending') await deleteSelection(s.recordId);
+      }
+      setSelected([]);
+    } catch { setSyncError('Some saved selections could not be removed. Please try again.'); }
+    setBulkBusy(false);
+  }
+
+  async function removeSelected(domain: string) {
+    const site = sites.find((s) => s.domain === domain);
+    if (site) await toggleSite(site);
+  }
+
+  function openDetail(site: Site) { setDetailSite(site); setShowSample(false); }
+  function closeDetail() { setDetailSite(null); setShowSample(false); }
+
+  // ---- Checkout navigation ----
+  function openCheckout() {
+    if (selected.length === 0) return;
+    setDrawerOpen(false);
+    setView('checkout');
+    setStep(1);
+    setPlaceError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function goToStep(n: number) { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function validateDetails(): boolean {
+    const errs: Partial<Details> = {};
+    if (!details.fullName.trim()) errs.fullName = 'Full name is required.';
+    if (!details.email.trim()) errs.email = 'Email is required.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) errs.email = 'Enter a valid email address.';
+    if (!details.contact.trim()) errs.contact = 'A WhatsApp number or Telegram username is required.';
+    else if (details.contact.trim().length < 3) errs.contact = 'Enter a valid WhatsApp number or Telegram username.';
+    if (!details.website.trim()) errs.website = 'Website to promote is required.';
+    setDetailsErrors(errs);
+    return Object.keys(errs).length === 0;
+  }
+
+  function anchorErrorsFor(target: Record<string, string>, single: string): Record<string, string> {
+    const errs: Record<string, string> = {};
+    if (selected.length > 1) {
+      selected.forEach((s) => { if (!(target[s.domain] || '').trim()) errs[`anchor-${s.domain}`] = 'Anchor text is required.'; });
+    } else if (!single.trim()) errs.anchor = 'Anchor text is required.';
+    return errs;
+  }
+
+  function validateArticle(): boolean {
+    const errs: Record<string, string> = {};
+    if (!articleChoice) errs.choice = 'Please choose whether you already have an article.';
+    if (articleChoice === 'need') {
+      if (!needWriting) errs.writing = 'Tick “Add Professional Article Writing” to continue with this option.';
+      if (!reqTopic.trim()) errs.topic = 'Article topic is required.';
+      if (!reqPrimaryKeyword.trim()) errs.primaryKeyword = 'Primary keyword is required.';
+      if (!reqTargetUrl.trim()) errs.targetUrl = 'Target URL is required.';
+      Object.assign(errs, anchorErrorsFor(reqPerSiteAnchor, reqAnchor));
+    }
+    if (articleChoice === 'have') {
+      if (articleMethod === 'text' && !haveText.trim()) errs.articleText = 'Paste your full article text.';
+      if (articleMethod === 'link' && !haveLink.trim()) errs.articleLink = 'Paste your Google Docs link / article URL.';
+      if (!haveTargetUrl.trim()) errs.targetUrl = 'Target URL is required.';
+      Object.assign(errs, anchorErrorsFor(havePerSiteAnchor, haveAnchor));
+    }
+    setArticleErrors(errs);
+    return Object.keys(errs).length === 0;
+  }
+
+  function resetCheckout() {
+    setStep(1);
+    setDetails({ fullName: '', email: '', contact: '', website: '', brand: '' });
+    setDetailsErrors({});
+    setArticleChoice(null);
+    setArticleMethod('text');
+    setNeedWriting(false);
+    setArticleErrors({});
+    setReqTopic(''); setReqPrimaryKeyword(''); setReqSecondaryKeywords(''); setReqTargetUrl(''); setReqAnchor(''); setReqPerSiteAnchor({});
+    setReqWordCount('1000 words (+$0)'); setReqTone('Professional'); setReqInstructions('');
+    setHaveText(''); setHaveLink(''); setHaveTargetUrl(''); setHaveAnchor(''); setHavePerSiteAnchor({}); setHaveUnique(false);
+    setPayment(paymentConfig?.stripe ? 'Stripe' : 'PayPal'); setAgree(false); setAgreeError(''); setPlaceError(''); setPlacedOrder(null); setTrackNote('');
+  }
+
+  async function placeOrder() {
+    if (!agree) { setAgreeError('Please agree to the terms to place your order.'); return; }
+    setAgreeError(''); setPlaceError('');
+    const orderId = `GP-${Math.floor(10000 + Math.random() * 90000)}`;
+    setPlacing(true);
+    try {
+      const checkout = await beginCheckout({
+          orderId, email: details.email.trim(), fullName: details.fullName.trim(), contact: details.contact.trim(),
+          website: details.website.trim(), brand: details.brand.trim(),
+          sites: selected.map((s) => ({ domain: s.domain, price: s.price, category: s.category })),
+          subtotal: total, articleWriting: articleWritingCost, wordExtra: wordCountExtra, total: checkoutTotal,
+          articleChoice: articleChoice === 'need' ? 'Need writing' : 'Have article', payment, articleMethod: articleChoice === 'have' ? articleMethod : null,
+          topic: reqTopic, primaryKeyword: reqPrimaryKeyword, secondaryKeywords: reqSecondaryKeywords,
+          targetUrl: articleChoice === 'need' ? reqTargetUrl : haveTargetUrl,
+          anchors: articleChoice === 'need' ? (selected.length > 1 ? reqPerSiteAnchor : { single: reqAnchor }) : (selected.length > 1 ? havePerSiteAnchor : { single: haveAnchor }),
+          wordCount: articleChoice === 'need' ? reqWordCount : null, tone: articleChoice === 'need' ? reqTone : null,
+          instructions: reqInstructions, articleText: articleChoice === 'have' && articleMethod === 'text' ? haveText : '', articleLink: articleChoice === 'have' && articleMethod === 'link' ? haveLink : '',
+      }, `order-${orderId}`);
+      window.location.assign(checkout.url);
+    } catch (e) {
+      setPlacing(false);
+      setPlaceError(e instanceof Error ? e.message : 'Your order could not be saved. Please try again.');
+      return;
+    }
+  }
+
+  async function backToMarketplaceFromThankYou() {
+    resetCheckout();
+    setView('marketplace');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const selectClass = 'w-full cursor-pointer rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 pr-9 text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] hover:border-[#D9E1CC]';
+  const labelClass = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]';
+  const inputClass = 'w-full rounded-xl border border-[#E7E8D9] bg-white px-3.5 py-2.5 text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere]';
+  const inputErrorClass = 'w-full rounded-xl border border-[#D9361E] bg-white px-3.5 py-2.5 text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#D9361E] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere]';
+
+  function SearchField({ id, compact = false }: { id: string; compact?: boolean }) {
+    return (
+      <div className="relative w-full">
+        <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" />
+        <input
+          id={id}
+          value={search}
+          onChange={(e) => applyFilter(() => setSearch(e.target.value))}
+          placeholder="Search by domain, e.g. techdailyhub.com"
+          className={`w-full rounded-full border border-[#E7E8D9] bg-white text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere] ${compact ? 'py-2.5 pl-10 pr-9' : 'py-2.5 pl-10 pr-9'}`}
+        />
+        {search && (
+          <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-[#FFF8E8] p-1 text-[#59624D] transition duration-200 ease-out hover:bg-[#E7E8D9] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><X size={13} /></button>
+        )}
+      </div>
+    );
+  }
+
+  function FilterPanel({ prefix }: { prefix: string }) {
+    return (
+      <div>
+        <div className="mb-5 flex flex-wrap gap-2" aria-label="Quick filters">
+          {QUICK_FILTERS.map((q) => {
+            const active = quick.includes(q.id);
+            return (
+              <button key={q.id} onClick={() => toggleQuick(q.id)} aria-pressed={active} className={`${chipBase} ${active ? 'bg-[#4F7D32] text-white' : 'border border-[#E7E8D9] bg-white text-[#59624D] hover:border-[#4F7D32] hover:text-[#26351F]'} ${focusRing}`}>
+                <q.icon size={13} /> {q.label} {active && <Check size={13} />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className={labelClass} htmlFor={`${prefix}-search`}>Search website</label>
+            <SearchField id={`${prefix}-search`} />
+          </div>
+          <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-da`}>Domain Authority</label><select id={`${prefix}-da`} value={da} onChange={(e) => applyFilter(() => setDa(e.target.value))} className={selectClass}>{['Any DA', '20+', '30+', '40+', '50+', '60+', '70+'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-dr`}>Domain Rating</label><select id={`${prefix}-dr`} value={dr} onChange={(e) => applyFilter(() => setDr(e.target.value))} className={selectClass}>{['Any DR', '20+', '30+', '40+', '50+', '60+', '70+'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-tat`}>Turnaround</label><select id={`${prefix}-tat`} value={tat} onChange={(e) => applyFilter(() => setTat(e.target.value))} className={selectClass}>{['Any Time', '24 Hours', '2-3 Days', '3-5 Days', '5-7 Days'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-sort`}>Sort by</label><select id={`${prefix}-sort`} value={sort} onChange={(e) => onSortSelect(e.target.value)} className={selectClass}>{['Featured', 'Price Low to High', 'Price High to Low', 'Highest DA', 'Highest DR', 'Highest Traffic'].map((v) => <option key={v}>{v}</option>)}</select></div>
+        </div>
+      </div>
+    );
+  }
+
+  function AddButton({ site, full = false }: { site: Site; full?: boolean }) {
+    const added = selectedIds.has(site.domain);
+    return (
+      <button
+        disabled={saving === site.domain || bulkBusy}
+        onClick={(e) => { e.stopPropagation(); toggleSite(site); }}
+        aria-pressed={added}
+        className={`${addBtnBase} ${full ? 'w-full' : ''} ${added ? 'border-[#FFF8E8] bg-[#FFF8E8] text-[#4F7D32] hover:border-[#4F7D32] hover:bg-[#4F7D32] hover:text-white' : 'border-[#E7E8D9] bg-white text-[#26351F] hover:border-[#4F7D32] hover:bg-[#4F7D32] hover:text-white'} ${focusRing}`}
+      >
+        {added ? <><Check size={14} /> Added</> : <><Plus size={14} /> Add</>}
+      </button>
+    );
+  }
+
+  function SortHeader({ column, label }: { column: 'da' | 'dr' | 'traffic' | 'price'; label: string }) {
+    const active = activeColumn === column;
+    const asc = column === 'price' ? sort === 'Price Low to High' : sortDir === 'asc';
+    return (
+      <button onClick={() => handleSort(column)} className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium uppercase tracking-[0.08em] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 rounded-sm ${active ? 'text-[#26351F]' : 'text-[#6D775F]'}`} aria-label={`Sort by ${label} ${active ? (asc ? 'ascending' : 'descending') : ''}`}>
+        {label}
+        {active ? (asc ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-60" />}
+      </button>
+    );
+  }
+
+  function AnchorInputs({ values, onSingle, onPerSite, singleValue, errorPrefix }: { values: Record<string, string>; onSingle: (v: string) => void; onPerSite: (domain: string, v: string) => void; singleValue: string; errorPrefix: string }) {
+    if (selected.length > 1) {
+      return (
+        <div className="space-y-3">
+          {selected.map((s) => (
+            <div key={s.domain}>
+              <label className={labelClass} htmlFor={`${errorPrefix}-${s.domain}`}>Anchor Text for {s.domain} *</label>
+              <input id={`${errorPrefix}-${s.domain}`} value={values[s.domain] || ''} onChange={(e) => onPerSite(s.domain, e.target.value)} placeholder='e.g. "best SEO tools"' className={articleErrors[`anchor-${s.domain}`] ? inputErrorClass : inputClass} />
+              {articleErrors[`anchor-${s.domain}`] && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors[`anchor-${s.domain}`]}</p>}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div>
+        <label className={labelClass} htmlFor={`${errorPrefix}-single`}>Anchor Text *</label>
+        <input id={`${errorPrefix}-single`} value={singleValue} onChange={(e) => onSingle(e.target.value)} placeholder='e.g. "best SEO tools"' className={articleErrors.anchor ? inputErrorClass : inputClass} />
+        {articleErrors.anchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.anchor}</p>}
+      </div>
+    );
+  }
+
+  function PriceRows({ showExtras = true }: { showExtras?: boolean }) {
+    return (
+      <div className="space-y-2.5 text-sm">
+        <div className="flex items-center justify-between"><span className="text-[#59624D]">Sites Subtotal</span><span className="font-medium text-[#26351F] tabular-nums">${total}</span></div>
+        <div className="flex items-center justify-between"><span className="text-[#59624D]">Service Fee</span><span className="font-medium text-[#26351F] tabular-nums">$0</span></div>
+        {showExtras && (
+          <>
+            <div className="flex items-center justify-between"><span className="text-[#59624D]">Article Writing {articleWritingCost > 0 ? `($29 × ${selected.length})` : ''}</span><span className="font-medium text-[#26351F] tabular-nums">${articleWritingCost}</span></div>
+            <div className="flex items-center justify-between"><span className="text-[#59624D]">Word Count Extra {wordCountExtra > 0 ? `($15 × ${selected.length})` : ''}</span><span className="font-medium text-[#26351F] tabular-nums">${wordCountExtra}</span></div>
+          </>
+        )}
+        <div className="flex items-center justify-between border-t border-[#E7E8D9] pt-3"><span className="font-semibold text-[#26351F]">Total</span><span className="text-[20px] font-semibold text-[#26351F] tabular-nums">${checkoutTotal}</span></div>
+      </div>
+    );
+  }
+
+  const faqs = [
+    { q: 'How do I compare publisher sites?', a: 'Use the category, DA, DR, traffic estimate, price and turnaround shown on each listing to build a shortlist that fits your brief.' },
+    { q: 'Are these live, verified publisher listings?', a: 'This website preview uses sample listing data. Confirm publisher availability, metrics, link attributes and pricing before placing a real order.' },
+    { q: 'Can I supply my own article?', a: 'The order form lets you provide article text or a link, or specify an article to be written.' },
+    { q: 'What happens when I place an order?', a: 'Checkout opens Stripe or PayPal. The order is saved only after the payment provider confirms payment. Publisher listings currently use sample data, so replace them with real inventory before accepting live payments.' },
+  ];
+
+  const anchorSummary = articleChoice === 'need'
+    ? (selected.length > 1 ? selected.map((s) => `${s.domain}: ${reqPerSiteAnchor[s.domain] || '—'}`).join(' · ') : (reqAnchor || '—'))
+    : (selected.length > 1 ? selected.map((s) => `${s.domain}: ${havePerSiteAnchor[s.domain] || '—'}`).join(' · ') : (haveAnchor || '—'));
+
+  return (
+    <div data-safe-area-inset-root className="min-h-screen bg-white text-[#26351F]" style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}>
+      {toast && (
+        <div key={toast.id} role="status" className="animate-fade-in fixed right-4 z-[60] flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-sm font-medium text-[#26351F] shadow-[0_8px_30px_rgba(38,53,31,0.08)]" style={{ top: 'calc(var(--safe-area-inset-top) + 80px)' }}>
+          <CheckCircle2 size={16} className="shrink-0 text-[#4F7D32]" /> <span className="[overflow-wrap:anywhere]">{toast.text}</span>
+        </div>
+      )}
+
+      {/* ============ CHECKOUT VIEW ============ */}
+      {view === 'checkout' && (
+        <div className="bg-white">
+          <header data-safe-area-sticky-top className="sticky z-40 border-b border-[#E7E8D9] bg-white/95 backdrop-blur" style={{ top: 'var(--safe-area-inset-top)' }}>
+            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+              <button onClick={() => setView('marketplace')} className="inline-flex cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /> Back to Marketplace</button>
+              <span className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.02em] text-[#26351F]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-[13px] font-medium text-[#26351F]">Total <span className="font-semibold tabular-nums">${checkoutTotal}</span></span>
+            </div>
+          </header>
+
+          <main className="mx-auto max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
+            <h1 className="text-[clamp(1.7rem,4vw,2.25rem)] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Checkout</h1>
+            <p className="mt-2 text-[15px] text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} in your order · Step {step} of 4</p>
+
+            {/* Stepper */}
+            <ol className="mt-8" aria-label="Checkout steps">
+              <li className="flex items-start gap-0 sm:gap-2">
+                {STEPS.map((label, i) => {
+                  const n = i + 1;
+                  const done = n < step;
+                  const current = n === step;
+                  return (
+                    <div key={label} className="flex flex-1 items-start gap-2 last:flex-none">
+                      <div className="flex flex-col items-start gap-2">
+                        <button onClick={() => { if (n < step) goToStep(n); }} disabled={n >= step} className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[13px] font-semibold transition duration-200 ease-out ${done ? 'border-[#4F7D32] bg-[#4F7D32] text-white' : current ? 'border-[#26351F] bg-[#4F7D32] text-white' : 'border-[#E7E8D9] bg-white text-[#6D775F]'} ${n < step ? '' : 'cursor-default'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]`} aria-current={current ? 'step' : undefined}>
+                          {done ? <Check size={15} /> : n}
+                        </button>
+                        <span className={`text-[12px] font-medium leading-tight sm:text-[13px] ${current ? 'text-[#26351F]' : done ? 'text-[#26351F]' : 'text-[#6D775F]'}`}>{n}. {label}</span>
+                      </div>
+                      {i < STEPS.length - 1 && <span className={`mt-[18px] hidden h-px flex-1 sm:block ${done ? 'bg-[#4F7D32]' : 'bg-[#E7E8D9]'}`} aria-hidden="true" />}
+                    </div>
+                  );
+                })}
+              </li>
+            </ol>
+
+            {/* STEP 1 */}
+            {step === 1 && (
+              <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+                <section aria-label="Review order">
+                  <h2 className="text-[20px] font-semibold text-[#26351F]">Review Order</h2>
+                  <div className="mt-4 space-y-3">
+                    {selected.length === 0 && <p className="rounded-2xl border border-[#E7E8D9] px-4 py-6 text-sm text-[#59624D]">No sites selected.</p>}
+                    {selected.map((s) => (
+                      <article key={s.domain} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E7E8D9] bg-white p-4">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{s.domain[0].toUpperCase()}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-[#26351F] [overflow-wrap:anywhere]">{s.domain}</p>
+                          <p className="mt-0.5 text-[13px] text-[#6D775F]">{s.category} · DA {s.da} · DR {s.dr} · {s.turnaround}</p>
+                        </div>
+                        <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${s.price}</span>
+                        <button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:border-[#26351F] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><X size={15} /></button>
+                      </article>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[13px] text-[#6D775F]">Quantity is 1 per site.</p>
+                </section>
+                <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Order Summary</h3>
+                  <div className="mt-4"><PriceRows showExtras={false} /></div>
+                  <button onClick={() => { if (selected.length === 0) return; goToStep(2); }} disabled={selected.length === 0} className={`${primaryBtn} mt-5 w-full`}>Continue to Details <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                </aside>
+              </div>
+            )}
+
+            {/* STEP 2 */}
+            {step === 2 && (
+              <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+                <section aria-label="Your details">
+                  <h2 className="text-[20px] font-semibold text-[#26351F]">Your Details</h2>
+                  <p className="mt-1 text-sm text-[#59624D]">Where should we send your report and confirmations?</p>
+                  <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div><label className={labelClass} htmlFor="co-name">Full Name *</label><input id="co-name" value={details.fullName} onChange={(e) => setDetails({ ...details, fullName: e.target.value })} placeholder="Your full name" className={detailsErrors.fullName ? inputErrorClass : inputClass} />{detailsErrors.fullName && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.fullName}</p>}</div>
+                    <div><label className={labelClass} htmlFor="co-email">Email *</label><input id="co-email" type="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.email}</p>}</div>
+                    <div><label className={labelClass} htmlFor="co-contact">WhatsApp Number or Telegram Username *</label><input id="co-contact" required autoComplete="off" value={details.contact} onChange={(e) => setDetails({ ...details, contact: e.target.value })} placeholder="+92 300 1234567 or @username" className={detailsErrors.contact ? inputErrorClass : inputClass} />{detailsErrors.contact && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.contact}</p>}</div>
+                    <div><label className={labelClass} htmlFor="co-website">Website to Promote *</label><input id="co-website" value={details.website} onChange={(e) => setDetails({ ...details, website: e.target.value })} placeholder="yoursite.com" className={detailsErrors.website ? inputErrorClass : inputClass} />{detailsErrors.website && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.website}</p>}</div>
+                    <div className="sm:col-span-2"><label className={labelClass} htmlFor="co-brand">Brand / Business Name</label><input id="co-brand" value={details.brand} onChange={(e) => setDetails({ ...details, brand: e.target.value })} placeholder="Your brand or business" className={inputClass} /></div>
+                  </div>
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                    <button onClick={() => goToStep(1)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
+                    <button onClick={() => { if (validateDetails()) goToStep(3); }} className={`${primaryBtn} flex-1 sm:flex-none`}>Continue to Article <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                  </div>
+                </section>
+                <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Order Summary</h3>
+                  <div className="mt-4"><PriceRows /></div>
+                </aside>
+              </div>
+            )}
+
+            {/* STEP 3 */}
+            {step === 3 && (
+              <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+                <section aria-label="Article">
+                  <h2 className="text-[22px] font-semibold leading-tight text-[#26351F]">Do you already have an article?</h2>
+                  {articleErrors.choice && <p className="mt-2 text-[13px] text-[#26351F]">{articleErrors.choice}</p>}
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Do you already have an article?">
+                    <button type="button" onClick={() => { setArticleChoice('have'); setArticleErrors({}); }} aria-checked={articleChoice === 'have'} role="radio" className={`cursor-pointer rounded-2xl border p-5 text-left transition duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${articleChoice === 'have' ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white hover:border-[#26351F]'}`}>
+                      <span className="flex items-center justify-between"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#26351F] bg-white">{articleChoice === 'have' && <span className="h-3 w-3 rounded-full bg-[#4F7D32]" />}</span><FileText size={18} className="text-[#4F7D32]" /></span>
+                      <span className="mt-4 block text-[16px] font-semibold text-[#26351F]">Yes, I have an article</span>
+                      <span className="mt-1 block text-sm leading-relaxed text-[#59624D]">You will provide article text or link</span>
+                    </button>
+                    <button type="button" onClick={() => { setArticleChoice('need'); setArticleErrors({}); }} aria-checked={articleChoice === 'need'} role="radio" className={`relative cursor-pointer rounded-2xl border p-5 text-left transition duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${articleChoice === 'need' ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white hover:border-[#26351F]'}`}>
+                      <span className="absolute right-4 top-4 rounded-full bg-[#4F7D32] px-2.5 py-1 text-[11px] font-medium text-white">Writing option</span>
+                      <span className="flex items-center justify-between"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#26351F] bg-white">{articleChoice === 'need' && <span className="h-3 w-3 rounded-full bg-[#4F7D32]" />}</span><PenLine size={18} className="text-[#4F7D32]" /></span>
+                      <span className="mt-4 block text-[16px] font-semibold text-[#26351F]">No, write it for me</span>
+                      <span className="mt-1 block text-sm leading-relaxed text-[#59624D]">Request article writing + $29 per site</span>
+                    </button>
+                  </div>
+
+                  {articleChoice === 'need' && (
+                    <div className="animate-fade-in mt-6 space-y-5">
+                      <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition duration-200 ease-out ${needWriting ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white'}`}>
+                        <input type="checkbox" checked={needWriting} onChange={(e) => setNeedWriting(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
+                        <span><span className="block text-sm font-medium text-[#26351F]">Add Professional Article Writing — +$29 / site</span><span className="mt-0.5 block text-[13px] text-[#59624D]">Total writing cost: <span className="font-medium text-[#26351F] tabular-nums">${29 * selected.length}</span> for {selected.length} {selected.length === 1 ? 'site' : 'sites'}</span></span>
+                      </label>
+                      {articleErrors.writing && <p className="text-[13px] text-[#26351F]">{articleErrors.writing}</p>}
+                      {!needWriting && <p className="rounded-2xl bg-[#FFFDF7] px-4 py-3 text-sm text-[#59624D]">Tick the box above to add professional writing and continue.</p>}
+                      {needWriting && (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                          <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-topic">Article Topic *</label><input id="req-topic" value={reqTopic} onChange={(e) => setReqTopic(e.target.value)} placeholder="What should the article be about?" className={articleErrors.topic ? inputErrorClass : inputClass} />{articleErrors.topic && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.topic}</p>}</div>
+                          <div><label className={labelClass} htmlFor="req-primary">Primary Keyword *</label><input id="req-primary" value={reqPrimaryKeyword} onChange={(e) => setReqPrimaryKeyword(e.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.primaryKeyword ? inputErrorClass : inputClass} />{articleErrors.primaryKeyword && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.primaryKeyword}</p>}</div>
+                          <div><label className={labelClass} htmlFor="req-secondary">Secondary Keywords</label><input id="req-secondary" value={reqSecondaryKeywords} onChange={(e) => setReqSecondaryKeywords(e.target.value)} placeholder="Comma separated" className={inputClass} /></div>
+                          <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-target">Target URL *</label><input id="req-target" value={reqTargetUrl} onChange={(e) => setReqTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
+                          <div className="sm:col-span-2"><AnchorInputs values={reqPerSiteAnchor} onSingle={setReqAnchor} onPerSite={(d, v) => setReqPerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={reqAnchor} errorPrefix="req" /></div>
+                          <div><label className={labelClass} htmlFor="req-words">Word Count</label><select id="req-words" value={reqWordCount} onChange={(e) => setReqWordCount(e.target.value)} className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div>
+                          <div><label className={labelClass} htmlFor="req-tone">Tone</label><select id="req-tone" value={reqTone} onChange={(e) => setReqTone(e.target.value)} className={selectClass}>{['Professional', 'Conversational', 'Informative', 'Sales'].map((t) => <option key={t}>{t}</option>)}</select></div>
+                          <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-instructions">Special Instructions</label><textarea id="req-instructions" value={reqInstructions} onChange={(e) => setReqInstructions(e.target.value)} rows={4} placeholder="Anything our writer should know…" className={`${inputClass} resize-y`} /></div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {articleChoice === 'have' && (
+                    <div className="animate-fade-in mt-6 space-y-5">
+                      <div className="inline-flex rounded-full border border-[#E7E8D9] bg-white p-1" role="tablist" aria-label="Article submission method">
+                        {(['text', 'link'] as const).map((m) => (
+                          <button key={m} role="tab" aria-selected={articleMethod === m} onClick={() => setArticleMethod(m)} className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${articleMethod === m ? 'bg-[#4F7D32] text-white' : 'text-[#59624D] hover:text-[#26351F]'}`}>{m === 'text' ? 'Paste Article Text' : 'Paste Link'}</button>
+                        ))}
+                      </div>
+                      {articleMethod === 'text' && (
+                        <div><label className={labelClass} htmlFor="have-text">Full Article *</label><textarea id="have-text" value={haveText} onChange={(e) => setHaveText(e.target.value)} rows={10} placeholder="Paste your full article here…" className={`${articleErrors.articleText ? inputErrorClass : inputClass} resize-y`} />{articleErrors.articleText && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.articleText}</p>}</div>
+                      )}
+                      {articleMethod === 'link' && (
+                        <div>
+                          <label className={labelClass} htmlFor="have-link">Google Docs Link / Article URL *</label>
+                          <input id="have-link" value={haveLink} onChange={(e) => setHaveLink(e.target.value)} placeholder="Paste your Google Docs link or article URL" className={articleErrors.articleLink ? inputErrorClass : inputClass} />
+                          {articleErrors.articleLink && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.articleLink}</p>}
+                          <p className="mt-1.5 text-[13px] text-[#59624D]">Make sure link is public / anyone with link can view</p>
+                        </div>
+                      )}
+                      <div><label className={labelClass} htmlFor="have-target">Target URL *</label><input id="have-target" value={haveTargetUrl} onChange={(e) => setHaveTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
+                      <AnchorInputs values={havePerSiteAnchor} onSingle={setHaveAnchor} onPerSite={(d, v) => setHavePerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={haveAnchor} errorPrefix="have" />
+                      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]">
+                        <input type="checkbox" checked={haveUnique} onChange={(e) => setHaveUnique(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
+                        <span>My article is 800+ words and unique</span>
+                      </label>
+                    </div>
+                  )}
+
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                    <button onClick={() => goToStep(2)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
+                    <button onClick={() => { if (validateArticle()) goToStep(4); }} className={`${primaryBtn} flex-1 sm:flex-none`}>Continue to Confirm <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                  </div>
+                </section>
+                <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Price Breakdown</h3>
+                  <div className="mt-4"><PriceRows /></div>
+                  {articleChoice === 'need' && needWriting && <p className="mt-3 rounded-xl bg-[#FFF8E8] px-3 py-2 text-[13px] text-[#4F7D32]">Writing + word-count extra update live as you choose.</p>}
+                </aside>
+              </div>
+            )}
+
+            {/* STEP 4 */}
+            {step === 4 && (
+              <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+                <section aria-label="Confirm order">
+                  <h2 className="text-[20px] font-semibold text-[#26351F]">Confirm &amp; Place Order</h2>
+                  <div className="mt-5 space-y-4">
+                    <div className="rounded-2xl border border-[#E7E8D9] p-5">
+                      <h3 className="text-sm font-semibold text-[#26351F]">Order Summary — Sites</h3>
+                      <ul className="mt-3 space-y-2 text-sm text-[#59624D]">{selected.map((s) => <li key={s.domain} className="flex items-center justify-between gap-3"><span className="min-w-0 [overflow-wrap:anywhere]">{s.domain} <span className="text-[#6D775F]">· {s.category} · DA {s.da}</span></span><span className="shrink-0 font-medium text-[#26351F] tabular-nums">${s.price}</span></li>)}</ul>
+                    </div>
+                    <div className="rounded-2xl border border-[#E7E8D9] p-5">
+                      <h3 className="text-sm font-semibold text-[#26351F]">Your Details</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{details.fullName} · {details.email}<br />WhatsApp / Telegram: {details.contact}<br />Website: {details.website}{details.brand ? ` · Brand: ${details.brand}` : ''}</p>
+                    </div>
+                    <div className="rounded-2xl border border-[#E7E8D9] p-5">
+                      <h3 className="text-sm font-semibold text-[#26351F]">Article</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#59624D]">
+                        {articleChoice === 'need' ? `Need writing · ${reqWordCount} · ${reqTone} tone${reqTopic ? ` · Topic: ${reqTopic}` : ''}${reqPrimaryKeyword ? ` · Keyword: ${reqPrimaryKeyword}` : ''}` : `Have article · ${articleMethod === 'text' ? 'Pasted text' : 'Link provided'}`}
+                        <br />Target URL: <span className="text-[#26351F] [overflow-wrap:anywhere]">{articleChoice === 'need' ? reqTargetUrl : haveTargetUrl}</span>
+                        <br />Anchor texts: <span className="text-[#26351F] [overflow-wrap:anywhere]">{anchorSummary}</span>
+                      </p>
+                      {articleChoice === 'need' && reqInstructions && <p className="mt-2 text-sm text-[#59624D]">Instructions: <span className="text-[#26351F]">{reqInstructions}</span></p>}
+                    </div>
+                  </div>
+                </section>
+                <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Price Breakdown</h3>
+                  <div className="mt-4"><PriceRows /></div>
+                  <div className="mt-5 border-t border-[#E7E8D9] pt-4">
+                    <p className={labelClass}>Pay securely</p>
+                    <div className="space-y-2" role="radiogroup" aria-label="Payment method">
+                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((m) => (
+                        <label key={m} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition duration-200 ease-out ${payment === m ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}>
+                          <input type="radio" name="payment" checked={payment === m} onChange={() => setPayment(m)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" />{m === 'Stripe' ? 'Credit or debit card (Stripe)' : 'PayPal'}
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#59624D]">{paymentConfig ? (paymentConfig.stripe || paymentConfig.paypal ? `You will complete payment securely with ${paymentConfig.currency}. Your order is submitted after payment is confirmed.${((payment === 'Stripe' && paymentConfig.stripeTestMode) || (payment === 'PayPal' && paymentConfig.paypalSandbox)) ? ' Test mode is enabled; no real charge will be made.' : ''}` : 'Payment providers are not configured. Add credentials and the Stripe webhook secret to backend/.env, then restart the API.') : 'Loading available payment methods…'}</p>
+                  </div>
+                  <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]">
+                    <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setAgreeError(''); }} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
+                    <span>I understand my order is submitted only after the payment provider confirms payment.</span>
+                  </label>
+                  {agreeError && <p className="mt-1.5 text-[13px] text-[#26351F]">{agreeError}</p>}
+                  {placeError && <p role="status" className="mt-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 text-[13px] text-[#26351F]">{placeError}</p>}
+                  <div className="mt-5 flex flex-col gap-3">
+                    <button onClick={() => goToStep(3)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
+                    <button onClick={placeOrder} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Opening secure checkout…</> : <>Continue to {payment} <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></>}</button>
+                  </div>
+                </aside>
+              </div>
+            )}
+          </main>
+        </div>
+      )}
+
+      {/* ============ THANK YOU ============ */}
+      {view === 'thankyou' && placedOrder && (
+        <main className="mx-auto max-w-[720px] px-4 pb-24 pt-10 text-center sm:px-6">
+          <span className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><Check size={36} /></span>
+          <h1 className="mt-6 text-[clamp(1.8rem,5vw,2.5rem)] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Payment Confirmed</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Your payment was confirmed by {placedOrder.paymentProvider ?? 'the payment provider'} and your order has been submitted. Keep this order ID for your reference.</p>
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-4 py-2 text-sm font-medium text-[#26351F]">Order ID <span className="font-semibold tabular-nums">{placedOrder.orderId}</span></p>
+          <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 text-left">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div><p className={labelClass}>Sites Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length} {placedOrder.sites.length === 1 ? 'site' : 'sites'}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{placedOrder.sites.map((s) => s.domain).join(', ')}</p></div>
+              <div><p className={labelClass}>Paid Total</p><p className="text-sm font-medium text-[#26351F] tabular-nums">${placedOrder.total} {placedOrder.currency ?? 'USD'}</p></div>
+              <div><p className={labelClass}>Report Email</p><p className="text-sm font-medium text-[#26351F] [overflow-wrap:anywhere]">{placedOrder.email}</p></div>
+            </div>
+          </div>
+          <ol className="mt-6 grid gap-3 text-left sm:grid-cols-3">
+            {['Payment confirmed', 'Publisher fulfillment (manual)', 'Publication report (manual)'].map((t, i) => (
+              <li key={t} className="rounded-2xl border border-[#E7E8D9] p-4"><span className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold ${i === 0 ? 'bg-[#4F7D32] text-white' : 'bg-[#FFF8E8] text-[#4F7D32]'}`}>{i === 0 ? <Check size={14} /> : i + 1}</span><p className="mt-3 text-sm font-medium text-[#26351F]">{t}</p></li>
+            ))}
+          </ol>
+          {trackNote && <p role="status" className="mt-4 rounded-2xl bg-[#FFF8E8] px-4 py-3 text-sm text-[#4F7D32]">{trackNote}</p>}
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <button onClick={backToMarketplaceFromThankYou} className={primaryBtn}>Back to Marketplace</button>
+            <button onClick={async () => { try { await navigator.clipboard.writeText(placedOrder.orderId); setTrackNote('Order ID copied to clipboard.'); } catch { setTrackNote(`Order ID: ${placedOrder.orderId}`); } }} className={secondaryBtn}>Copy Order ID</button>
+          </div>
+        </main>
+      )}
+
+      {/* ============ MARKETPLACE (hidden during checkout / thank you) ============ */}
+      {view === 'marketplace' && (
+        <>
+          <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white/95 backdrop-blur transition-all duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_8px_24px_rgba(38,53,31,0.04)]' : 'border-transparent'}`} style={{ top: 'var(--safe-area-inset-top)' }}>
+            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+              <a href="#home" className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
+                <span className="text-[19px] font-semibold tracking-[-0.02em] text-[#26351F]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span></span>
+                <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" />
+              </a>
+              <nav className="hidden items-center gap-8 text-[14px] font-medium text-[#59624D] lg:flex" aria-label="Primary">
+                <a href="#home" className="text-[#26351F] transition duration-200 ease-out hover:text-[#26351F]">Home</a>
+                <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
+                <a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a>
+                <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
+                <a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a>
+              </nav>
+              <div className="flex items-center gap-2">
+                <a href="#marketplace" className={`${primaryBtn} hidden !px-4 !py-2.5 !text-[13px] sm:inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
+                <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
+              </div>
+            </div>
+            {mobileNav && (
+              <nav className="border-t border-[#E7E8D9] bg-white px-4 py-3 lg:hidden">
+                <div className="grid gap-1 text-sm font-medium text-[#59624D]">
+                  <a href="#home" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Home</a>
+                  <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
+                  <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
+                  <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
+                  <a href="#faq" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">FAQ</a>
+                  <a href="#marketplace" onClick={() => setMobileNav(false)} className={`${primaryBtn} mt-1`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
+                </div>
+              </nav>
+            )}
+          </header>
+
+          <main id="home" className="pb-24">
+            <section className="bg-white">
+              <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
+                <p className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-1.5 text-[13px] font-medium text-[#26351F]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F5B52E]" aria-hidden="true" />
+                  {sites.length} sample publisher listings <span className="text-[#6D775F]">•</span> compare before ordering
+                </p>
+                <h1 className="mt-6 max-w-[820px] text-[clamp(2.4rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#26351F]">
+                  Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span>
+                </h1>
+                <p className="mt-5 max-w-[620px] text-[18px] leading-relaxed text-[#59624D]">
+                  Filter by DA, DR, traffic, price and turnaround. Pick sites that fit your budget and niche — without the noise.
+                </p>
+                <form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                  <label className="sr-only" htmlFor="hero-search">Search websites</label>
+                  <div className="relative flex-1">
+                    <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6D775F]" />
+                    <input id="hero-search" value={search} onChange={(e) => { setSearch(e.target.value); setVisible(12); }} placeholder="Search by domain, e.g. techdailyhub.com" className="w-full rounded-full border border-[#E7E8D9] bg-white py-3 pl-11 pr-10 text-[15px] text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere]" />
+                    {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#FFF8E8] p-1 text-[#59624D] hover:text-[#26351F]"><X size={13} /></button>}
+                  </div>
+                  <button type="submit" className={primaryBtn}>Browse Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                </form>
+                <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#6D775F]">
+                  {['DA / DR shown', 'Traffic estimates', 'Delivery ranges', 'Prices up front'].map((t) => (
+                    <li key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4F7D32]" />{t}</li>
+                  ))}
+                </ul>
+                <dl className="mt-10 grid grid-cols-2 gap-y-8 lg:grid-cols-4">
+                  {[
+                    [String(sites.length), 'Sample publisher listings'],
+                    [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
+                    [String(CATEGORIES.length - 1), 'Marketplace categories'],
+                    [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest listed price'],
+                  ].map(([v, l], i) => (
+                    <div key={l} className={`pr-6 ${i !== 0 ? 'lg:border-l lg:border-[#E7E8D9] lg:pl-8' : ''}`}>
+                      <dt className="sr-only">{l}</dt>
+                      <dd className="text-[26px] font-semibold tracking-[-0.02em] text-[#26351F] tabular-nums">{v}</dd>
+                      <dd className="mt-1 text-[13px] text-[#6D775F]">{l}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className="border-b border-[#E7E8D9]" aria-hidden="true" />
+            </section>
+
+            <section id="marketplace" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">Browse guest posting sites</h2>
+                  <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Compare authority, real traffic, turnaround and price in one place.</p>
+                </div>
+                <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
+              </div>
+              <div className="mt-8 hidden rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6 md:block">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <p className="flex items-center gap-2 text-sm font-medium text-[#26351F]"><Filter size={15} className="text-[#6D775F]" /> Filters</p>
+                  <button onClick={resetFilters} className={textBtn}>Reset filters</button>
+                </div>
+                <FilterPanel prefix="desk" />
+              </div>
+              <div data-safe-area-sticky-top className="sticky z-30 -mx-4 mt-6 border-y border-[#E7E8D9] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6" style={{ top: 'calc(var(--safe-area-inset-top) + 68px)' }}>
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setFiltersOpen(true)} className={`${secondaryBtn} !px-4 !py-2.5 !text-[13px] md:hidden`}><SlidersHorizontal size={14} /> Filters {activePills.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#4F7D32] px-1 text-[11px] font-medium text-white tabular-nums">{activePills.length}</span>}</button>
+                  <div className="min-w-0 flex-1"><SearchField id="sticky-search" compact /></div>
+                  <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-[13px] font-medium text-[#26351F] sm:inline-flex"><span className="tabular-nums">{filtered.length} sites</span><span className="text-[#6D775F]">•</span><span className="tabular-nums">{selected.length} selected</span></span>
+                </div>
+              </div>
+              <p className="mt-3 text-[13px] text-[#6D775F] sm:hidden"><span className="font-medium text-[#26351F] tabular-nums">{filtered.length} sites</span> • <span className="font-medium text-[#26351F] tabular-nums">{selected.length} selected</span></p>
+              {activePills.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+                  {activePills.map((p) => (
+                    <button key={p.id} onClick={p.clear} className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#E7E8D9] bg-white px-3 text-[13px] font-medium text-[#26351F] transition-all duration-200 ease-out hover:border-[#26351F] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><span className="max-w-[220px] truncate [overflow-wrap:anywhere]">{p.label}</span><X size={13} className="shrink-0 text-[#6D775F]" /></button>
+                  ))}
+                  <button onClick={resetFilters} className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#E7E8D9] bg-white px-3 text-[13px] font-medium text-[#59624D] transition-all duration-200 ease-out hover:border-[#26351F] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">Clear All <X size={13} /></button>
+                </div>
+              )}
+              {syncError && <p role="status" className="mt-4 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] px-4 py-3 text-sm text-[#59624D]">{syncError}</p>}
+              {bulkResult && (
+                <p role="status" className="mt-4 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] px-4 py-3 text-sm text-[#59624D]">
+                  Saved {bulkResult.saved} · Remaining {bulkResult.remaining}{bulkResult.error ? ` · ${bulkResult.error}` : ''}{bulkResult.reloadError ? ` · Reload: ${bulkResult.reloadError}` : ''}
+                </p>
+              )}
+              {filtered.length === 0 && catalogLoading ? (
+                <div role="status" className="mt-6 rounded-2xl border border-[#E7E8D9] bg-white px-6 py-14 text-center text-sm text-[#59624D]">Loading marketplace sites…</div>
+              ) : filtered.length === 0 ? (
+                <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-white px-6 py-14 text-center">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><Globe size={20} /></span>
+                  <h3 className="mt-4 text-lg font-semibold text-[#26351F]">No sites match</h3>
+                  <p className="mt-1 text-sm text-[#59624D]">Try widening a filter or starting from the full list.</p>
+                  <button onClick={resetFilters} className={`${secondaryBtn} mt-5`}>Reset filters</button>
+                </div>
+              ) : (
+                <>
+                  <div className="minimal-scroll mt-6 hidden overflow-x-auto border-y border-[#E7E8D9] bg-white md:block">
+                    <table className="w-full min-w-[920px] border-collapse bg-white text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-[#E7E8D9] text-[11px] uppercase tracking-[0.08em] text-[#6D775F]">
+                          <th className="px-2 py-3 font-medium"><label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={allShownSelected} disabled={bulkBusy} onChange={toggleSelectAllShown} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label="Select all shown sites" /><span className="sr-only">Select all</span></label></th>
+                          <th className="px-2 py-3 font-medium">Website</th>
+                          <th className="px-4 py-3 font-medium">Category</th>
+                          <th className="px-4 py-3 font-medium"><SortHeader column="da" label="DA" /></th>
+                          <th className="px-4 py-3 font-medium"><SortHeader column="dr" label="DR" /></th>
+                          <th className="px-4 py-3 font-medium"><SortHeader column="traffic" label="Organic Traffic" /></th>
+                          <th className="px-4 py-3 font-medium">Turnaround</th>
+                          <th className="px-4 py-3 font-medium"><SortHeader column="price" label="Price" /></th>
+                          <th className="px-2 py-3 text-right font-medium">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {shown.map((site) => {
+                          const added = selectedIds.has(site.domain);
+                          return (
+                            <tr key={site.domain} className="border-b border-[#F3F3E8] transition duration-200 ease-out hover:bg-[#FFFDF7]">
+                              <td className="px-2 py-[18px]"><input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} /></td>
+                              <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={() => openDetail(site)} className="cursor-pointer rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">Do-Follow <span className="mx-1">•</span> Indexed</p></div></div></td>
+                              <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.category}</td>
+                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.da) }} aria-hidden="true" />{site.da}</span></td>
+                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.dr) }} aria-hidden="true" />{site.dr}</span></td>
+                              <td className="px-4 py-[18px] text-[14px] font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}<span className="ml-1 text-xs font-normal text-[#6D775F]">/ mo</span></td>
+                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-1.5 text-[14px] text-[#59624D]"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span></td>
+                              <td className="px-4 py-[18px]"><span className="text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span></td>
+                              <td className="px-2 py-[18px] text-right"><AddButton site={site} /></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="mt-6 grid gap-3 md:hidden">
+                    {shown.map((site) => {
+                      const added = selectedIds.has(site.domain);
+                      return (
+                        <article key={site.domain} className="rounded-2xl border border-[#E7E8D9] bg-white p-4 transition duration-200 ease-out hover:border-[#D9E1CC]">
+                          <div className="flex items-start gap-3">
+                            <input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} />
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span>
+                            <div className="min-w-0 flex-1"><button onClick={() => openDetail(site)} className="cursor-pointer text-left text-[15px] font-medium text-[#26351F] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • Do-Follow • Indexed</p></div>
+                            <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
+                          </div>
+                          <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F3F3E8] pt-3 text-center">
+                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DA</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{site.da}</dd></div>
+                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DR</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{site.dr}</dd></div>
+                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">Traffic</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}/mo</dd></div>
+                          </dl>
+                          <div className="mt-3 flex items-center justify-between gap-3"><span className="inline-flex items-center gap-1.5 text-[13px] text-[#59624D]"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span><AddButton site={site} /></div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-[#6D775F]">Showing <span className="font-medium text-[#26351F] tabular-nums">{shown.length === 0 ? 0 : 1}–{shown.length}</span> of <span className="font-medium text-[#26351F] tabular-nums">{filtered.length}</span></p>
+                    {visible < filtered.length && (<button onClick={() => setVisible((v) => v + 12)} className={`${secondaryBtn} w-full sm:w-auto`}>Show more ({shown.length} of {filtered.length}) <ChevronDown size={15} /></button>)}
+                  </div>
+                </>
+              )}
+            </section>
+            <section id="how-it-works" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-24 sm:px-6">
+              <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+                <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">How it works</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Three simple steps from shortlist to live link.</p><a href="#marketplace" className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F]">Browse sites <ArrowRight size={14} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a></div>
+                <div className="relative grid gap-6 sm:grid-cols-3">
+                  <div className="absolute left-0 right-0 top-5 hidden border-t border-[#E7E8D9] sm:block" aria-hidden="true" />
+                  {[
+                    { icon: Filter, n: '01', t: 'Compare listings', d: 'Use the displayed category, metrics, price and turnaround to build a shortlist.' },
+                    { icon: PenLine, n: '02', t: 'Add your requirements', d: 'Choose your publishers and provide your contact, target URL and article details.' },
+                    { icon: Link2, n: '03', t: 'Pay securely', d: 'Complete payment through Stripe or PayPal. The order is submitted after confirmation.' },
+                  ].map((s) => (
+                    <article key={s.t} className="relative border-t border-[#E7E8D9] pt-6 sm:border-t-0"><span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#4F7D32] ring-4 ring-white">{s.n}</span><span className="mt-5 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#6D775F]"><s.icon size={17} /></span><h3 className="mt-3 text-[16px] font-semibold text-[#26351F]">{s.t}</h3><p className="mt-2 text-sm leading-relaxed text-[#59624D]">{s.d}</p></article>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <section className="mt-24 bg-[#FFFDF7] py-24">
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+                <h2 className="max-w-[560px] text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Compare publisher listings</h2>
+                <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Review the metrics, delivery estimate and price on each sample listing before building an order.</p>
+                <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {[
+                    { icon: BadgeCheck, t: 'Publisher metrics', d: 'Compare the DA and DR shown on each listing before adding it to your order.' },
+                    { icon: TrendingUp, t: 'Traffic estimates', d: 'Review the listed monthly traffic estimate alongside each publisher’s other metrics.' },
+                    { icon: Zap, t: 'Clear delivery ranges', d: 'See the listed turnaround before you add a placement to your selection.' },
+                    { icon: FileText, t: 'Order summary', d: 'Review publisher placements, article requirements and order total before submitting.' },
+                  ].map((c) => (
+                    <article key={c.t} className="border-t border-[#E7E8D9] pt-6"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><c.icon size={17} /></span><h3 className="mt-5 text-[16px] font-semibold text-[#26351F]">{c.t}</h3><p className="mt-2 text-sm leading-relaxed text-[#59624D]">{c.d}</p></article>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <section id="faq" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-24 sm:px-6">
+              <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+                <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Frequently asked questions</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Answers to the questions buyers ask most before choosing a site.</p><p className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-1.5 text-[13px] font-medium text-[#26351F]"><ShieldCheck size={14} className="text-[#4F7D32]" /> Sample listing data</p></div>
+                <div className="divide-y divide-[#E7E8D9] border-y border-[#E7E8D9]">
+                  {faqs.map((f, i) => (
+                    <div key={f.q}>
+                      <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition duration-200 ease-out hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] rounded-sm" aria-expanded={faqOpen === i}><span className="text-[15px] font-medium text-[#26351F]">{f.q}</span><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition duration-200 ease-out ${faqOpen === i ? 'rotate-180 border-[#26351F] bg-[#4F7D32] text-white' : 'border-[#E7E8D9] text-[#59624D]'}`}><ChevronDown size={15} /></span></button>
+                      {faqOpen === i && <p className="pb-5 pr-10 text-sm leading-relaxed text-[#59624D]">{f.a}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </main>
+          <footer className="border-t border-[#E7E8D9] bg-white">
+            <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
+              <div><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]">GuestPost Pro <span className="h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">A sample marketplace to compare guest post publisher listings, prices and delivery estimates.</p></div>
+              <div><p className="text-sm font-medium text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
+              <div><p className="text-sm font-medium text-[#26351F]">Sample data notice</p><p className="mt-3 text-sm leading-relaxed text-[#59624D]">Publisher details are illustrative in this preview. Confirm availability and terms before ordering.</p></div>
+            </div>
+            <p className="border-t border-[#E7E8D9] py-4 text-center text-xs text-[#6D775F]">© {new Date().getFullYear()} GuestPost Pro. All rights reserved.</p>
+          </footer>
+        </>
+      )}
+
+      {/* SELECTED BAR — marketplace only */}
+      {view === 'marketplace' && selected.length > 0 && (
+        <div className="animate-slide-up fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-4">
+          <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#E7E8D9] bg-white py-2.5 pl-5 pr-2.5 shadow-[0_8px_30px_rgba(38,53,31,0.06)]">
+            <p className="flex items-center gap-2.5 text-sm font-medium text-[#26351F]"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><ShoppingCart size={15} /></span><span><span className="tabular-nums">{selected.length} {selected.length === 1 ? 'site' : 'sites'} selected</span> <span className="text-[#6D775F]">•</span> Total <span className="font-semibold tabular-nums">${total}</span></span></p>
+            <div className="flex items-center gap-1">
+              <button onClick={clearSelection} disabled={bulkBusy} className="cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] disabled:opacity-60">Clear</button>
+              <button onClick={openCheckout} disabled={selected.length === 0} className={`${primaryBtn} !px-5 !py-2.5 !text-[13px]`}>View Order <ArrowUpRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {filtersOpen && view === 'marketplace' && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,var(--safe-area-inset-top))] pb-4" onClick={() => setFiltersOpen(false)}>
+          <div className="flex min-h-full items-end justify-center sm:items-center">
+            <div className="w-full max-w-lg rounded-t-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.06)] sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Filters">
+              <div className="mb-5 flex items-start justify-between"><div><h2 className="text-lg font-semibold text-[#26351F]">Filters</h2><p className="text-sm text-[#59624D]"><span className="tabular-nums">{filtered.length}</span> sites • <span className="tabular-nums">{selected.length}</span> selected</p></div><button onClick={() => setFiltersOpen(false)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close filters"><X size={16} /></button></div>
+              <FilterPanel prefix="mob" />
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#E7E8D9] pt-4"><button onClick={resetFilters} className={textBtn}>Reset filters</button><button onClick={() => setFiltersOpen(false)} className={primaryBtn}>Show {filtered.length} sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button></div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {detailSite && view === 'marketplace' && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={closeDetail}>
+          <div className="flex min-h-full items-stretch justify-end">
+            <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
+              <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]"><span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[#4F7D32]">{detailSite.category}</span> Do-Follow</p><h2 className="mt-2 text-lg font-semibold text-[#26351F] [overflow-wrap:anywhere]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
+              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
+                <div className="rounded-2xl bg-[#FFFDF7] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample metrics</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">Estimated cost per 1K organic visits: <span className="font-medium text-[#26351F] tabular-nums">${(detailSite.price / detailSite.traffic * 1000).toFixed(2)}</span> · Authority balance (DA + DR) / 2: <span className="font-medium text-[#26351F] tabular-nums">{Math.round((detailSite.da + detailSite.dr) / 2)}</span></p></div>
+                <button onClick={() => setShowSample((v) => !v)} className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] rounded-sm"><Eye size={15} /> {showSample ? 'Hide sample' : 'View Sample'}</button>
+                {showSample && (<div className="animate-fade-in rounded-2xl border border-[#E7E8D9] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample placement</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">In-content, do-follow link inside a relevant article, with the live URL and publication date included in your report.</p></div>)}
+              </div>
+              <div className="border-t border-[#E7E8D9] px-5 py-4"><AddButton site={detailSite} full /><button onClick={closeDetail} className={`${secondaryBtn} mt-2 w-full`}>Continue browsing</button></div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {drawerOpen && view === 'marketplace' && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={() => setDrawerOpen(false)}>
+          <div className="flex min-h-full items-stretch justify-end">
+            <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Selected sites">
+              <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div><h2 className="text-lg font-semibold text-[#26351F]">Selected sites</h2><p className="text-sm text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} in your selection</p></div><button onClick={() => setDrawerOpen(false)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close selected sites"><X size={16} /></button></div>
+              <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+                {selected.length === 0 && <p className="text-sm text-[#59624D]">No sites selected.</p>}
+                {selected.map((s) => (
+                  <div key={s.domain} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-white p-3.5"><div className="min-w-0"><p className="font-medium text-[#26351F] [overflow-wrap:anywhere]">{s.domain}</p><p className="mt-0.5 text-xs text-[#6D775F]">{s.category} · DA {s.da} · DR {s.dr} · {s.turnaround}</p></div><div className="flex shrink-0 items-center gap-3"><span className="font-semibold text-[#26351F] tabular-nums">${s.price}</span><button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><Trash2 size={15} /></button></div></div>
+                ))}
+                {checkoutNote && <p role="status" className="rounded-2xl bg-[#FFF8E8] px-4 py-3 text-sm text-[#4F7D32]">{checkoutNote}</p>}
+              </div>
+              <div className="border-t border-[#E7E8D9] px-5 py-4">
+                <div className="mb-3 flex items-center justify-between"><span className="font-medium text-[#26351F]">Total</span><span className="text-xl font-semibold text-[#26351F] tabular-nums">${total}</span></div>
+                <button onClick={() => { setCheckoutNote(''); openCheckout(); }} disabled={selected.length === 0} className={primaryBtn + ' w-full'}>Checkout <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                <button onClick={() => setDrawerOpen(false)} className={`${secondaryBtn} mt-2 w-full`}>Continue browsing</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

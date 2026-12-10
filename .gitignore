@@ -1,0 +1,14 @@
+node_modules/
+.clippy/
+.next/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!**/.env.example
+backend/data/*.json
+!backend/data/.gitkeep
+frontend/next-env.d.ts.tmp

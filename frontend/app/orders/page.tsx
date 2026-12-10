@@ -1,0 +1,312 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { adminListOrders, adminLogin, adminSendCompletionEmail, adminUpdateOrder, type AdminOrder, type AdminStatus } from "@/lib/api";
+import { Check, ClipboardList, Loader2, LogOut, Mail, RefreshCw, Search, ShieldCheck } from "lucide-react";
+
+const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
+  { value: "pending", label: "Pending" },
+  { value: "in_progress", label: "In progress" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "all", label: "All paid orders" },
+];
+
+const inputClass = "w-full rounded-xl border border-[#E7E8D9] bg-white px-3.5 py-2.5 text-sm text-[#26351F] outline-none focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8]";
+const buttonClass = "inline-flex items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#3D6428] disabled:cursor-not-allowed disabled:opacity-60";
+const secondaryClass = "inline-flex items-center justify-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] disabled:cursor-not-allowed disabled:opacity-60";
+
+function dateLabel(value: string | null) {
+  if (!value) return "—";
+  return new Date(value).toLocaleString();
+}
+
+function statusLabel(status: AdminStatus) {
+  return status.replace("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+export default function AdminOrdersPage() {
+  const [token, setToken] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [statusFilter, setStatusFilter] = useState<AdminStatus | "all">("pending");
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailConfigured, setEmailConfigured] = useState(false);
+  const [status, setStatus] = useState<AdminStatus>("pending");
+  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem("guestpost-pro.admin-token");
+    if (saved) setToken(saved);
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    adminListOrders(token, statusFilter).then((result) => {
+      if (cancelled) return;
+      setOrders(result.orders);
+      setEmailConfigured(result.emailConfigured);
+      setSelectedId((current) => result.orders.some((order) => order.id === current) ? current : (result.orders[0]?.id ?? ""));
+    }).catch((reason: unknown) => {
+      if (cancelled) return;
+      const text = reason instanceof Error ? reason.message : "Orders could not be loaded.";
+      setError(text);
+      if (text.includes("sign-in")) {
+        sessionStorage.removeItem("guestpost-pro.admin-token");
+        setToken("");
+      }
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [token, statusFilter]);
+
+  const selected = orders.find((order) => order.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!selected) return;
+    setStatus(selected.status);
+    setMessage(selected.message);
+    setNotice("");
+  }, [selected?.id]);
+
+  const filteredOrders = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return orders;
+    return orders.filter((order) => [
+      order.order.orderId,
+      order.order.fullName,
+      order.order.email,
+      ...order.order.sites.map((site) => site.domain),
+    ].some((value) => value?.toLowerCase().includes(query)));
+  }, [orders, search]);
+
+  async function signIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginBusy(true);
+    setLoginError("");
+    try {
+      const result = await adminLogin(password);
+      sessionStorage.setItem("guestpost-pro.admin-token", result.token);
+      setPassword("");
+      setToken(result.token);
+    } catch (reason) {
+      setLoginError(reason instanceof Error ? reason.message : "Admin sign-in failed.");
+    } finally { setLoginBusy(false); }
+  }
+
+  function signOut() {
+    sessionStorage.removeItem("guestpost-pro.admin-token");
+    setToken("");
+    setOrders([]);
+    setSelectedId("");
+  }
+
+  async function refreshOrders() {
+    if (!token) return;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await adminListOrders(token, statusFilter);
+      setOrders(result.orders);
+      setEmailConfigured(result.emailConfigured);
+      setSelectedId((current) => result.orders.some((order) => order.id === current) ? current : (result.orders[0]?.id ?? ""));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Orders could not be loaded.");
+    } finally { setLoading(false); }
+  }
+
+  async function saveOrderStatus() {
+    if (!selected || !token) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await adminUpdateOrder(token, selected.id, status, message);
+      setOrders((current) => current.map((order) => order.id === selected.id ? result.order : order));
+      setEmailConfigured(result.emailConfigured);
+      setNotice("Order status saved.");
+      if (statusFilter !== "all" && statusFilter !== status) setStatusFilter(status);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Order status could not be saved.");
+    } finally { setSaving(false); }
+  }
+
+  async function sendCompletionEmail() {
+    if (!selected || !token) return;
+    setSendingEmail(true);
+    setError("");
+    setNotice("");
+    try {
+      let completionOrder = selected;
+      if (selected.status !== "completed" || selected.message !== message) {
+        const updated = await adminUpdateOrder(token, selected.id, "completed", message);
+        completionOrder = updated.order;
+        setOrders((current) => current.map((order) => order.id === selected.id ? updated.order : order));
+        setEmailConfigured(updated.emailConfigured);
+        setStatus("completed");
+        if (statusFilter !== "all" && statusFilter !== "completed") setStatusFilter("completed");
+      }
+      const result = await adminSendCompletionEmail(token, completionOrder.id, message);
+      setOrders((current) => current.map((order) => order.id === selected.id ? result.order : order));
+      setNotice(`Completion email sent to ${selected.order.email}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Completion email could not be sent.");
+    } finally { setSendingEmail(false); }
+  }
+
+  if (!token) {
+    return (
+      <main className="min-h-screen bg-[#FFFDF7] px-4 py-12 text-[#26351F] sm:px-6">
+        <section className="mx-auto max-w-[440px] rounded-3xl border border-[#E7E8D9] bg-white p-7 shadow-[0_18px_50px_rgba(38,53,31,0.07)] sm:p-9">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF8E8] text-[#4F7D32]"><ShieldCheck size={23} /></span>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#6D775F]">GuestPost Pro</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">Admin orders</h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#59624D]">Sign in to review paid orders and manage customer fulfillment.</p>
+          <form onSubmit={signIn} className="mt-7 space-y-4">
+            <div>
+              <label htmlFor="admin-password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Admin password</label>
+              <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass} />
+            </div>
+            {loginError && <p role="alert" className="rounded-xl border border-[#D9361E]/20 bg-[#D9361E]/5 px-3 py-2.5 text-sm text-[#9E2717]">{loginError}</p>}
+            <button type="submit" disabled={loginBusy} className={`${buttonClass} w-full`}>
+              {loginBusy ? <><Loader2 size={16} className="animate-spin" /> Signing in…</> : "Sign in"}
+            </button>
+          </form>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#FFFDF7] text-[#26351F]">
+      <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E8] text-[#4F7D32]"><ClipboardList size={19} /></span>
+            <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D775F]">GuestPost Pro</p><h1 className="text-lg font-semibold">Orders dashboard</h1></div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={refreshOrders} disabled={loading} className={secondaryClass}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /><span className="hidden sm:inline">Refresh</span></button>
+            <button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(330px,430px)_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 className="font-semibold">Paid orders</h2><p className="mt-0.5 text-xs text-[#6D775F]">Newest first · up to 300</p></div>
+            <span className="rounded-full bg-[#FFF8E8] px-3 py-1 text-xs font-semibold text-[#4F7D32]">{filteredOrders.length}</span>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_145px]">
+            <label className="relative"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input aria-label="Search orders" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order, customer, site" className={`${inputClass} pl-9`} /></label>
+            <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as AdminStatus | "all")} className={inputClass}>{statuses.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+          </div>
+          {error && <p role="alert" className="mt-3 rounded-xl border border-[#D9361E]/20 bg-[#D9361E]/5 px-3 py-2.5 text-sm text-[#9E2717]">{error}</p>}
+          <div className="mt-4 space-y-2">
+            {loading && orders.length === 0 && <p className="py-8 text-center text-sm text-[#6D775F]">Loading orders…</p>}
+            {!loading && filteredOrders.length === 0 && <p className="rounded-xl bg-[#FFFDF7] px-4 py-8 text-center text-sm text-[#6D775F]">No paid orders match this filter yet.</p>}
+            {filteredOrders.map((order) => (
+              <button key={order.id} type="button" onClick={() => setSelectedId(order.id)} className={`w-full rounded-xl border p-3.5 text-left transition ${selectedId === order.id ? "border-[#4F7D32] bg-[#FFF8E8]" : "border-[#E7E8D9] bg-white hover:border-[#A9C296]"}`}>
+                <div className="flex items-start justify-between gap-3"><span className="min-w-0 truncate text-sm font-semibold">{order.order.orderId}</span><span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${order.status === "completed" ? "bg-[#EAF3E5] text-[#3D6428]" : order.status === "cancelled" ? "bg-[#FCEBE7] text-[#9E2717]" : "bg-[#FFF1CB] text-[#70551B]"}`}>{statusLabel(order.status)}</span></div>
+                <p className="mt-1 truncate text-sm text-[#59624D]">{order.order.fullName} · {order.order.email}</p>
+                <div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#6D775F]"><span className="truncate">{order.order.sites.map((site) => site.domain).join(", ")}</span><span className="shrink-0 font-semibold text-[#26351F]">${order.order.total} USD</span></div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6">
+          {!selected ? <div className="flex min-h-64 flex-col items-center justify-center text-center text-[#6D775F]"><ClipboardList size={28} /><p className="mt-3 text-sm">Select an order to view its full brief.</p></div> : (
+            <>
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E7E8D9] pb-5">
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6D775F]">Order detail</p><h2 className="mt-1 text-2xl font-semibold">{selected.order.orderId}</h2><p className="mt-1 text-sm text-[#59624D]">Paid with {selected.payment.provider} · {dateLabel(selected.createdAt)}</p></div>
+                <span className="rounded-full bg-[#EAF3E5] px-3 py-1.5 text-xs font-semibold text-[#3D6428]">Payment {selected.payment.status}</span>
+              </div>
+
+              {notice && <p role="status" className="mt-4 rounded-xl border border-[#A9C296] bg-[#EAF3E5] px-3.5 py-2.5 text-sm text-[#3D6428]">{notice}</p>}
+
+              <div className="mt-5 grid gap-5 xl:grid-cols-2">
+                <div className="space-y-5">
+                  <article className="rounded-2xl bg-[#FFFDF7] p-4">
+                    <h3 className="text-sm font-semibold">Customer</h3>
+                    <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                      <div><dt className="text-xs text-[#6D775F]">Name</dt><dd className="mt-0.5 font-medium">{selected.order.fullName}</dd></div>
+                      <div><dt className="text-xs text-[#6D775F]">Email</dt><dd className="mt-0.5 break-all font-medium">{selected.order.email}</dd></div>
+                      <div><dt className="text-xs text-[#6D775F]">WhatsApp / Telegram</dt><dd className="mt-0.5 break-all font-medium">{selected.order.contact ?? selected.order.whatsapp ?? selected.order.phone ?? "—"}</dd></div>
+                      <div><dt className="text-xs text-[#6D775F]">Website</dt><dd className="mt-0.5 break-all font-medium">{selected.order.website}</dd></div>
+                      {selected.order.brand && <div><dt className="text-xs text-[#6D775F]">Brand</dt><dd className="mt-0.5 font-medium">{selected.order.brand}</dd></div>}
+                    </dl>
+                  </article>
+
+                  <article className="rounded-2xl bg-[#FFFDF7] p-4">
+                    <h3 className="text-sm font-semibold">Sites and price</h3>
+                    <ul className="mt-3 space-y-2 text-sm">{selected.order.sites.map((site) => <li key={site.domain} className="flex items-center justify-between gap-3"><span className="min-w-0 break-all">{site.domain} <span className="text-[#6D775F]">· {site.category}</span></span><span className="shrink-0 font-medium">${site.price}</span></li>)}</ul>
+                    <div className="mt-3 space-y-1 border-t border-[#E7E8D9] pt-3 text-sm text-[#59624D]">
+                      <p className="flex justify-between gap-3"><span>Sites subtotal</span><span>${selected.order.subtotal}</span></p>
+                      <p className="flex justify-between gap-3"><span>Article writing</span><span>${selected.order.articleWriting}</span></p>
+                      <p className="flex justify-between gap-3"><span>Word count extra</span><span>${selected.order.wordExtra}</span></p>
+                      <p className="flex justify-between gap-3 border-t border-[#E7E8D9] pt-2 font-semibold text-[#26351F]"><span>Paid total</span><span>${selected.order.total} USD</span></p>
+                    </div>
+                  </article>
+
+                  <article className="rounded-2xl bg-[#FFFDF7] p-4">
+                    <h3 className="text-sm font-semibold">Article requirements</h3>
+                    <dl className="mt-3 space-y-3 text-sm">
+                      <div><dt className="text-xs text-[#6D775F]">Article</dt><dd className="mt-0.5">{selected.order.articleChoice}{selected.order.articleMethod ? ` · ${selected.order.articleMethod}` : ""}</dd></div>
+                      {selected.order.topic && <div><dt className="text-xs text-[#6D775F]">Topic</dt><dd className="mt-0.5 whitespace-pre-wrap">{selected.order.topic}</dd></div>}
+                      {selected.order.primaryKeyword && <div><dt className="text-xs text-[#6D775F]">Primary keyword</dt><dd className="mt-0.5">{selected.order.primaryKeyword}</dd></div>}
+                      {selected.order.secondaryKeywords && <div><dt className="text-xs text-[#6D775F]">Secondary keywords</dt><dd className="mt-0.5 whitespace-pre-wrap">{selected.order.secondaryKeywords}</dd></div>}
+                      {selected.order.targetUrl && <div><dt className="text-xs text-[#6D775F]">Target URL</dt><dd className="mt-0.5 break-all">{selected.order.targetUrl}</dd></div>}
+                      {selected.order.wordCount && <div><dt className="text-xs text-[#6D775F]">Length / tone</dt><dd className="mt-0.5">{selected.order.wordCount}{selected.order.tone ? ` · ${selected.order.tone}` : ""}</dd></div>}
+                      {selected.order.anchors && <div><dt className="text-xs text-[#6D775F]">Anchor text</dt><dd className="mt-0.5 space-y-1">{Object.entries(selected.order.anchors).map(([site, anchor]) => <p key={site} className="break-all">{site === "single" ? "Order" : site}: {anchor}</p>)}</dd></div>}
+                      {selected.order.instructions && <div><dt className="text-xs text-[#6D775F]">Special instructions</dt><dd className="mt-0.5 whitespace-pre-wrap">{selected.order.instructions}</dd></div>}
+                      {selected.order.articleLink && <div><dt className="text-xs text-[#6D775F]">Article link</dt><dd className="mt-0.5 break-all">{selected.order.articleLink}</dd></div>}
+                      {selected.order.articleText && <div><dt className="text-xs text-[#6D775F]">Article text</dt><dd className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-[#E7E8D9] bg-white p-3 text-xs leading-relaxed">{selected.order.articleText}</dd></div>}
+                    </dl>
+                  </article>
+                </div>
+
+                <aside className="h-fit rounded-2xl border border-[#E7E8D9] p-4 sm:p-5 xl:sticky xl:top-24">
+                  <h3 className="font-semibold">Fulfillment</h3>
+                  <p className="mt-1 text-sm text-[#59624D]">Change the internal status, then email the customer when complete.</p>
+                  <label htmlFor="order-status" className="mb-1.5 mt-5 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Order status</label>
+                  <select id="order-status" value={status} onChange={(event) => setStatus(event.target.value as AdminStatus)} className={inputClass}>
+                    {statuses.filter((option) => option.value !== "all").map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                  <label htmlFor="completion-message" className="mb-1.5 mt-4 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Customer completion email</label>
+                  <textarea id="completion-message" rows={7} maxLength={10_000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Add the live publication URLs, report details, or a completion note. This message is sent to the customer's email." className={`${inputClass} resize-y`} />
+                  {error && <p role="alert" className="mt-3 rounded-xl border border-[#D9361E]/20 bg-[#D9361E]/5 px-3 py-2.5 text-sm text-[#9E2717]">{error}</p>}
+                  {!emailConfigured && <p className="mt-3 text-xs leading-relaxed text-[#70551B]">SMTP is not configured yet. Status updates work; customer email will be enabled after SMTP settings are added.</p>}
+                  <div className="mt-4 grid gap-2">
+                    <button type="button" onClick={saveOrderStatus} disabled={saving || status === selected.status && message === selected.message} className={buttonClass}>
+                      {saving ? <><Loader2 size={15} className="animate-spin" /> Saving…</> : <><Check size={15} /> Save status</>}
+                    </button>
+                    {status === "completed" && <button type="button" onClick={sendCompletionEmail} disabled={!emailConfigured || sendingEmail} className={secondaryClass}>
+                      {sendingEmail ? <><Loader2 size={15} className="animate-spin" /> Sending…</> : <><Mail size={15} /> {selected.completionEmailSentAt ? "Send email again" : "Mark complete & email customer"}</>}
+                    </button>}
+                  </div>
+                  <div className="mt-4 rounded-xl bg-[#FFFDF7] px-3.5 py-3 text-xs leading-relaxed text-[#59624D]">
+                    <p><span className="font-semibold text-[#26351F]">Payment:</span> {selected.payment.provider} · {selected.payment.status}</p>
+                    <p className="mt-1"><span className="font-semibold text-[#26351F]">Completion email:</span> {selected.completionEmailSentAt ? dateLabel(selected.completionEmailSentAt) : "Not sent"}</p>
+                    {selected.completedAt && <p className="mt-1"><span className="font-semibold text-[#26351F]">Completed:</span> {dateLabel(selected.completedAt)}</p>}
+                  </div>
+                </aside>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

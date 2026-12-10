@@ -1,0 +1,158 @@
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
+
+function getSessionId() {
+  const existing = localStorage.getItem("guestpost-pro.session");
+  if (existing) return existing;
+  const sessionId = crypto.randomUUID();
+  localStorage.setItem("guestpost-pro.session", sessionId);
+  return sessionId;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { "content-type": "application/json", "x-session-id": getSessionId(), ...init?.headers },
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error ?? `Request failed (${response.status})`);
+  }
+  return result.data as T;
+}
+
+export type Site = {
+  domain: string;
+  category: string;
+  da: number;
+  dr: number;
+  traffic: number;
+  turnaround: string;
+  price: number;
+  featured: number;
+};
+
+export function listSites() {
+  return request<Site[]>("/sites");
+}
+
+export function listSelections() {
+  return request<{ records: Array<{ id: string; value: Record<string, unknown> }> }>("/selections");
+}
+
+export function createSelection(site: Omit<Site, "featured">) {
+  return request<{ id: string }>("/selections", {
+    method: "POST",
+    headers: { "idempotency-key": `selected-${site.domain}` },
+    body: JSON.stringify({ site }),
+  });
+}
+
+export function deleteSelection(id: string) {
+  return request<{ id: string }>(`/selections/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export type PaymentConfig = { currency: string; stripe: boolean; paypal: boolean; stripeTestMode: boolean; paypalSandbox: boolean };
+export type PaymentReceipt = {
+  orderId: string;
+  email: string;
+  total: number;
+  currency: string;
+  paymentProvider: "Stripe" | "PayPal";
+  paymentStatus: "paid";
+  sites: Array<Pick<Site, "domain" | "price" | "category"> & { recordId: null }>;
+};
+
+export function getPaymentConfig() {
+  return request<PaymentConfig>("/payments/config");
+}
+
+export function beginCheckout(value: Record<string, unknown>, idempotencyKey: string) {
+  return request<{ url: string }>("/payments/checkout", {
+    method: "POST",
+    headers: { "idempotency-key": idempotencyKey },
+    body: JSON.stringify(value),
+  });
+}
+
+export function confirmStripePayment(sessionId: string) {
+  return request<PaymentReceipt>(`/payments/stripe/${encodeURIComponent(sessionId)}`);
+}
+
+export function capturePayPalPayment(orderId: string) {
+  return request<PaymentReceipt>("/payments/paypal/capture", {
+    method: "POST",
+    body: JSON.stringify({ orderId }),
+  });
+}
+
+export type AdminStatus = "pending" | "in_progress" | "completed" | "cancelled";
+export type AdminOrderDetails = {
+  orderId: string;
+  fullName: string;
+  email: string;
+  contact?: string;
+  whatsapp?: string;
+  telegram?: string;
+  phone?: string;
+  website: string;
+  brand?: string;
+  sites: Array<{ domain: string; price: number; category: string }>;
+  subtotal: number;
+  articleWriting: number;
+  wordExtra: number;
+  total: number;
+  articleChoice: string;
+  articleMethod?: string | null;
+  topic?: string;
+  primaryKeyword?: string;
+  secondaryKeywords?: string;
+  targetUrl?: string;
+  anchors?: Record<string, string>;
+  wordCount?: string | null;
+  tone?: string | null;
+  instructions?: string;
+  articleText?: string;
+  articleLink?: string;
+};
+export type AdminOrder = {
+  id: string;
+  order: AdminOrderDetails;
+  payment: { provider: string; status: string; reference?: string | null; paidAt?: string };
+  status: AdminStatus;
+  message: string;
+  createdAt: string;
+  completedAt: string | null;
+  completionEmailSentAt: string | null;
+};
+
+function adminRequest<T>(path: string, token: string, init?: RequestInit) {
+  return request<T>(path, {
+    ...init,
+    headers: { ...init?.headers, authorization: `Bearer ${token}` },
+  });
+}
+
+export function adminLogin(password: string) {
+  return request<{ token: string; expiresIn: number }>("/admin/login", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+  });
+}
+
+export function adminListOrders(token: string, status: AdminStatus | "all" = "all") {
+  return adminRequest<{ orders: AdminOrder[]; emailConfigured: boolean }>(`/admin/orders?status=${status}`, token);
+}
+
+export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string) {
+  return adminRequest<{ order: AdminOrder; emailConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}`, token, {
+    method: "PATCH",
+    body: JSON.stringify({ status, message }),
+  });
+}
+
+export function adminSendCompletionEmail(token: string, id: string, message: string) {
+  return adminRequest<{ order: AdminOrder; emailConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}/email`, token, {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  });
+}
