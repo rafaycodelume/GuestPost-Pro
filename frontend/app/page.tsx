@@ -63,7 +63,7 @@ type PlacedOrder = {
   paymentProvider?: string;
 };
 
-const STEPS = ['Review Order', 'Your Details', 'Article', 'Confirm & Place Order'];
+const STEPS = ['Your sites', 'Your details', 'Requirements & payment'];
 
 export default function App() {
   const [sites, setSites] = useState<Site[]>([]);
@@ -441,6 +441,7 @@ export default function App() {
   }
 
   async function placeOrder() {
+    if (!validateArticle()) return;
     if (!agree) { setAgreeError('Please agree to the terms to place your order.'); return; }
     setAgreeError(''); setPlaceError('');
     const orderId = `GP-${Math.floor(10000 + Math.random() * 90000)}`;
@@ -621,7 +622,7 @@ export default function App() {
 
           <main className="mx-auto max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
             <h1 className="text-[clamp(1.7rem,4vw,2.25rem)] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Checkout</h1>
-            <p className="mt-2 text-[15px] text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} in your order · Step {step} of 4</p>
+            <p className="mt-2 text-[15px] text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} in your order · Step {step} of 3</p>
 
             {/* Stepper */}
             <ol className="mt-8" aria-label="Checkout steps">
@@ -689,7 +690,7 @@ export default function App() {
                   </div>
                   <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                     <button onClick={() => goToStep(1)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
-                    <button onClick={() => { if (validateDetails()) goToStep(3); }} className={`${primaryBtn} flex-1 sm:flex-none`}>Continue to Article <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                    <button onClick={() => { if (validateDetails()) goToStep(3); }} className={`${primaryBtn} flex-1 sm:flex-none`}>Continue to Requirements <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
                   </div>
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
@@ -769,68 +770,34 @@ export default function App() {
                     </div>
                   )}
 
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <button onClick={() => goToStep(2)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
-                    <button onClick={() => { if (validateArticle()) goToStep(4); }} className={`${primaryBtn} flex-1 sm:flex-none`}>Continue to Confirm <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
-                  </div>
+                  <button onClick={() => goToStep(2)} className={`${secondaryBtn} mt-7`}><ArrowLeft size={15} /> Back to details</button>
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
-                  <h3 className="text-[16px] font-semibold text-[#26351F]">Price Breakdown</h3>
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Order summary</h3>
+                  <p className="mt-2 text-sm text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} · {details.email}</p>
+                  <ul className="mt-3 space-y-1.5 text-[13px] text-[#59624D]">
+                    {selected.map((site) => <li key={site.domain} className="flex justify-between gap-3"><span className="min-w-0 truncate">{site.domain}</span><span className="shrink-0 tabular-nums">${site.price}</span></li>)}
+                  </ul>
                   <div className="mt-4"><PriceRows /></div>
                   {articleChoice === 'need' && needWriting && <p className="mt-3 rounded-xl bg-[#FFF8E8] px-3 py-2 text-[13px] text-[#4F7D32]">Writing + word-count extra update live as you choose.</p>}
-                </aside>
-              </div>
-            )}
-
-            {/* STEP 4 */}
-            {step === 4 && (
-              <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
-                <section aria-label="Confirm order">
-                  <h2 className="text-[20px] font-semibold text-[#26351F]">Confirm &amp; Place Order</h2>
-                  <div className="mt-5 space-y-4">
-                    <div className="rounded-2xl border border-[#E7E8D9] p-5">
-                      <h3 className="text-sm font-semibold text-[#26351F]">Order Summary — Sites</h3>
-                      <ul className="mt-3 space-y-2 text-sm text-[#59624D]">{selected.map((s) => <li key={s.domain} className="flex items-center justify-between gap-3"><span className="min-w-0 [overflow-wrap:anywhere]">{s.domain} <span className="text-[#6D775F]">· {s.category} · DA {s.da}</span></span><span className="shrink-0 font-medium text-[#26351F] tabular-nums">${s.price}</span></li>)}</ul>
-                    </div>
-                    <div className="rounded-2xl border border-[#E7E8D9] p-5">
-                      <h3 className="text-sm font-semibold text-[#26351F]">Your Details</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{details.fullName} · {details.email}<br />WhatsApp / Telegram: {details.contact}<br />Website: {details.website}{details.brand ? ` · Brand: ${details.brand}` : ''}</p>
-                    </div>
-                    <div className="rounded-2xl border border-[#E7E8D9] p-5">
-                      <h3 className="text-sm font-semibold text-[#26351F]">Article</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#59624D]">
-                        {articleChoice === 'need' ? `Need writing · ${reqWordCount} · ${reqTone} tone${reqTopic ? ` · Topic: ${reqTopic}` : ''}${reqPrimaryKeyword ? ` · Keyword: ${reqPrimaryKeyword}` : ''}` : `Have article · ${articleMethod === 'text' ? 'Pasted text' : 'Link provided'}`}
-                        <br />Target URL: <span className="text-[#26351F] [overflow-wrap:anywhere]">{articleChoice === 'need' ? reqTargetUrl : haveTargetUrl}</span>
-                        <br />Anchor texts: <span className="text-[#26351F] [overflow-wrap:anywhere]">{anchorSummary}</span>
-                      </p>
-                      {articleChoice === 'need' && reqInstructions && <p className="mt-2 text-sm text-[#59624D]">Instructions: <span className="text-[#26351F]">{reqInstructions}</span></p>}
-                    </div>
-                  </div>
-                </section>
-                <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
-                  <h3 className="text-[16px] font-semibold text-[#26351F]">Price Breakdown</h3>
-                  <div className="mt-4"><PriceRows /></div>
                   <div className="mt-5 border-t border-[#E7E8D9] pt-4">
-                    <p className={labelClass}>Pay securely</p>
+                    <p className={labelClass}>Payment method</p>
                     <div className="space-y-2" role="radiogroup" aria-label="Payment method">
-                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((m) => (
-                        <label key={m} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition duration-200 ease-out ${payment === m ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}>
-                          <input type="radio" name="payment" checked={payment === m} onChange={() => setPayment(m)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" />{m === 'Stripe' ? 'Credit or debit card (Stripe)' : 'PayPal'}
+                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((method) => (
+                        <label key={method} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition duration-200 ease-out ${payment === method ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}>
+                          <input type="radio" name="payment" checked={payment === method} onChange={() => setPayment(method)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" />{method === 'Stripe' ? 'Card (Stripe)' : 'PayPal'}
                         </label>
                       ))}
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#59624D]">{paymentConfig ? (paymentConfig.stripe || paymentConfig.paypal ? `You will complete payment securely with ${paymentConfig.currency}. Your order is submitted after payment is confirmed.${((payment === 'Stripe' && paymentConfig.stripeTestMode) || (payment === 'PayPal' && paymentConfig.paypalSandbox)) ? ' Test mode is enabled; no real charge will be made.' : ''}` : 'Payment providers are not configured. Add credentials and the Stripe webhook secret to backend/.env, then restart the API.') : 'Loading available payment methods…'}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-[#59624D]">{paymentConfig ? (paymentConfig.stripe || paymentConfig.paypal ? `Secure payment in ${paymentConfig.currency}. Your order is confirmed after payment.${((payment === 'Stripe' && paymentConfig.stripeTestMode) || (payment === 'PayPal' && paymentConfig.paypalSandbox)) ? ' Test mode is on.' : ''}` : 'Payments are not configured yet. Add payment credentials and the Stripe webhook secret to backend/.env.') : 'Loading payment methods…'}</p>
                   </div>
                   <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]">
                     <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setAgreeError(''); }} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
-                    <span>I understand my order is submitted only after the payment provider confirms payment.</span>
+                    <span>I agree to submit this order after payment.</span>
                   </label>
                   {agreeError && <p className="mt-1.5 text-[13px] text-[#26351F]">{agreeError}</p>}
                   {placeError && <p role="status" className="mt-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 text-[13px] text-[#26351F]">{placeError}</p>}
-                  <div className="mt-5 flex flex-col gap-3">
-                    <button onClick={() => goToStep(3)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
-                    <button onClick={placeOrder} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Opening secure checkout…</> : <>Continue to {payment} <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></>}</button>
-                  </div>
+                  <button onClick={placeOrder} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} mt-5 w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Opening secure checkout…</> : <>Pay ${checkoutTotal} with {payment} <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></>}</button>
                 </aside>
               </div>
             )}
