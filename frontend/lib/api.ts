@@ -51,16 +51,17 @@ export function deleteSelection(id: string) {
   return request<{ id: string }>(`/selections/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-export type PaymentConfig = { currency: string; stripe: boolean; paypal: boolean; stripeTestMode: boolean; paypalSandbox: boolean };
+export type PaymentConfig = { currency: string; stripe: boolean; stripePublishableKey?: string; paypal: boolean; stripeTestMode: boolean; paypalSandbox: boolean };
 export type PaymentReceipt = {
   orderId: string;
   email: string;
   total: number;
   currency: string;
   paymentProvider: "Stripe" | "PayPal";
-  paymentStatus: "paid";
+  paymentStatus: "pending" | "paid" | "failed";
   sites: Array<Pick<Site, "domain" | "price" | "category"> & { recordId: null }>;
   packages?: Array<{ id: string; niche: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
+  requirementsComplete?: boolean;
 };
 
 export function getPaymentConfig() {
@@ -68,11 +69,23 @@ export function getPaymentConfig() {
 }
 
 export function beginCheckout(value: Record<string, unknown>, idempotencyKey: string) {
-  return request<{ url: string }>("/payments/checkout", {
+  return request<{ url?: string; clientSecret?: string; orderId: string }>("/payments/checkout", {
     method: "POST",
     headers: { "idempotency-key": idempotencyKey },
     body: JSON.stringify(value),
   });
+}
+
+export function getOrder(orderId: string) {
+  return request<PaymentReceipt & { order: Record<string, unknown>; requirementsComplete: boolean; paymentReference?: string | null }>(`/orders/${encodeURIComponent(orderId)}`);
+}
+
+export function submitRequirements(orderId: string, value: Record<string, unknown>) {
+  return request<PaymentReceipt & { order: Record<string, unknown>; requirementsComplete: boolean }>(`/orders/${encodeURIComponent(orderId)}/requirements`, { method: "POST", body: JSON.stringify(value) });
+}
+
+export function confirmStripeIntent(intentId: string) {
+  return request<PaymentReceipt & { order: Record<string, unknown>; requirementsComplete: boolean }>(`/payments/stripe-intent/${encodeURIComponent(intentId)}`);
 }
 
 export function confirmStripePayment(sessionId: string) {

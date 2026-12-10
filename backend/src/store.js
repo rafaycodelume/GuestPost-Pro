@@ -401,6 +401,34 @@ export async function getOwnerOrderByPayment(ownerId, provider, reference) {
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
 }
 
+export async function getOwnerOrderByOrderId(ownerId, orderId) {
+  if (!pool) {
+    return (await getStore()).orders.find((record) => record.ownerId === ownerId && record.value.orderId === orderId) ?? null;
+  }
+  const result = await pool.query(`
+    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+    FROM marketplace_orders WHERE owner_id = $1 AND value->>'orderId' = $2 LIMIT 1
+  `, [ownerId, orderId]);
+  return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
+}
+
+export async function updateOwnerOrderRequirements(ownerId, orderId, value) {
+  if (!pool) {
+    return updateStore((store) => {
+      const record = store.orders.find((item) => item.ownerId === ownerId && item.value.orderId === orderId && item.payment?.status === "paid");
+      if (!record) return null;
+      record.value = value;
+      return record;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE marketplace_orders SET value = $3::jsonb
+    WHERE owner_id = $1 AND value->>'orderId' = $2 AND payment->>'status' = 'paid'
+    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+  `, [ownerId, orderId, JSON.stringify(value)]);
+  return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
+}
+
 export async function markOrderPaid(provider, reference, orderId, paidMinorAmount, paidCurrency, expectedMinorAmount, expectedCurrency) {
   if (!pool) {
     return updateStore((store) => {

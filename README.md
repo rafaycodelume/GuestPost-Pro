@@ -29,10 +29,10 @@ The frontend defaults to `http://localhost:4000/api`. Copy `frontend/.env.exampl
 
 ## Stripe and PayPal checkout
 
-The backend creates Stripe Checkout Sessions and PayPal Orders, validates the amount against its own catalog, and marks orders paid only after provider confirmation. Stripe completion is handled by both a signed webhook and a server-side session verification. PayPal payment is captured server-side after the buyer returns from approval.
+The backend validates order totals from its own catalog and saves a pending order before payment. Stripe uses an embedded card Payment Element; PayPal redirects to approval and returns to the same saved order. Only after provider confirmation does the requirements step unlock. Checkout drafts are also saved in the same browser so refreshes do not clear the cart or form. Paid orders remain in PostgreSQL while customers complete requirements; fulfillment starts as `pending` for the admin.
 
-1. Use provider **test/sandbox** credentials first. Put `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID`, and `PAYPAL_CLIENT_SECRET` in `backend/.env`. Leave `PAYPAL_ENVIRONMENT=sandbox` while testing. The website only shows a method once its required backend credentials are set.
-2. In Stripe, configure a webhook endpoint at `https://YOUR_API_HOST/api/webhooks/stripe` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`; put its signing secret in `STRIPE_WEBHOOK_SECRET`. For local testing, forward Stripe CLI events to `http://localhost:4000/api/webhooks/stripe` and use the CLI's signing secret.
+1. Use provider **test/sandbox** credentials first. Add `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID`, and `PAYPAL_CLIENT_SECRET` to `backend/.env` locally or Render environment settings in production. The publishable Stripe key is safe for use by the website; keep the secret and webhook signing keys backend-only. Leave `PAYPAL_ENVIRONMENT=sandbox` while testing. A Stripe endpoint and signing secret are required before Stripe is shown as available.
+2. In Stripe, configure `https://YOUR_API_HOST/api/webhooks/stripe` for the `payment_intent.succeeded` event. Add the endpoint's `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET`. For local testing, forward Stripe CLI events to `http://localhost:4000/api/webhooks/stripe` and use the CLI's signing secret.
 3. Restart the backend after changing `.env`. This catalog is priced in USD, so keep `PAYMENT_CURRENCY=USD` and configure both provider accounts for USD checkout.
 4. Before live mode, replace the sample publisher catalog, deploy both apps with HTTPS, set the production `FRONTEND_URL`, and use the live provider credentials/webhook secret. Live keys and PayPal's live environment stay disabled until `PAYMENTS_LIVE_ENABLED=true` is explicitly set. The current integration collects buyer payment only. It does not split funds or pay publishers; automatic marketplace payouts need a provider platform account, seller onboarding, and payout configuration.
 
@@ -68,7 +68,10 @@ All API responses use `{ "data": ... }`; errors use `{ "error": "..." }`.
 | `DELETE` | `/api/selections/:id` | Remove one saved site |
 | `GET` | `/api/payments/config` | Show configured payment methods and currency |
 | `POST` | `/api/payments/checkout` | Validate order and create provider checkout |
+| `GET` | `/api/orders/:orderId` | Recover this browser session's saved order |
+| `POST` | `/api/orders/:orderId/requirements` | Save requirements after payment confirmation |
 | `GET` | `/api/payments/stripe/:sessionId` | Verify Stripe payment and return receipt |
+| `GET` | `/api/payments/stripe-intent/:intentId` | Verify embedded Stripe card payment |
 | `POST` | `/api/payments/paypal/capture` | Capture PayPal order and return receipt |
 | `POST` | `/api/webhooks/stripe` | Verify Stripe payment events |
 

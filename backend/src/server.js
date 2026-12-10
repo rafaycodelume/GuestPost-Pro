@@ -9,6 +9,7 @@ import {
   createPendingOrder,
   deleteOwnerSelection,
   getOwnerOrderByPayment,
+  getOwnerOrderByOrderId,
   getAdminOrderById,
   initializeStore,
   listAdminOrders,
@@ -18,6 +19,7 @@ import {
   recordOrderCompletionEmail,
   updateAdminOrderStatus,
   updateOrderPaymentReference,
+  updateOwnerOrderRequirements,
 } from "./store.js";
 import { isEmailConfigured, sendOrderCompletionEmail } from "./mailer.js";
 import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
@@ -26,10 +28,11 @@ import {
   amountMinor,
   capturePayPalOrder,
   createPayPalCheckout,
-  createStripeCheckout,
+  createStripePaymentIntent,
   getPaymentConfig,
   paymentCurrency,
   retrieveStripeCheckout,
+  retrieveStripePaymentIntent,
   verifyStripeWebhook,
 } from "./payments.js";
 
@@ -80,6 +83,11 @@ app.post("/api/webhooks/stripe", express.raw({ type: "application/json", limit: 
       if (!result) return res.status(400).json({ error: "The Stripe session does not match a pending order." });
     }
   }
+  if (event.type === "payment_intent.succeeded") {
+    const intent = event.data?.object;
+    const result = await markOrderPaid("Stripe", intent?.id, intent?.metadata?.orderId, intent?.amount_received, intent?.currency, amountMinor, paymentCurrency);
+    if (!result) return res.status(400).json({ error: "The Stripe payment does not match a pending order." });
+  }
   return res.json({ received: true });
 });
 
@@ -89,8 +97,13 @@ const sessionSchema = z.string().uuid();
 const emailSchema = z.string().trim().email().max(254);
 const requiredName = z.string().trim().min(1).max(160);
 const optionalText = z.string().max(100_000).optional().default("");
-const guestPostPackagePrice = 15;
 const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports"]);
+const authorityTiers = ["DA/DR 50+", "DA/DR 60+", "DA/DR 70+", "DA/DR 80+"];
+const trafficTiers = ["1K+", "5K+", "10K+", "50K+"];
+function packageUnitPrice(authorityTier, trafficTier) {
+  const steps = authorityTiers.indexOf(authorityTier) + trafficTiers.indexOf(trafficTier);
+  return Math.round(15 * (1.2 ** steps) * 100) / 100;
+}
 
 function getSession(req, res) {
   const parsed = sessionSchema.safeParse(req.get("x-session-id"));
@@ -125,14 +138,14 @@ const orderInput = z.object({
   packages: z.array(z.object({
     id: z.literal("guest-post-standard"),
     niche: z.string().trim().min(1).max(80),
-    authorityTier: z.literal("DA/DR 50+"),
-    trafficTier: z.literal("1K+"),
+    authorityTier: z.enum(authorityTiers),
+    trafficTier: z.enum(trafficTiers),
     quantity: z.number().int().min(1).max(100),
   })).max(1).default([]),
-  subtotal: z.number().int().nonnegative(),
-  articleWriting: z.number().int().nonnegative(),
-  wordExtra: z.number().int().nonnegative(),
-  total: z.number().int().nonnegative(),
+  subtotal: z.number().multipleOf(0.01).nonnegative(),
+  articleWriting: z.number().multipleOf(0.01).nonnegative(),
+  wordExtra: z.number().multipleOf(0.01).nonnegative(),
+  total: z.number().multipleOf(0.01).nonnegative(),
   articleChoice: z.enum(["Need writing", "Have article"]),
   payment: z.enum(["Stripe", "PayPal"]),
   articleMethod: z.enum(["text", "link"]).nullable().optional(),
@@ -142,6 +155,18 @@ const orderInput = z.object({
   targetUrl: optionalText,
   anchors: z.record(z.string(), z.string()).optional().default({}),
   wordCount: z.string().max(80).nullable().optional(),
+  tone: z.string().max(80).nullable().optional(),
+  instructions: optionalText,
+  articleText: optionalText,
+  articleLink: z.string().max(2048).optional().default(""),
+});
+const orderRequirementsInput = z.object({
+  articleMethod: z.enum(["text", "link"]).nullable().optional(),
+  topic: optionalText,
+  primaryKeyword: optionalText,
+  secondaryKeywords: optionalText,
+  targetUrl: z.string().trim().min(1).max(2048),
+  anchors: z.record(z.string(), z.string()).optional().default({}),
   tone: z.string().max(80).nullable().optional(),
   instructions: optionalText,
   articleText: optionalText,
@@ -316,7 +341,7 @@ app.post("/api/payments/checkout", async (req, res) => {
       return res.status(400).json({ error: "An idempotency key is required to place an order." });
     }
 
-    const validation = validateOrder(order);
+    const validation = validateOrder(order, false);
     if (validation.error) return res.status(400).json({ error: validation.error });
     const config = getPaymentConfig();
     if ((order.payment === "Stripe" && !config.stripe) || (order.payment === "PayPal" && !config.paypal)) {
@@ -334,10 +359,10 @@ app.post("/api/payments/checkout", async (req, res) => {
 
     try {
       const checkout = order.payment === "Stripe"
-        ? await createStripeCheckout(record)
+        ? await createStripePaymentIntent(record)
         : await createPayPalCheckout(record);
       await updateOrderPaymentReference(record.id, checkout.id);
-      return res.status(201).json({ data: { url: checkout.url } });
+      return res.status(201).json({ data: checkout.url ? { url: checkout.url, orderId: record.value.orderId } : { clientSecret: checkout.clientSecret, orderId: record.value.orderId } });
     } catch (error) {
       await markOrderPaymentFailed(record.id);
       throw error;
@@ -345,6 +370,39 @@ app.post("/api/payments/checkout", async (req, res) => {
   } catch (error) {
     return sendError(res, error);
   }
+});
+
+app.get("/api/orders/:orderId", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const orderId = z.string().regex(/^GP-\d{5}$/).safeParse(req.params.orderId);
+    if (!orderId.success) return res.status(400).json({ error: "That order ID is invalid." });
+    const record = await getOwnerOrderByOrderId(ownerId, orderId.data);
+    if (!record) return res.status(404).json({ error: "Order not found for this browser session." });
+    return res.json({ data: { ...receiptFor(record), order: record.value, requirementsComplete: Boolean(record.value.requirementsComplete), paymentReference: record.payment?.reference ?? null } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.post("/api/orders/:orderId/requirements", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const orderId = z.string().regex(/^GP-\d{5}$/).safeParse(req.params.orderId);
+    if (!orderId.success) return res.status(400).json({ error: "That order ID is invalid." });
+    const record = await getOwnerOrderByOrderId(ownerId, orderId.data);
+    if (!record || record.payment?.status !== "paid") return res.status(402).json({ error: "Payment must be confirmed before submitting requirements." });
+    const parsed = orderRequirementsInput.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Please check the submitted requirements." });
+    const next = { ...record.value, ...parsed.data, orderId: orderId.data, payment: record.payment.provider, requirementsComplete: true };
+    const validation = validateOrder(next, true);
+    if (validation.error) return res.status(400).json({ error: validation.error });
+    next.sites = validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category }));
+    next.packages = validation.packages;
+    const updated = await updateOwnerOrderRequirements(ownerId, orderId.data, next);
+    if (!updated) return res.status(409).json({ error: "Order could not be updated. Refresh and try again." });
+    return res.json({ data: { ...receiptFor(updated), order: updated.value, requirementsComplete: true } });
+  } catch (error) { return sendError(res, error); }
 });
 
 app.get("/api/payments/stripe/:sessionId", async (req, res) => {
@@ -360,7 +418,22 @@ app.get("/api/payments/stripe/:sessionId", async (req, res) => {
     if (session.payment_status !== "paid") return res.status(402).json({ error: "Stripe has not confirmed this payment yet." });
     const refreshed = await markOrderPaid("Stripe", session.id, record.value.orderId, session.amount_total, session.currency, amountMinor, paymentCurrency);
     if (!refreshed) return res.status(409).json({ error: "Stripe could not confirm the expected order payment." });
-    return res.json({ data: receiptFor(refreshed) });
+    return res.json({ data: { ...receiptFor(refreshed), order: refreshed.value } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.get("/api/payments/stripe-intent/:intentId", async (req, res) => {
+  try {
+    const ownerId = getSession(req, res);
+    if (!ownerId) return;
+    const record = await getOwnerOrderByPayment(ownerId, "Stripe", req.params.intentId);
+    if (!record) return res.status(404).json({ error: "That Stripe payment was not found." });
+    const intent = await retrieveStripePaymentIntent(req.params.intentId);
+    if (intent.metadata?.orderId !== record.value.orderId || intent.amount_received !== amountMinor(record.value.total) || intent.currency !== paymentCurrency.toLowerCase()) return res.status(409).json({ error: "Stripe payment details do not match this order." });
+    if (intent.status !== "succeeded") return res.status(402).json({ error: "Stripe has not confirmed this payment yet." });
+    const refreshed = await markOrderPaid("Stripe", intent.id, record.value.orderId, intent.amount_received, intent.currency, amountMinor, paymentCurrency);
+    if (!refreshed) return res.status(409).json({ error: "Stripe could not confirm the expected order payment." });
+    return res.json({ data: { ...receiptFor(refreshed), order: refreshed.value, requirementsComplete: Boolean(refreshed.value.requirementsComplete) } });
   } catch (error) { return sendError(res, error); }
 });
 
@@ -371,43 +444,43 @@ app.post("/api/payments/paypal/capture", async (req, res) => {
     const paypalOrderId = z.string().min(1).max(128).parse(req.body?.orderId);
     const record = await getOwnerOrderByPayment(ownerId, "PayPal", paypalOrderId);
     if (!record) return res.status(404).json({ error: "That PayPal checkout was not found." });
-    if (record.payment.status === "paid") return res.json({ data: receiptFor(record) });
+    if (record.payment.status === "paid") return res.json({ data: { ...receiptFor(record), order: record.value } });
     const capture = await capturePayPalOrder(paypalOrderId);
     if (capture.status !== "COMPLETED" || capture.orderId !== record.value.orderId || Number(capture.amount) !== record.value.total || capture.currency !== paymentCurrency) {
       return res.status(409).json({ error: "PayPal has not confirmed the expected amount for this order." });
     }
     const refreshed = await markOrderPaid("PayPal", paypalOrderId, record.value.orderId, amountMinor(record.value.total), paymentCurrency.toLowerCase(), amountMinor, paymentCurrency);
     if (!refreshed) return res.status(409).json({ error: "PayPal could not confirm the expected order payment." });
-    return res.json({ data: receiptFor(refreshed) });
+    return res.json({ data: { ...receiptFor(refreshed), order: refreshed.value } });
   } catch (error) { return sendError(res, error); }
 });
 
-function validateOrder(order) {
+function validateOrder(order, requireRequirements = true) {
   const domains = order.sites.map((site) => site.domain.toLowerCase());
   if (new Set(domains).size !== domains.length) return { error: "An order cannot contain the same site more than once." };
   const canonicalSites = domains.map((domain) => sitesByDomain.get(domain));
   if (canonicalSites.some((site) => !site)) return { error: "One or more selected sites are no longer available." };
   if (canonicalSites.length === 0 && order.packages.length === 0) return { error: "Choose at least one site or package." };
   if (order.packages.some((item) => !packageNiches.has(item.niche))) return { error: "Choose a supported package niche." };
-  if (!order.targetUrl.trim()) return { error: "A target URL is required for this order." };
-  if (countAnchorKeys(canonicalSites.length, domains).some((key) => !order.anchors[key]?.trim())) return { error: "Anchor text is required for every selected site." };
-  if (order.packages.length > 0 && !order.anchors.package?.trim()) return { error: "Anchor text is required for the guest posting package." };
-  if (order.articleChoice === "Need writing") {
+  if (requireRequirements && !order.targetUrl.trim()) return { error: "A target URL is required for this order." };
+  if (requireRequirements && countAnchorKeys(canonicalSites.length, domains).some((key) => !order.anchors[key]?.trim())) return { error: "Anchor text is required for every selected site." };
+  if (requireRequirements && order.packages.length > 0 && !order.anchors.package?.trim()) return { error: "Anchor text is required for the guest posting package." };
+  if (requireRequirements && order.articleChoice === "Need writing") {
     if (!order.topic.trim() || !order.primaryKeyword.trim()) return { error: "Article topic and primary keyword are required." };
     if (!["800 words", "1000 words (+$0)", "1500 words (+$15/site)"].includes(order.wordCount ?? "")) return { error: "Choose a supported article length." };
-  } else {
+  } else if (requireRequirements) {
     if (order.articleMethod === "text" && !order.articleText.trim()) return { error: "Article text is required." };
     if (order.articleMethod === "link" && !order.articleLink.trim()) return { error: "An article link is required." };
     if (!order.articleMethod) return { error: "Choose how to provide your article." };
   }
-  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0) + order.packages.reduce((sum, item) => sum + guestPostPackagePrice * item.quantity, 0);
+  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0) + order.packages.reduce((sum, item) => sum + packageUnitPrice(item.authorityTier, item.trafficTier) * item.quantity, 0);
   const count = canonicalSites.length + order.packages.reduce((sum, item) => sum + item.quantity, 0);
   const articleWriting = order.articleChoice === "Need writing" ? 29 * count : 0;
   const wordExtra = order.articleChoice === "Need writing" && order.wordCount === "1500 words (+$15/site)" ? 15 * count : 0;
-  if (subtotal !== order.subtotal || articleWriting !== order.articleWriting || wordExtra !== order.wordExtra || subtotal + articleWriting + wordExtra !== order.total) {
+  if (Math.round(subtotal * 100) !== Math.round(order.subtotal * 100) || Math.round(articleWriting * 100) !== Math.round(order.articleWriting * 100) || Math.round(wordExtra * 100) !== Math.round(order.wordExtra * 100) || Math.round((subtotal + articleWriting + wordExtra) * 100) !== Math.round(order.total * 100)) {
     return { error: "The order totals do not match the selected services." };
   }
-  return { domains, canonicalSites, packages: order.packages.map((item) => ({ ...item, unitPrice: guestPostPackagePrice })) };
+  return { domains, canonicalSites, packages: order.packages.map((item) => ({ ...item, unitPrice: packageUnitPrice(item.authorityTier, item.trafficTier) })) };
 }
 
 function receiptFor(record) {
@@ -421,6 +494,7 @@ function receiptFor(record) {
     paymentStatus: record.payment?.status,
     sites: record.value.sites.map((site) => ({ ...site, recordId: null })),
     packages: record.value.packages ?? [],
+    requirementsComplete: Boolean(record.value.requirementsComplete),
   };
 }
 

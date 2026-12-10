@@ -9,7 +9,8 @@ export function getPaymentConfig() {
   const livePaymentsEnabled = process.env.PAYMENTS_LIVE_ENABLED === "true";
   return {
     currency,
-    stripe: Boolean(stripeKey && process.env.STRIPE_WEBHOOK_SECRET && (!stripeKey.startsWith("sk_live_") || livePaymentsEnabled)),
+    stripe: Boolean(stripeKey && process.env.STRIPE_PUBLISHABLE_KEY && process.env.STRIPE_WEBHOOK_SECRET && (!stripeKey.startsWith("sk_live_") || livePaymentsEnabled)),
+    stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY ?? "",
     paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && (paypalSandbox || livePaymentsEnabled)),
     stripeTestMode: stripeKey.startsWith("sk_test_"),
     paypalSandbox,
@@ -21,9 +22,42 @@ function frontendUrl() {
 }
 
 function amountMinor(amount) {
-  if (!Number.isSafeInteger(amount) || amount < 1) throw new Error("The order total is invalid.");
+  if (!Number.isFinite(amount) || amount < 0.01) throw new Error("The order total is invalid.");
   if (currency === "JPY") return amount;
-  return amount * 100;
+  return Math.round(amount * 100);
+}
+
+export async function createStripePaymentIntent(order) {
+  const secret = process.env.STRIPE_SECRET_KEY;
+  if (!secret || !process.env.STRIPE_PUBLISHABLE_KEY || !process.env.STRIPE_WEBHOOK_SECRET) throw new Error("Stripe needs STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY and STRIPE_WEBHOOK_SECRET in Render.");
+  if (secret.startsWith("sk_live_") && process.env.PAYMENTS_LIVE_ENABLED !== "true") throw new Error("Live payments are disabled. Set PAYMENTS_LIVE_ENABLED=true only after live setup is ready.");
+  const body = new URLSearchParams({
+    amount: String(amountMinor(order.value.total)),
+    currency: currency.toLowerCase(),
+    receipt_email: order.value.email,
+    "payment_method_types[0]": "card",
+    "metadata[orderId]": order.value.orderId,
+  });
+  const response = await fetch("https://api.stripe.com/v1/payment_intents", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": `guestpost-${order.value.orderId}` },
+    body,
+  });
+  const result = await response.json();
+  if (!response.ok || !result.client_secret || !result.id) {
+    console.error("Stripe PaymentIntent creation failed:", result.error?.type ?? response.status);
+    throw new Error("Stripe could not start card payment. Check Stripe keys and currency.");
+  }
+  return { id: result.id, clientSecret: result.client_secret };
+}
+
+export async function retrieveStripePaymentIntent(intentId) {
+  const secret = process.env.STRIPE_SECRET_KEY;
+  if (!secret) throw new Error("Stripe is not configured.");
+  const response = await fetch(`https://api.stripe.com/v1/payment_intents/${encodeURIComponent(intentId)}`, { headers: { Authorization: `Bearer ${secret}` } });
+  const result = await response.json();
+  if (!response.ok) throw new Error("Stripe could not verify the payment intent.");
+  return result;
 }
 
 export async function createStripeCheckout(order) {
@@ -127,8 +161,8 @@ export async function createPayPalCheckout(order) {
       application_context: {
         brand_name: "GuestPost Pro",
         user_action: "PAY_NOW",
-        return_url: `${frontendUrl()}/?payment=paypal-return`,
-        cancel_url: `${frontendUrl()}/?payment=cancelled`,
+        return_url: `${frontendUrl()}/?payment=paypal-return&order=${encodeURIComponent(order.value.orderId)}`,
+        cancel_url: `${frontendUrl()}/?payment=cancelled&order=${encodeURIComponent(order.value.orderId)}`,
       },
     }),
   });

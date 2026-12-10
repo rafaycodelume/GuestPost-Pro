@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { beginCheckout, capturePayPalPayment, confirmStripePayment, createSelection, deleteSelection, getPaymentConfig, listSelections, listSites, type PaymentConfig, type Site } from '@/lib/api';
+import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getOrder, getPaymentConfig, listSelections, listSites, submitRequirements, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
@@ -40,6 +40,12 @@ function dotColor(value: number) {
   if (value >= 50) return '#F5B52E';
   return '#FFD16A';
 }
+const PACKAGE_AUTHORITY_TIERS = ['DA/DR 50+', 'DA/DR 60+', 'DA/DR 70+', 'DA/DR 80+'];
+const PACKAGE_TRAFFIC_TIERS = ['1K+', '5K+', '10K+', '50K+'];
+function packageLinkPrice(authorityTier: string, trafficTier: string) {
+  const tierSteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier)) + Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(trafficTier));
+  return Math.round(15 * 1.2 ** tierSteps * 100) / 100;
+}
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 const primaryBtn = `gp-primary-button group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-[22px] py-3 text-[14px] font-medium leading-none text-white transition-all duration-200 ease-out hover:-translate-y-[1px] hover:bg-[#F5B52E] hover:shadow-[0_8px_20px_rgba(79,125,50,0.18)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
@@ -65,7 +71,71 @@ type PlacedOrder = {
   paymentProvider?: string;
 };
 
-const STEPS = ['Your sites', 'Your details', 'Requirements & payment'];
+function placedOrderFromReceipt(receipt: PaymentReceipt): PlacedOrder {
+  return {
+    orderId: receipt.orderId, email: receipt.email,
+    sites: receipt.sites.map((site) => ({ ...site, da: 0, dr: 0, traffic: 0, turnaround: '', recordId: null })),
+    packages: receipt.packages ?? [], total: receipt.total, subtotal: receipt.total,
+    articleWriting: 0, wordExtra: 0, articleChoice: '', currency: receipt.currency, paymentProvider: receipt.paymentProvider,
+  };
+}
+
+function selectedSitesFromReceipt(receipt: PaymentReceipt): SelectedSite[] {
+  return receipt.sites.map((site) => ({ ...site, da: 0, dr: 0, traffic: 0, turnaround: '', recordId: null }));
+}
+
+declare global {
+  interface Window { Stripe?: (key: string) => any; }
+}
+
+function StripeCardForm({ clientSecret, publishableKey, orderId, amount, onPaid, onError, onBusy }: {
+  clientSecret: string; publishableKey: string; orderId: string; amount: number;
+  onPaid: (paymentIntentId: string) => void; onError: (message: string) => void; onBusy: (busy: boolean) => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const paymentElementRef = useRef<any>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [stripeParts, setStripeParts] = useState<{ stripe: any; elements: any } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => new Promise<void>((resolve, reject) => {
+      if (window.Stripe) return resolve();
+      const old = document.querySelector<HTMLScriptElement>('script[data-stripe-js]');
+      if (old) { old.addEventListener('load', () => resolve(), { once: true }); old.addEventListener('error', () => reject(new Error('Stripe could not load. Check your connection.')), { once: true }); return; }
+      const script = document.createElement('script'); script.src = 'https://js.stripe.com/v3/'; script.async = true; script.dataset.stripeJs = 'true';
+      script.onload = () => resolve(); script.onerror = () => reject(new Error('Stripe could not load. Check your connection.')); document.head.appendChild(script);
+    });
+    load().then(() => {
+      if (cancelled || !window.Stripe || !host.current) return;
+      const stripe = window.Stripe(publishableKey);
+      const elements = stripe.elements({ clientSecret, appearance: { theme: 'stripe', variables: { colorPrimary: '#4F7D32', colorText: '#26351F', borderRadius: '12px' } } });
+      const paymentElement = elements.create('payment', { layout: 'tabs' });
+      paymentElement.mount(host.current);
+      paymentElementRef.current = paymentElement;
+      setStripeParts({ stripe, elements }); setReady(true);
+    }).catch((error: unknown) => onErrorRef.current(error instanceof Error ? error.message : 'Stripe could not load.'));
+    return () => { cancelled = true; paymentElementRef.current?.unmount(); paymentElementRef.current = null; setReady(false); setStripeParts(null); };
+  }, [clientSecret, publishableKey]);
+  async function pay() {
+    if (!stripeParts || busy) return;
+    setBusy(true); onBusy(true); onError('');
+    const returnUrl = `${window.location.origin}${window.location.pathname}?payment=stripe-return&order=${encodeURIComponent(orderId)}`;
+    const result = await stripeParts.stripe.confirmPayment({ elements: stripeParts.elements, confirmParams: { return_url: returnUrl }, redirect: 'if_required' });
+    if (result.error) { onError(result.error.message || 'Card payment could not be completed.'); setBusy(false); onBusy(false); return; }
+    if (result.paymentIntent?.id && result.paymentIntent.status === 'succeeded') onPaid(result.paymentIntent.id);
+    else { onError('Stripe is still confirming your payment. This page will update when it finishes.'); setBusy(false); onBusy(false); }
+  }
+  return <div className="mt-4 rounded-2xl border border-[#E7E8D9] bg-white p-4">
+    <div ref={host} />
+    <button type="button" onClick={pay} disabled={!ready || busy} className={`${primaryBtn} mt-4 w-full`}>{busy ? <><Loader2 size={15} className="animate-spin" /> Confirming payment…</> : <>Pay ${amount.toFixed(2)} securely <ShieldCheck size={15} /></>}</button>
+    {!ready && <p className="mt-2 text-center text-xs text-[#6D775F]">Loading secure card form…</p>}
+  </div>;
+}
+
+const STEPS = ['Your sites', 'Payment', 'Requirements'];
 
 export default function App() {
   const [sites, setSites] = useState<Site[]>([]);
@@ -84,6 +154,8 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedSite[]>([]);
   const [packageQuantity, setPackageQuantity] = useState(0);
   const [packageNiche, setPackageNiche] = useState('General');
+  const [packageAuthorityTier, setPackageAuthorityTier] = useState('DA/DR 50+');
+  const [packageTrafficTier, setPackageTrafficTier] = useState('1K+');
   const [packageAnchor, setPackageAnchor] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailSite, setDetailSite] = useState<Site | null>(null);
@@ -99,6 +171,7 @@ export default function App() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState<{ saved: number; remaining: number; error: string | null; reloadError: string | null } | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const recoveredPaidOrder = useRef(false);
 
   // ---- Checkout state ----
   const [view, setView] = useState<CheckoutView>('marketplace');
@@ -132,6 +205,47 @@ export default function App() {
   const [placeError, setPlaceError] = useState('');
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [trackNote, setTrackNote] = useState('');
+  const [paymentClientSecret, setPaymentClientSecret] = useState('');
+  const [activeOrderId, setActiveOrderId] = useState('');
+  const [paidReceipt, setPaidReceipt] = useState<PaymentReceipt | null>(null);
+  const [lastPaidOrder, setLastPaidOrder] = useState<{ orderId: string; email: string; total: number; currency: string; paymentProvider: string } | null>(null);
+  const [savingRequirements, setSavingRequirements] = useState(false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const lastPaid = localStorage.getItem('guestpost-pro.last-paid');
+      if (lastPaid) setLastPaidOrder(JSON.parse(lastPaid));
+      const raw = localStorage.getItem('guestpost-pro.checkout-draft');
+      if (raw) {
+        const draft = JSON.parse(raw);
+        if (draft.details) setDetails(draft.details);
+        if (typeof draft.packageQuantity === 'number') setPackageQuantity(draft.packageQuantity);
+        if (draft.packageNiche) setPackageNiche(draft.packageNiche);
+        if (draft.packageAuthorityTier) setPackageAuthorityTier(draft.packageAuthorityTier);
+        if (draft.packageTrafficTier) setPackageTrafficTier(draft.packageTrafficTier);
+        if (draft.packageAnchor) setPackageAnchor(draft.packageAnchor);
+        if (draft.articleChoice) setArticleChoice(draft.articleChoice);
+        if (draft.articleMethod) setArticleMethod(draft.articleMethod);
+        if (typeof draft.needWriting === 'boolean') setNeedWriting(draft.needWriting);
+        for (const key of ['reqTopic', 'reqPrimaryKeyword', 'reqSecondaryKeywords', 'reqTargetUrl', 'reqAnchor', 'reqWordCount', 'reqTone', 'reqInstructions', 'haveText', 'haveLink', 'haveTargetUrl', 'haveAnchor'] as const) if (typeof draft[key] === 'string') ({ reqTopic: setReqTopic, reqPrimaryKeyword: setReqPrimaryKeyword, reqSecondaryKeywords: setReqSecondaryKeywords, reqTargetUrl: setReqTargetUrl, reqAnchor: setReqAnchor, reqWordCount: setReqWordCount, reqTone: setReqTone, reqInstructions: setReqInstructions, haveText: setHaveText, haveLink: setHaveLink, haveTargetUrl: setHaveTargetUrl, haveAnchor: setHaveAnchor }[key])(draft[key]);
+        if (draft.reqPerSiteAnchor) setReqPerSiteAnchor(draft.reqPerSiteAnchor);
+        if (draft.havePerSiteAnchor) setHavePerSiteAnchor(draft.havePerSiteAnchor);
+        if (typeof draft.haveUnique === 'boolean') setHaveUnique(draft.haveUnique);
+        if (draft.payment === 'Stripe' || draft.payment === 'PayPal') setPayment(draft.payment);
+        if (typeof draft.agree === 'boolean') setAgree(draft.agree);
+        if (draft.view === 'checkout' && [1, 2, 3].includes(draft.step)) { setView('checkout'); setStep(draft.step); }
+        if (draft.activeOrderId) setActiveOrderId(draft.activeOrderId);
+        if (draft.paidReceipt) setPaidReceipt(draft.paidReceipt);
+      }
+    } catch { localStorage.removeItem('guestpost-pro.checkout-draft'); }
+    setDraftLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded) return;
+    localStorage.setItem('guestpost-pro.checkout-draft', JSON.stringify({ details, packageQuantity, packageNiche, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view: view === 'thankyou' ? 'checkout' : view, step: view === 'thankyou' ? 3 : step, activeOrderId, paidReceipt }));
+  }, [draftLoaded, details, packageQuantity, packageNiche, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view, step, activeOrderId, paidReceipt]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -150,31 +264,54 @@ export default function App() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const flow = params.get('payment');
-    if (!flow) return;
+    const savedId = localStorage.getItem('guestpost-pro.checkout-draft');
+    if (!flow) {
+      if (savedId) {
+        try {
+          const draft = JSON.parse(savedId);
+          if (draft.activeOrderId) getOrder(draft.activeOrderId).then(async (order) => {
+            let receipt: PaymentReceipt | null = order.paymentStatus === 'paid' ? order : null;
+            if (!receipt && order.paymentProvider === 'Stripe' && order.paymentReference) {
+              try { receipt = await confirmStripeIntent(order.paymentReference); } catch { /* payment is not confirmed yet; keep the saved checkout ready */ }
+            }
+            if (receipt?.paymentStatus === 'paid') {
+              recoveredPaidOrder.current = true; setPaidReceipt(receipt); setActiveOrderId(order.orderId); setSelected(selectedSitesFromReceipt(receipt)); setView('checkout'); setStep(3);
+              const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
+              localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
+              if (receipt.requirementsComplete) { setPlacedOrder(placedOrderFromReceipt(receipt)); setView('thankyou'); }
+              window.scrollTo({ top: 0 });
+            }
+          }).catch(() => {});
+        } catch { /* invalid draft is cleared by the draft restore effect */ }
+      }
+      return;
+    }
     const cleanUrl = () => window.history.replaceState({}, '', window.location.pathname);
     if (flow === 'cancelled') {
-      setToast({ id: Date.now(), text: 'Payment was cancelled. Your saved sites are still in your cart.' });
+      setToast({ id: Date.now(), text: 'Payment was cancelled. Your saved checkout is still here.' });
+      setView('checkout'); setStep(2);
       cleanUrl();
       return;
     }
-    if (flow !== 'stripe-success' && flow !== 'paypal-return') return;
-    const confirm = flow === 'stripe-success'
-      ? (params.get('session_id') ? confirmStripePayment(params.get('session_id')!) : Promise.reject(new Error('Stripe session is missing.')))
-      : (params.get('token') ? capturePayPalPayment(params.get('token')!) : Promise.reject(new Error('PayPal order is missing.')));
+    const savedDraft = savedId ? JSON.parse(savedId) : {};
+    const orderId = params.get('order') || savedDraft.activeOrderId;
+    const confirm = flow === 'paypal-return'
+      ? (params.get('token') ? capturePayPalPayment(params.get('token')!) : Promise.reject(new Error('PayPal order is missing.')))
+      : flow === 'stripe-success' && params.get('session_id')
+        ? confirmStripePayment(params.get('session_id')!)
+        : flow === 'stripe-return' && params.get('payment_intent')
+          ? confirmStripeIntent(params.get('payment_intent')!)
+          : Promise.reject(new Error('The payment reference is missing.'));
     confirm.then((receipt) => {
-      const sites = receipt.sites.map((site) => ({ ...site, da: 0, dr: 0, traffic: 0, turnaround: '', recordId: null }));
-      setPlacedOrder({
-        orderId: receipt.orderId, email: receipt.email, sites, total: receipt.total,
-        packages: receipt.packages ?? [],
-        subtotal: receipt.total, articleWriting: 0, wordExtra: 0, articleChoice: '',
-        currency: receipt.currency, paymentProvider: receipt.paymentProvider,
-      });
-      setSelected([]);
-      setPackageQuantity(0);
-      setView('thankyou');
+      recoveredPaidOrder.current = true; setPaidReceipt(receipt); setActiveOrderId(receipt.orderId); setSelected(selectedSitesFromReceipt(receipt)); setPaymentClientSecret('');
+      const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
+      localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
+      setView(receipt.requirementsComplete ? 'thankyou' : 'checkout'); setStep(3);
+      if (receipt.requirementsComplete) setPlacedOrder(placedOrderFromReceipt(receipt));
       window.scrollTo({ top: 0 });
     }).catch((error: unknown) => {
       setToast({ id: Date.now(), text: error instanceof Error ? error.message : 'Payment could not be confirmed. Please contact support before retrying.' });
+      if (orderId) { setActiveOrderId(orderId); setView('checkout'); setStep(2); }
     }).finally(cleanUrl);
   }, []);
 
@@ -205,7 +342,7 @@ export default function App() {
         setSites(catalog);
         const rows = data.records as Array<{ id: string; value: SelectedSite }>;
         const mapped = rows.filter((r) => r.value && typeof r.value.domain === 'string').map((r) => ({ ...r.value, recordId: r.id }));
-        setSelected(mapped);
+        if (!recoveredPaidOrder.current || mapped.length > 0) setSelected(mapped);
       } catch {
         if (!cancelled) setSyncError('The marketplace API could not be reached. Check that the backend is running and try again.');
       } finally {
@@ -251,7 +388,8 @@ export default function App() {
   const shown = filtered.slice(0, visible);
   const selectedIds = new Set(selected.map((s) => s.domain));
   const total = selected.reduce((sum, s) => sum + s.price, 0);
-  const packageSubtotal = packageQuantity * 15;
+  const packagePrice = packageLinkPrice(packageAuthorityTier, packageTrafficTier);
+  const packageSubtotal = Math.round(packageQuantity * packagePrice * 100) / 100;
   const orderUnits = selected.length + packageQuantity;
   const cartItemCount = orderUnits;
   const hasOrderItems = cartItemCount > 0;
@@ -262,7 +400,8 @@ export default function App() {
   // ---- Checkout pricing (live) ----
   const articleWritingCost = articleChoice === 'need' && needWriting ? 29 * orderUnits : 0;
   const wordCountExtra = articleChoice === 'need' && needWriting && reqWordCount.startsWith('1500') ? 15 * orderUnits : 0;
-  const checkoutTotal = total + packageSubtotal + articleWritingCost + wordCountExtra;
+  const checkoutTotal = Math.round((total + packageSubtotal + articleWritingCost + wordCountExtra) * 100) / 100;
+  const orderDraftLocked = Boolean(activeOrderId && !paidReceipt);
 
   function resetFilters() {
     setSearch(''); setCategory('All Categories'); setDa('Any DA'); setDr('Any DR');
@@ -399,6 +538,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function goToStep(n: number) { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function backToSitesBeforePayment() {
+    if (paidReceipt) return;
+    setActiveOrderId(''); setPaymentClientSecret(''); setPlaceError(''); goToStep(1);
+  }
 
   function validateDetails(): boolean {
     const errs: Partial<Details> = {};
@@ -424,7 +567,6 @@ export default function App() {
     const errs: Record<string, string> = {};
     if (!articleChoice) errs.choice = 'Please choose whether you already have an article.';
     if (articleChoice === 'need') {
-      if (!needWriting) errs.writing = 'Tick “Add Professional Article Writing” to continue with this option.';
       if (!reqTopic.trim()) errs.topic = 'Article topic is required.';
       if (!reqPrimaryKeyword.trim()) errs.primaryKeyword = 'Primary keyword is required.';
       if (!reqTargetUrl.trim()) errs.targetUrl = 'Target URL is required.';
@@ -454,37 +596,79 @@ export default function App() {
     setReqWordCount('1000 words (+$0)'); setReqTone('Professional'); setReqInstructions('');
     setHaveText(''); setHaveLink(''); setHaveTargetUrl(''); setHaveAnchor(''); setHavePerSiteAnchor({}); setHaveUnique(false); setPackageAnchor('');
     setPayment(paymentConfig?.stripe ? 'Stripe' : 'PayPal'); setAgree(false); setAgreeError(''); setPlaceError(''); setPlacedOrder(null); setTrackNote('');
+    setPaymentClientSecret(''); setActiveOrderId(''); setPaidReceipt(null);
   }
 
   async function placeOrder() {
-    if (!validateArticle()) return;
+    if (!validateDetails()) return;
+    if (!articleChoice) { setArticleErrors({ choice: 'Choose article writing or provide your own article before payment.' }); return; }
+    if (articleChoice === 'need' && !needWriting) { setArticleErrors({ writing: 'Choose the article writing option before payment.' }); return; }
     if (!agree) { setAgreeError('Please agree to the terms to place your order.'); return; }
     setAgreeError(''); setPlaceError('');
-    const orderId = `GP-${Math.floor(10000 + Math.random() * 90000)}`;
+    const orderId = activeOrderId || `GP-${Math.floor(10000 + Math.random() * 90000)}`;
+    setActiveOrderId(orderId);
     setPlacing(true);
     try {
       const checkout = await beginCheckout({
           orderId, email: details.email.trim(), fullName: details.fullName.trim(), contact: details.contact.trim(),
           website: details.website.trim(), brand: details.brand.trim(),
           sites: selected.map((s) => ({ domain: s.domain, price: s.price, category: s.category })),
-          packages: packageQuantity > 0 ? [{ id: 'guest-post-standard', niche: packageNiche, authorityTier: 'DA/DR 50+', trafficTier: '1K+', quantity: packageQuantity }] : [],
+          packages: packageQuantity > 0 ? [{ id: 'guest-post-standard', niche: packageNiche, authorityTier: packageAuthorityTier, trafficTier: packageTrafficTier, quantity: packageQuantity }] : [],
           subtotal: total + packageSubtotal, articleWriting: articleWritingCost, wordExtra: wordCountExtra, total: checkoutTotal,
           articleChoice: articleChoice === 'need' ? 'Need writing' : 'Have article', payment, articleMethod: articleChoice === 'have' ? articleMethod : null,
-          topic: reqTopic, primaryKeyword: reqPrimaryKeyword, secondaryKeywords: reqSecondaryKeywords,
-          targetUrl: articleChoice === 'need' ? reqTargetUrl : haveTargetUrl,
-          anchors: {
-            ...(selected.length > 1 ? (articleChoice === 'need' ? reqPerSiteAnchor : havePerSiteAnchor) : selected.length === 1 ? { single: articleChoice === 'need' ? reqAnchor : haveAnchor } : {}),
-            ...(packageQuantity > 0 ? { package: packageAnchor } : {}),
-          },
+          topic: '', primaryKeyword: '', secondaryKeywords: '', targetUrl: '', anchors: {},
           wordCount: articleChoice === 'need' ? reqWordCount : null, tone: articleChoice === 'need' ? reqTone : null,
-          instructions: reqInstructions, articleText: articleChoice === 'have' && articleMethod === 'text' ? haveText : '', articleLink: articleChoice === 'have' && articleMethod === 'link' ? haveLink : '',
+          instructions: '', articleText: '', articleLink: '',
       }, `order-${orderId}`);
-      window.location.assign(checkout.url);
+      if (checkout.url) { window.location.assign(checkout.url); return; }
+      if (!checkout.clientSecret) throw new Error('Stripe did not return a secure card form. Please retry.');
+      setPaymentClientSecret(checkout.clientSecret);
     } catch (e) {
       setPlacing(false);
       setPlaceError(e instanceof Error ? e.message : 'Your order could not be saved. Please try again.');
       return;
     }
+    setPlacing(false);
+  }
+
+  async function handleStripePaid(intentId: string) {
+    try {
+      const receipt = await confirmStripeIntent(intentId);
+      recoveredPaidOrder.current = true; setPaidReceipt(receipt); setActiveOrderId(receipt.orderId); setSelected(selectedSitesFromReceipt(receipt)); setPaymentClientSecret(''); setView('checkout'); setStep(3);
+      const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
+      localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      setPlaceError(error instanceof Error ? error.message : 'Stripe payment could not be verified. Your card payment is being checked; do not pay again.');
+    }
+  }
+
+  async function finishOrder() {
+    if (!activeOrderId || !paidReceipt) { setPlaceError('We could not find your paid order. Refresh this page to restore it.'); return; }
+    if (!validateArticle()) return;
+    setSavingRequirements(true); setPlaceError('');
+    try {
+      const saved = await submitRequirements(activeOrderId, {
+        articleMethod: articleChoice === 'have' ? articleMethod : null,
+        topic: reqTopic, primaryKeyword: reqPrimaryKeyword, secondaryKeywords: reqSecondaryKeywords,
+        targetUrl: articleChoice === 'need' ? reqTargetUrl : haveTargetUrl,
+        anchors: {
+          ...(selected.length > 1 ? (articleChoice === 'need' ? reqPerSiteAnchor : havePerSiteAnchor) : selected.length === 1 ? { single: articleChoice === 'need' ? reqAnchor : haveAnchor } : {}),
+          ...(packageQuantity > 0 ? { package: packageAnchor } : {}),
+        },
+        tone: articleChoice === 'need' ? reqTone : null, instructions: reqInstructions,
+        articleText: articleChoice === 'have' && articleMethod === 'text' ? haveText : '',
+        articleLink: articleChoice === 'have' && articleMethod === 'link' ? haveLink : '',
+      });
+      const receipt = { ...paidReceipt, requirementsComplete: true };
+      setPaidReceipt(receipt); setPlacedOrder(placedOrderFromReceipt(receipt)); setSelected([]); setPackageQuantity(0); setView('thankyou');
+      const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
+      localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
+      setTrackNote('Your paid order and requirements are saved.');
+      void saved;
+    } catch (error) {
+      setPlaceError(error instanceof Error ? error.message : 'Your order requirements could not be saved. Your payment remains recorded; retry when ready.');
+    } finally { setSavingRequirements(false); }
   }
 
   async function backToMarketplaceFromThankYou() {
@@ -598,7 +782,7 @@ export default function App() {
     return (
       <div className="space-y-2.5 text-sm">
         <div className="flex items-center justify-between"><span className="text-[#59624D]">Sites Subtotal</span><span className="font-medium text-[#26351F] tabular-nums">${total}</span></div>
-        {packageQuantity > 0 && <div className="flex items-center justify-between"><span className="text-[#59624D]">Guest Posting ({packageQuantity} × $15)</span><span className="font-medium text-[#26351F] tabular-nums">${packageSubtotal}</span></div>}
+        {packageQuantity > 0 && <div className="flex items-center justify-between"><span className="text-[#59624D]">Guest Posting ({packageQuantity} × ${packagePrice.toFixed(2)})</span><span className="font-medium text-[#26351F] tabular-nums">${packageSubtotal.toFixed(2)}</span></div>}
         <div className="flex items-center justify-between"><span className="text-[#59624D]">Service Fee</span><span className="font-medium text-[#26351F] tabular-nums">$0</span></div>
         {showExtras && (
           <>
@@ -635,7 +819,7 @@ export default function App() {
         <div className="bg-white">
           <header data-safe-area-sticky-top className="sticky z-40 border-b border-[#E7E8D9] bg-white/95 backdrop-blur" style={{ top: 'var(--safe-area-inset-top)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
-              <button onClick={() => setView('marketplace')} className="inline-flex cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /> Back to Marketplace</button>
+              <button onClick={() => { if (paidReceipt) { showToast('Your payment is saved. Submit the order requirements to finish.'); return; } setActiveOrderId(''); setPaymentClientSecret(''); setView('marketplace'); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /> Back to Marketplace</button>
               <span className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.02em] text-[#26351F]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></span>
               <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-[13px] font-medium text-[#26351F]">Total <span className="font-semibold tabular-nums">${checkoutTotal}</span></span>
             </div>
@@ -655,7 +839,7 @@ export default function App() {
                   return (
                     <div key={label} className="flex flex-1 items-start gap-2 last:flex-none">
                       <div className="flex flex-col items-start gap-2">
-                        <button onClick={() => { if (n < step) goToStep(n); }} disabled={n >= step} className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[13px] font-semibold transition duration-200 ease-out ${done ? 'border-[#4F7D32] bg-[#4F7D32] text-white' : current ? 'border-[#26351F] bg-[#4F7D32] text-white' : 'border-[#E7E8D9] bg-white text-[#6D775F]'} ${n < step ? '' : 'cursor-default'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]`} aria-current={current ? 'step' : undefined}>
+                        <button onClick={() => { if (n < step && !paidReceipt) goToStep(n); }} disabled={n >= step || (!!paidReceipt && n < step)} className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[13px] font-semibold transition duration-200 ease-out ${done ? 'border-[#4F7D32] bg-[#4F7D32] text-white' : current ? 'border-[#26351F] bg-[#4F7D32] text-white' : 'border-[#E7E8D9] bg-white text-[#6D775F]'} ${n < step ? '' : 'cursor-default'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]`} aria-current={current ? 'step' : undefined}>
                           {done ? <Check size={15} /> : n}
                         </button>
                         <span className={`text-[12px] font-medium leading-tight sm:text-[13px] ${current ? 'text-[#26351F]' : done ? 'text-[#26351F]' : 'text-[#6D775F]'}`}>{n}. {label}</span>
@@ -685,14 +869,14 @@ export default function App() {
                         <button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:border-[#26351F] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><X size={15} /></button>
                       </article>
                     ))}
-                    {packageQuantity > 0 && <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#D9E1CC] bg-[#FFFDF7] p-4"><div><p className="font-medium text-[#26351F]">Guest Posting Package</p><p className="mt-0.5 text-[13px] text-[#59624D]">{packageNiche} · DA/DR 50+ · {packageQuantity} links</p></div><span className="shrink-0 font-semibold text-[#26351F] tabular-nums">${packageSubtotal}</span></article>}
+                    {packageQuantity > 0 && <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#D9E1CC] bg-[#FFFDF7] p-4"><div><p className="font-medium text-[#26351F]">Guest Posting Package</p><p className="mt-0.5 text-[13px] text-[#59624D]">{packageNiche} · {packageAuthorityTier} · {packageTrafficTier} · {packageQuantity} links</p></div><span className="shrink-0 font-semibold text-[#26351F] tabular-nums">${packageSubtotal.toFixed(2)}</span></article>}
                   </div>
                   <p className="mt-3 text-[13px] text-[#6D775F]">Each selected site is one placement.</p>
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
                   <h3 className="text-[16px] font-semibold text-[#26351F]">Order Summary</h3>
                   <div className="mt-4"><PriceRows showExtras={false} /></div>
-                  <button onClick={() => { if (!hasOrderItems) return; goToStep(2); }} disabled={!hasOrderItems} className={`${primaryBtn} mt-5 w-full`}>Continue to Details <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                  <button onClick={() => { if (!hasOrderItems) return; goToStep(2); }} disabled={!hasOrderItems} className={`${primaryBtn} mt-5 w-full`}>Continue to payment <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
                 </aside>
               </div>
             )}
@@ -700,24 +884,42 @@ export default function App() {
             {/* STEP 2 */}
             {step === 2 && (
               <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
-                <section aria-label="Your details">
-                  <h2 className="text-[20px] font-semibold text-[#26351F]">Your Details</h2>
-                  <p className="mt-1 text-sm text-[#59624D]">Where should we send your report and confirmations?</p>
+                <section aria-label="Payment and customer details">
+                  <h2 className="text-[20px] font-semibold text-[#26351F]">Pay securely to continue</h2>
+                  <p className="mt-1 text-sm text-[#59624D]">Your order and contact details are saved before payment. Campaign requirements come after payment.</p>
                   <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div><label className={labelClass} htmlFor="co-name">Full Name *</label><input id="co-name" value={details.fullName} onChange={(e) => setDetails({ ...details, fullName: e.target.value })} placeholder="Your full name" className={detailsErrors.fullName ? inputErrorClass : inputClass} />{detailsErrors.fullName && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.fullName}</p>}</div>
-                    <div><label className={labelClass} htmlFor="co-email">Email *</label><input id="co-email" type="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.email}</p>}</div>
-                    <div><label className={labelClass} htmlFor="co-contact">WhatsApp Number or Telegram Username *</label><input id="co-contact" required autoComplete="off" value={details.contact} onChange={(e) => setDetails({ ...details, contact: e.target.value })} placeholder="+92 300 1234567 or @username" className={detailsErrors.contact ? inputErrorClass : inputClass} />{detailsErrors.contact && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.contact}</p>}</div>
-                    <div><label className={labelClass} htmlFor="co-website">Website to Promote *</label><input id="co-website" value={details.website} onChange={(e) => setDetails({ ...details, website: e.target.value })} placeholder="yoursite.com" className={detailsErrors.website ? inputErrorClass : inputClass} />{detailsErrors.website && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.website}</p>}</div>
-                    <div className="sm:col-span-2"><label className={labelClass} htmlFor="co-brand">Brand / Business Name</label><input id="co-brand" value={details.brand} onChange={(e) => setDetails({ ...details, brand: e.target.value })} placeholder="Your brand or business" className={inputClass} /></div>
+                    <div><label className={labelClass} htmlFor="co-name">Full Name *</label><input id="co-name" disabled={orderDraftLocked} autoComplete="name" value={details.fullName} onChange={(e) => setDetails({ ...details, fullName: e.target.value })} placeholder="Your full name" className={detailsErrors.fullName ? inputErrorClass : inputClass} />{detailsErrors.fullName && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.fullName}</p>}</div>
+                    <div><label className={labelClass} htmlFor="co-email">Email *</label><input id="co-email" disabled={orderDraftLocked} type="email" autoComplete="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.email}</p>}</div>
+                    <div><label className={labelClass} htmlFor="co-contact">WhatsApp Number or Telegram Username *</label><input id="co-contact" disabled={orderDraftLocked} required autoComplete="off" value={details.contact} onChange={(e) => setDetails({ ...details, contact: e.target.value })} placeholder="+92 300 1234567 or @username" className={detailsErrors.contact ? inputErrorClass : inputClass} />{detailsErrors.contact && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.contact}</p>}</div>
+                    <div><label className={labelClass} htmlFor="co-website">Website to Promote *</label><input id="co-website" disabled={orderDraftLocked} value={details.website} onChange={(e) => setDetails({ ...details, website: e.target.value })} placeholder="yoursite.com" className={detailsErrors.website ? inputErrorClass : inputClass} />{detailsErrors.website && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.website}</p>}</div>
+                    <div className="sm:col-span-2"><label className={labelClass} htmlFor="co-brand">Brand / Business Name</label><input id="co-brand" disabled={orderDraftLocked} value={details.brand} onChange={(e) => setDetails({ ...details, brand: e.target.value })} placeholder="Your brand or business" className={inputClass} /></div>
                   </div>
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <button onClick={() => goToStep(1)} className={secondaryBtn}><ArrowLeft size={15} /> Back</button>
-                    <button onClick={() => { if (validateDetails()) goToStep(3); }} className={`${primaryBtn} flex-1 sm:flex-none`}>Continue to Requirements <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                  <div className="mt-7">
+                    <label className={labelClass} htmlFor="article-choice">Article service *</label>
+                    <select id="article-choice" disabled={orderDraftLocked} value={articleChoice ?? ''} onChange={(event) => { const choice = event.target.value as 'have' | 'need'; setArticleChoice(choice || null); setNeedWriting(choice === 'need'); setArticleErrors({}); }} className={selectClass}>
+                      <option value="">Choose your article option</option><option value="have">I have my article (no writing charge)</option><option value="need">Write an article for me (+$29 / placement)</option>
+                    </select>
+                    {articleErrors.choice && <p className="mt-1.5 text-[13px] text-[#D9361E]">{articleErrors.choice}</p>}
+                    {articleChoice === 'need' && <div className="mt-4 grid gap-4 sm:grid-cols-2"><div><label className={labelClass} htmlFor="co-words">Article length</label><select id="co-words" disabled={orderDraftLocked} value={reqWordCount} onChange={(event) => setReqWordCount(event.target.value)} className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div><div className="self-end rounded-xl bg-[#FFF8E8] px-3.5 py-3 text-[13px] text-[#26351F]">Article writing: <strong>${articleWritingCost.toFixed(2)}</strong>{wordCountExtra > 0 && <> · 1500 word extra: <strong>${wordCountExtra.toFixed(2)}</strong></>}</div></div>}
                   </div>
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row"><button onClick={backToSitesBeforePayment} disabled={orderDraftLocked} className={secondaryBtn}><ArrowLeft size={15} /> Back to sites</button></div>
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
-                  <h3 className="text-[16px] font-semibold text-[#26351F]">Order Summary</h3>
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Order summary</h3>
                   <div className="mt-4"><PriceRows /></div>
+                  <div className="mt-5 border-t border-[#E7E8D9] pt-4">
+                    <p className={labelClass}>Payment method</p>
+                    <div className="space-y-2" role="radiogroup" aria-label="Payment method">
+                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((method) => <label key={method} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${payment === method ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}><input type="radio" name="payment" checked={payment === method} onChange={() => { setPayment(method); setPaymentClientSecret(''); setActiveOrderId(''); }} className="h-4 w-4 accent-[#4F7D32]" />{method === 'Stripe' ? 'Debit / credit card' : 'PayPal'}</label>)}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#59624D]">{payment === 'Stripe' ? 'Secure card payment stays in this checkout. Card details go directly to Stripe.' : 'PayPal approval opens securely, then returns here to finish your order.'}{paymentConfig?.stripeTestMode && payment === 'Stripe' ? ' Stripe test mode is on.' : ''}{paymentConfig?.paypalSandbox && payment === 'PayPal' ? ' PayPal sandbox is on.' : ''}</p>
+                  </div>
+                  {paymentConfig && !paymentConfig.stripe && !paymentConfig.paypal && <p role="status" className="mt-4 rounded-xl border border-[#F4C2B7] bg-white px-3 py-2.5 text-[13px] leading-relaxed text-[#9F2919]">Payments are not configured yet. Add Stripe's secret key, publishable key and webhook signing secret on the backend; configure PayPal credentials if you want PayPal checkout.</p>}
+                  <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]"><input type="checkbox" checked={agree} onChange={(event) => { setAgree(event.target.checked); setAgreeError(''); }} className="mt-0.5 h-4 w-4 shrink-0 accent-[#4F7D32]" /><span>I agree to the order terms and payment total.</span></label>
+                  {agreeError && <p className="mt-1.5 text-[13px] text-[#D9361E]">{agreeError}</p>}
+                  {placeError && <p role="status" className="mt-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 text-[13px] text-[#D9361E]">{placeError}</p>}
+                  {payment === 'Stripe' && paymentClientSecret && paymentConfig?.stripePublishableKey ? <StripeCardForm clientSecret={paymentClientSecret} publishableKey={paymentConfig.stripePublishableKey} orderId={activeOrderId} amount={checkoutTotal} onPaid={handleStripePaid} onError={(message) => setPlaceError(message)} onBusy={setPlacing} /> : <button onClick={placeOrder} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} mt-5 w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Saving your order…</> : payment === 'Stripe' ? <>Continue to secure card payment <ArrowRight size={15} /></> : <>Continue to PayPal · ${checkoutTotal.toFixed(2)} <ArrowRight size={15} /></>}</button>}
+                  {!paymentConfig && <p className="mt-2 text-center text-xs text-[#6D775F]">Loading payment methods…</p>}
                 </aside>
               </div>
             )}
@@ -726,43 +928,22 @@ export default function App() {
             {step === 3 && (
               <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
                 <section aria-label="Article">
-                  <h2 className="text-[22px] font-semibold leading-tight text-[#26351F]">Do you already have an article?</h2>
+                  <h2 className="text-[22px] font-semibold leading-tight text-[#26351F]">Submit your campaign requirements</h2>
+                  {paidReceipt && <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-[13px] font-medium text-[#315B20]"><CheckCircle2 size={15} /> Payment confirmed · {paidReceipt.orderId}</p>}
                   {articleErrors.choice && <p className="mt-2 text-[13px] text-[#26351F]">{articleErrors.choice}</p>}
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Do you already have an article?">
-                    <button type="button" onClick={() => { setArticleChoice('have'); setArticleErrors({}); }} aria-checked={articleChoice === 'have'} role="radio" className={`cursor-pointer rounded-2xl border p-5 text-left transition duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${articleChoice === 'have' ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white hover:border-[#26351F]'}`}>
-                      <span className="flex items-center justify-between"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#26351F] bg-white">{articleChoice === 'have' && <span className="h-3 w-3 rounded-full bg-[#4F7D32]" />}</span><FileText size={18} className="text-[#4F7D32]" /></span>
-                      <span className="mt-4 block text-[16px] font-semibold text-[#26351F]">Yes, I have an article</span>
-                      <span className="mt-1 block text-sm leading-relaxed text-[#59624D]">You will provide article text or link</span>
-                    </button>
-                    <button type="button" onClick={() => { setArticleChoice('need'); setArticleErrors({}); }} aria-checked={articleChoice === 'need'} role="radio" className={`relative cursor-pointer rounded-2xl border p-5 text-left transition duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${articleChoice === 'need' ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white hover:border-[#26351F]'}`}>
-                      <span className="absolute right-4 top-4 rounded-full bg-[#4F7D32] px-2.5 py-1 text-[11px] font-medium text-white">Writing option</span>
-                      <span className="flex items-center justify-between"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#26351F] bg-white">{articleChoice === 'need' && <span className="h-3 w-3 rounded-full bg-[#4F7D32]" />}</span><PenLine size={18} className="text-[#4F7D32]" /></span>
-                      <span className="mt-4 block text-[16px] font-semibold text-[#26351F]">No, write it for me</span>
-                      <span className="mt-1 block text-sm leading-relaxed text-[#59624D]">Request article writing + $29 per site</span>
-                    </button>
-                  </div>
-
                   {articleChoice === 'need' && (
                     <div className="animate-fade-in mt-6 space-y-5">
-                      <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition duration-200 ease-out ${needWriting ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white'}`}>
-                        <input type="checkbox" checked={needWriting} onChange={(e) => setNeedWriting(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
-                        <span><span className="block text-sm font-medium text-[#26351F]">Add Professional Article Writing — +$29 / placement</span><span className="mt-0.5 block text-[13px] text-[#59624D]">Total writing cost: <span className="font-medium text-[#26351F] tabular-nums">${29 * orderUnits}</span> for {orderUnits} {orderUnits === 1 ? 'placement' : 'placements'}</span></span>
-                      </label>
-                      {articleErrors.writing && <p className="text-[13px] text-[#26351F]">{articleErrors.writing}</p>}
-                      {!needWriting && <p className="rounded-2xl bg-[#FFFDF7] px-4 py-3 text-sm text-[#59624D]">Tick the box above to add professional writing and continue.</p>}
-                      {needWriting && (
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                           <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-topic">Article Topic *</label><input id="req-topic" value={reqTopic} onChange={(e) => setReqTopic(e.target.value)} placeholder="What should the article be about?" className={articleErrors.topic ? inputErrorClass : inputClass} />{articleErrors.topic && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.topic}</p>}</div>
                           <div><label className={labelClass} htmlFor="req-primary">Primary Keyword *</label><input id="req-primary" value={reqPrimaryKeyword} onChange={(e) => setReqPrimaryKeyword(e.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.primaryKeyword ? inputErrorClass : inputClass} />{articleErrors.primaryKeyword && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.primaryKeyword}</p>}</div>
                           <div><label className={labelClass} htmlFor="req-secondary">Secondary Keywords</label><input id="req-secondary" value={reqSecondaryKeywords} onChange={(e) => setReqSecondaryKeywords(e.target.value)} placeholder="Comma separated" className={inputClass} /></div>
                           <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-target">Target URL *</label><input id="req-target" value={reqTargetUrl} onChange={(e) => setReqTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
                           {selected.length > 0 && <div className="sm:col-span-2"><AnchorInputs values={reqPerSiteAnchor} onSingle={setReqAnchor} onPerSite={(d, v) => setReqPerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={reqAnchor} errorPrefix="req" /></div>}
                           {packageQuantity > 0 && <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-package-anchor">Anchor Text for Package Links *</label><input id="req-package-anchor" value={packageAnchor} onChange={(event) => setPackageAnchor(event.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.packageAnchor ? inputErrorClass : inputClass} />{articleErrors.packageAnchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.packageAnchor}</p>}</div>}
-                          <div><label className={labelClass} htmlFor="req-words">Word Count</label><select id="req-words" value={reqWordCount} onChange={(e) => setReqWordCount(e.target.value)} className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div>
+                          <div><label className={labelClass} htmlFor="req-words">Word Count</label><select id="req-words" value={reqWordCount} disabled className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div>
                           <div><label className={labelClass} htmlFor="req-tone">Tone</label><select id="req-tone" value={reqTone} onChange={(e) => setReqTone(e.target.value)} className={selectClass}>{['Professional', 'Conversational', 'Informative', 'Sales'].map((t) => <option key={t}>{t}</option>)}</select></div>
                           <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-instructions">Special Instructions</label><textarea id="req-instructions" value={reqInstructions} onChange={(e) => setReqInstructions(e.target.value)} rows={4} placeholder="Anything our writer should know…" className={`${inputClass} resize-y`} /></div>
-                        </div>
-                      )}
+                      </div>
                     </div>
                   )}
 
@@ -794,35 +975,19 @@ export default function App() {
                     </div>
                   )}
 
-                  <button onClick={() => goToStep(2)} className={`${secondaryBtn} mt-7`}><ArrowLeft size={15} /> Back to details</button>
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
-                  <h3 className="text-[16px] font-semibold text-[#26351F]">Order summary</h3>
+                  <h3 className="text-[16px] font-semibold text-[#26351F]">Paid order summary</h3>
                   <p className="mt-2 text-sm text-[#59624D]">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} · {details.email}</p>
                   <ul className="mt-3 space-y-1.5 text-[13px] text-[#59624D]">
                     {selected.map((site) => <li key={site.domain} className="flex justify-between gap-3"><span className="min-w-0 truncate">{site.domain}</span><span className="shrink-0 tabular-nums">${site.price}</span></li>)}
-                    {packageQuantity > 0 && <li className="flex justify-between gap-3"><span className="min-w-0 truncate">Guest Posting × {packageQuantity} ({packageNiche})</span><span className="shrink-0 tabular-nums">${packageSubtotal}</span></li>}
+                    {packageQuantity > 0 && <li className="flex justify-between gap-3"><span className="min-w-0 truncate">Guest Posting × {packageQuantity} ({packageNiche}, {packageAuthorityTier}, {packageTrafficTier})</span><span className="shrink-0 tabular-nums">${packageSubtotal.toFixed(2)}</span></li>}
                   </ul>
                   <div className="mt-4"><PriceRows /></div>
-                  {articleChoice === 'need' && needWriting && <p className="mt-3 rounded-xl bg-[#FFF8E8] px-3 py-2 text-[13px] text-[#4F7D32]">Writing + word-count extra update live as you choose.</p>}
-                  <div className="mt-5 border-t border-[#E7E8D9] pt-4">
-                    <p className={labelClass}>Payment method</p>
-                    <div className="space-y-2" role="radiogroup" aria-label="Payment method">
-                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((method) => (
-                        <label key={method} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition duration-200 ease-out ${payment === method ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}>
-                          <input type="radio" name="payment" checked={payment === method} onChange={() => setPayment(method)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" />{method === 'Stripe' ? 'Card (Stripe)' : 'PayPal'}
-                        </label>
-                      ))}
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#59624D]">{paymentConfig ? (paymentConfig.stripe || paymentConfig.paypal ? `Secure payment in ${paymentConfig.currency}. Your order is confirmed after payment.${((payment === 'Stripe' && paymentConfig.stripeTestMode) || (payment === 'PayPal' && paymentConfig.paypalSandbox)) ? ' Test mode is on.' : ''}` : 'Payments are not configured yet. Add payment credentials and the Stripe webhook secret to backend/.env.') : 'Loading payment methods…'}</p>
-                  </div>
-                  <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]">
-                    <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setAgreeError(''); }} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
-                    <span>I agree to submit this order after payment.</span>
-                  </label>
-                  {agreeError && <p className="mt-1.5 text-[13px] text-[#26351F]">{agreeError}</p>}
-                  {placeError && <p role="status" className="mt-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 text-[13px] text-[#26351F]">{placeError}</p>}
-                  <button onClick={placeOrder} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} mt-5 w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Opening secure checkout…</> : <>Pay ${checkoutTotal} with {payment} <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></>}</button>
+                  <div className="mt-4 rounded-xl bg-[#EDF6E7] px-3.5 py-3 text-[13px] text-[#315B20]"><strong>Payment received</strong><span className="mt-1 block">{paidReceipt?.paymentProvider} · ${paidReceipt?.total.toFixed(2)} {paidReceipt?.currency}</span></div>
+                  {placeError && <p role="status" className="mt-3 rounded-xl border border-[#F4C2B7] bg-white px-3 py-2.5 text-[13px] text-[#D9361E]">{placeError}</p>}
+                  <button onClick={finishOrder} disabled={savingRequirements} className={`${primaryBtn} mt-5 w-full`}>{savingRequirements ? <><Loader2 size={15} className="animate-spin" /> Saving requirements…</> : <>Submit requirements <Check size={15} /></>}</button>
+                  <p className="mt-2 text-center text-xs leading-relaxed text-[#6D775F]">Your paid order is already saved. You can safely refresh and continue later.</p>
                 </aside>
               </div>
             )}
@@ -835,11 +1000,11 @@ export default function App() {
         <main className="mx-auto max-w-[720px] px-4 pb-24 pt-10 text-center sm:px-6">
           <span className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><Check size={36} /></span>
           <h1 className="mt-6 text-[clamp(1.8rem,5vw,2.5rem)] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Payment Confirmed</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Your payment was confirmed by {placedOrder.paymentProvider ?? 'the payment provider'} and your order has been submitted. Keep this order ID for your reference.</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Your payment was confirmed by {placedOrder.paymentProvider ?? 'the payment provider'} and your requirements are saved to the order. Keep this order ID for your reference.</p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-4 py-2 text-sm font-medium text-[#26351F]">Order ID <span className="font-semibold tabular-nums">{placedOrder.orderId}</span></p>
           <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 text-left">
             <div className="grid gap-4 sm:grid-cols-3">
-              <div><p className={labelClass}>Placements Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length + (placedOrder.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{[...placedOrder.sites.map((s) => s.domain), ...(placedOrder.packages ?? []).map((item) => `Guest Posting × ${item.quantity} (${item.niche})`)].join(', ')}</p></div>
+              <div><p className={labelClass}>Placements Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length + (placedOrder.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{[...placedOrder.sites.map((s) => s.domain), ...(placedOrder.packages ?? []).map((item) => `Guest Posting × ${item.quantity} (${item.niche}, ${item.authorityTier}, ${item.trafficTier})`)].join(', ')}</p></div>
               <div><p className={labelClass}>Paid Total</p><p className="text-sm font-medium text-[#26351F] tabular-nums">${placedOrder.total} {placedOrder.currency ?? 'USD'}</p></div>
               <div><p className={labelClass}>Report Email</p><p className="text-sm font-medium text-[#26351F] [overflow-wrap:anywhere]">{placedOrder.email}</p></div>
             </div>
@@ -893,6 +1058,7 @@ export default function App() {
           </header>
 
           <main id="home" className="pb-24">
+            {lastPaidOrder && <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}</span></div></div>}
             <section className="bg-white">
               <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
                 <p className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-1.5 text-[13px] font-medium text-[#26351F]">
@@ -951,13 +1117,13 @@ export default function App() {
                     <input type="checkbox" checked={packageQuantity > 0} onChange={(event) => setPackageQuantity(event.target.checked ? 1 : 0)} className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label="Add guest posting package" />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · DA/DR 50+)</span></h3>
-                        <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">DA/DR 50+</span>
+                        <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · {packageAuthorityTier})</span></h3>
+                        <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">{packageAuthorityTier}</span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Editorial guest posts with a relevant niche and 1K+ monthly traffic.</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Editorial guest posts with verified authority and selected monthly traffic. Each DA/DR or traffic tier adds 20%.</p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">$15 <span className="font-normal">/ link</span></span>
+                  <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   <label className="block text-xs font-medium text-[#59624D]">Niche
@@ -965,8 +1131,12 @@ export default function App() {
                       {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </label>
-                  <div className="block text-xs font-medium text-[#59624D]">DA / DR <span className={`${selectClass} mt-1.5 block cursor-default`}>DA/DR 50+</span></div>
-                  <div className="block text-xs font-medium text-[#59624D]">Monthly traffic <span className={`${selectClass} mt-1.5 block cursor-default`}>1K+ — $15/link</span></div>
+                  <label className="block text-xs font-medium text-[#59624D]">DA / DR
+                    <select value={packageAuthorityTier} onChange={(event) => setPackageAuthorityTier(event.target.value)} className={`${selectClass} mt-1.5`}>{PACKAGE_AUTHORITY_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
+                  </label>
+                  <label className="block text-xs font-medium text-[#59624D]">Monthly traffic
+                    <select value={packageTrafficTier} onChange={(event) => setPackageTrafficTier(event.target.value)} className={`${selectClass} mt-1.5`}>{PACKAGE_TRAFFIC_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
+                  </label>
                 </div>
                 <div className="mt-5 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
                   <div>
