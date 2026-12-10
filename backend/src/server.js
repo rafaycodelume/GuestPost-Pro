@@ -95,7 +95,7 @@ app.use(express.json({ limit: "1mb" }));
 
 const sessionSchema = z.string().uuid();
 const emailSchema = z.string().trim().email().max(254);
-const requiredName = z.string().trim().min(1).max(160);
+const optionalEmail = z.union([emailSchema, z.literal("")]).optional().default("");
 const optionalText = z.string().max(100_000).optional().default("");
 const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports"]);
 const authorityTiers = ["DA/DR 50+", "DA/DR 60+", "DA/DR 70+", "DA/DR 80+"];
@@ -129,10 +129,10 @@ const selectionInput = z.object({ site: z.object({ domain: z.string().trim().min
 
 const orderInput = z.object({
   orderId: z.string().regex(/^GP-\d{5}$/),
-  email: emailSchema,
-  fullName: requiredName,
-  contact: z.string().trim().min(3).max(80),
-  website: z.string().trim().min(1).max(2048),
+  email: optionalEmail,
+  fullName: z.string().trim().max(160).optional().default(""),
+  contact: z.string().trim().max(80).optional().default(""),
+  website: z.string().trim().max(2048).optional().default(""),
   brand: z.string().max(160).optional().default(""),
   sites: z.array(z.object({ domain: z.string().trim().min(3).max(253) })).max(100).default([]),
   packages: z.array(z.object({
@@ -161,6 +161,11 @@ const orderInput = z.object({
   articleLink: z.string().max(2048).optional().default(""),
 });
 const orderRequirementsInput = z.object({
+  fullName: z.string().trim().min(1).max(160),
+  email: emailSchema,
+  contact: z.string().trim().min(3).max(80),
+  website: z.string().trim().min(1).max(2048),
+  brand: z.string().max(160).optional().default(""),
   articleMethod: z.enum(["text", "link"]).nullable().optional(),
   topic: optionalText,
   primaryKeyword: optionalText,
@@ -365,6 +370,13 @@ app.post("/api/payments/checkout", async (req, res) => {
       return res.status(201).json({ data: checkout.url ? { url: checkout.url, orderId: record.value.orderId } : { clientSecret: checkout.clientSecret, orderId: record.value.orderId } });
     } catch (error) {
       await markOrderPaymentFailed(record.id);
+      if (order.payment === "PayPal") {
+        console.error("PayPal checkout failed:", error?.message ?? "unknown error");
+        if (error?.message?.includes("authentication failed")) {
+          return res.status(502).json({ error: "PayPal login failed. Check that PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET match the selected sandbox/live environment." });
+        }
+        return res.status(502).json({ error: "PayPal could not start this payment. Check the PayPal API diagnostic in Render logs and confirm the USD currency and sandbox/live settings." });
+      }
       throw error;
     }
   } catch (error) {

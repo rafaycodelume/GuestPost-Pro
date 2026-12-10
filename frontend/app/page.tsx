@@ -135,7 +135,7 @@ function StripeCardForm({ clientSecret, publishableKey, orderId, amount, onPaid,
   </div>;
 }
 
-const STEPS = ['Your sites', 'Payment', 'Requirements'];
+const STEPS = ['Your sites', 'Payment', 'Details & requirements'];
 
 export default function App() {
   const [sites, setSites] = useState<Site[]>([]);
@@ -600,7 +600,6 @@ export default function App() {
   }
 
   async function placeOrder() {
-    if (!validateDetails()) return;
     if (!articleChoice) { setArticleErrors({ choice: 'Choose article writing or provide your own article before payment.' }); return; }
     if (articleChoice === 'need' && !needWriting) { setArticleErrors({ writing: 'Choose the article writing option before payment.' }); return; }
     if (!agree) { setAgreeError('Please agree to the terms to place your order.'); return; }
@@ -610,8 +609,7 @@ export default function App() {
     setPlacing(true);
     try {
       const checkout = await beginCheckout({
-          orderId, email: details.email.trim(), fullName: details.fullName.trim(), contact: details.contact.trim(),
-          website: details.website.trim(), brand: details.brand.trim(),
+          orderId, email: '', fullName: '', contact: '', website: '', brand: '',
           sites: selected.map((s) => ({ domain: s.domain, price: s.price, category: s.category })),
           packages: packageQuantity > 0 ? [{ id: 'guest-post-standard', niche: packageNiche, authorityTier: packageAuthorityTier, trafficTier: packageTrafficTier, quantity: packageQuantity }] : [],
           subtotal: total + packageSubtotal, articleWriting: articleWritingCost, wordExtra: wordCountExtra, total: checkoutTotal,
@@ -645,10 +643,13 @@ export default function App() {
 
   async function finishOrder() {
     if (!activeOrderId || !paidReceipt) { setPlaceError('We could not find your paid order. Refresh this page to restore it.'); return; }
+    if (!validateDetails()) return;
     if (!validateArticle()) return;
     setSavingRequirements(true); setPlaceError('');
     try {
       const saved = await submitRequirements(activeOrderId, {
+        fullName: details.fullName.trim(), email: details.email.trim(), contact: details.contact.trim(),
+        website: details.website.trim(), brand: details.brand.trim(),
         articleMethod: articleChoice === 'have' ? articleMethod : null,
         topic: reqTopic, primaryKeyword: reqPrimaryKeyword, secondaryKeywords: reqSecondaryKeywords,
         targetUrl: articleChoice === 'need' ? reqTargetUrl : haveTargetUrl,
@@ -660,7 +661,7 @@ export default function App() {
         articleText: articleChoice === 'have' && articleMethod === 'text' ? haveText : '',
         articleLink: articleChoice === 'have' && articleMethod === 'link' ? haveLink : '',
       });
-      const receipt = { ...paidReceipt, requirementsComplete: true };
+      const receipt = { ...paidReceipt, email: saved.email, requirementsComplete: true };
       setPaidReceipt(receipt); setPlacedOrder(placedOrderFromReceipt(receipt)); setSelected([]); setPackageQuantity(0); setView('thankyou');
       const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
       localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
@@ -884,16 +885,9 @@ export default function App() {
             {/* STEP 2 */}
             {step === 2 && (
               <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
-                <section aria-label="Payment and customer details">
+                <section aria-label="Article choice before payment">
                   <h2 className="text-[20px] font-semibold text-[#26351F]">Pay securely to continue</h2>
-                  <p className="mt-1 text-sm text-[#59624D]">Your order and contact details are saved before payment. Campaign requirements come after payment.</p>
-                  <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div><label className={labelClass} htmlFor="co-name">Full Name *</label><input id="co-name" disabled={orderDraftLocked} autoComplete="name" value={details.fullName} onChange={(e) => setDetails({ ...details, fullName: e.target.value })} placeholder="Your full name" className={detailsErrors.fullName ? inputErrorClass : inputClass} />{detailsErrors.fullName && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.fullName}</p>}</div>
-                    <div><label className={labelClass} htmlFor="co-email">Email *</label><input id="co-email" disabled={orderDraftLocked} type="email" autoComplete="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.email}</p>}</div>
-                    <div><label className={labelClass} htmlFor="co-contact">WhatsApp Number or Telegram Username *</label><input id="co-contact" disabled={orderDraftLocked} required autoComplete="off" value={details.contact} onChange={(e) => setDetails({ ...details, contact: e.target.value })} placeholder="+92 300 1234567 or @username" className={detailsErrors.contact ? inputErrorClass : inputClass} />{detailsErrors.contact && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.contact}</p>}</div>
-                    <div><label className={labelClass} htmlFor="co-website">Website to Promote *</label><input id="co-website" disabled={orderDraftLocked} value={details.website} onChange={(e) => setDetails({ ...details, website: e.target.value })} placeholder="yoursite.com" className={detailsErrors.website ? inputErrorClass : inputClass} />{detailsErrors.website && <p className="mt-1.5 text-[13px] text-[#26351F]">{detailsErrors.website}</p>}</div>
-                    <div className="sm:col-span-2"><label className={labelClass} htmlFor="co-brand">Brand / Business Name</label><input id="co-brand" disabled={orderDraftLocked} value={details.brand} onChange={(e) => setDetails({ ...details, brand: e.target.value })} placeholder="Your brand or business" className={inputClass} /></div>
-                  </div>
+                  <p className="mt-1 text-sm text-[#59624D]">Select the article service. We will collect your contact and campaign details after payment.</p>
                   <div className="mt-7">
                     <label className={labelClass} htmlFor="article-choice">Article service *</label>
                     <select id="article-choice" disabled={orderDraftLocked} value={articleChoice ?? ''} onChange={(event) => { const choice = event.target.value as 'have' | 'need'; setArticleChoice(choice || null); setNeedWriting(choice === 'need'); setArticleErrors({}); }} className={selectClass}>
@@ -930,6 +924,17 @@ export default function App() {
                 <section aria-label="Article">
                   <h2 className="text-[22px] font-semibold leading-tight text-[#26351F]">Submit your campaign requirements</h2>
                   {paidReceipt && <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-[13px] font-medium text-[#315B20]"><CheckCircle2 size={15} /> Payment confirmed · {paidReceipt.orderId}</p>}
+                  <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-5">
+                    <h3 className="text-[17px] font-semibold text-[#26351F]">Your details</h3>
+                    <p className="mt-1 text-[13px] text-[#59624D]">We need these details to send your receipt and manage the placement.</p>
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div><label className={labelClass} htmlFor="co-name">Full Name *</label><input id="co-name" autoComplete="name" value={details.fullName} onChange={(e) => setDetails({ ...details, fullName: e.target.value })} placeholder="Your full name" className={detailsErrors.fullName ? inputErrorClass : inputClass} />{detailsErrors.fullName && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.fullName}</p>}</div>
+                      <div><label className={labelClass} htmlFor="co-email">Email *</label><input id="co-email" type="email" autoComplete="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.email}</p>}</div>
+                      <div><label className={labelClass} htmlFor="co-contact">WhatsApp Number or Telegram Username *</label><input id="co-contact" required autoComplete="off" value={details.contact} onChange={(e) => setDetails({ ...details, contact: e.target.value })} placeholder="+92 300 1234567 or @username" className={detailsErrors.contact ? inputErrorClass : inputClass} />{detailsErrors.contact && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.contact}</p>}</div>
+                      <div><label className={labelClass} htmlFor="co-website">Website to Promote *</label><input id="co-website" value={details.website} onChange={(e) => setDetails({ ...details, website: e.target.value })} placeholder="yoursite.com" className={detailsErrors.website ? inputErrorClass : inputClass} />{detailsErrors.website && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.website}</p>}</div>
+                      <div className="sm:col-span-2"><label className={labelClass} htmlFor="co-brand">Brand / Business Name</label><input id="co-brand" value={details.brand} onChange={(e) => setDetails({ ...details, brand: e.target.value })} placeholder="Your brand or business" className={inputClass} /></div>
+                    </div>
+                  </div>
                   {articleErrors.choice && <p className="mt-2 text-[13px] text-[#26351F]">{articleErrors.choice}</p>}
                   {articleChoice === 'need' && (
                     <div className="animate-fade-in mt-6 space-y-5">
@@ -978,7 +983,7 @@ export default function App() {
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
                   <h3 className="text-[16px] font-semibold text-[#26351F]">Paid order summary</h3>
-                  <p className="mt-2 text-sm text-[#59624D]">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} · {details.email}</p>
+                  <p className="mt-2 text-sm text-[#59624D]">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'}{details.email ? ` · ${details.email}` : ''}</p>
                   <ul className="mt-3 space-y-1.5 text-[13px] text-[#59624D]">
                     {selected.map((site) => <li key={site.domain} className="flex justify-between gap-3"><span className="min-w-0 truncate">{site.domain}</span><span className="shrink-0 tabular-nums">${site.price}</span></li>)}
                     {packageQuantity > 0 && <li className="flex justify-between gap-3"><span className="min-w-0 truncate">Guest Posting × {packageQuantity} ({packageNiche}, {packageAuthorityTier}, {packageTrafficTier})</span><span className="shrink-0 tabular-nums">${packageSubtotal.toFixed(2)}</span></li>}

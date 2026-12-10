@@ -34,10 +34,10 @@ export async function createStripePaymentIntent(order) {
   const body = new URLSearchParams({
     amount: String(amountMinor(order.value.total)),
     currency: currency.toLowerCase(),
-    receipt_email: order.value.email,
     "payment_method_types[0]": "card",
     "metadata[orderId]": order.value.orderId,
   });
+  if (order.value.email) body.set("receipt_email", order.value.email);
   const response = await fetch("https://api.stripe.com/v1/payment_intents", {
     method: "POST",
     headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": `guestpost-${order.value.orderId}` },
