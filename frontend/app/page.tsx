@@ -6,7 +6,7 @@ import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
-  ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2,
+  ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2, Download,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -78,6 +78,60 @@ function placedOrderFromReceipt(receipt: PaymentReceipt): PlacedOrder {
     packages: receipt.packages ?? [], total: receipt.total, subtotal: receipt.total,
     articleWriting: 0, wordExtra: 0, articleChoice: '', currency: receipt.currency, paymentProvider: receipt.paymentProvider,
   };
+}
+
+function downloadReceiptPdf(receipt: PaymentReceipt, fullName = '', website = '') {
+  const safe = (value: unknown) => String(value ?? '').normalize('NFKD').replace(/[^\x20-\x7E]/g, '?').replace(/[\\()]/g, '\\$&').slice(0, 100);
+  const amount = (value: number) => `${value.toFixed(2)} ${receipt.currency}`;
+  const lines = [
+    'PAYMENT RECEIPT',
+    `Order: ${receipt.orderId}`,
+    `Status: PAID`,
+    `Payment method: ${receipt.paymentProvider}`,
+    `Receipt date: ${new Date().toLocaleString()}`,
+    '',
+    `Customer: ${fullName || 'Customer'}`,
+    `Email: ${receipt.email || 'Not provided'}`,
+    ...(website ? [`Website: ${website}`] : []),
+    '',
+    'ORDER ITEMS',
+    ...receipt.sites.map((site) => `- ${site.domain} (${site.category})  ${amount(site.price)}`),
+    ...(receipt.packages ?? []).map((item) => `- Guest posting x${item.quantity}: ${item.niche}, ${item.authorityTier}, ${item.trafficTier}  ${amount(item.unitPrice * item.quantity)}`),
+    '',
+    `TOTAL PAID: ${amount(receipt.total)}`,
+    '',
+    'Thank you for choosing GuestPost Pro.',
+  ].map(safe);
+  const commands = ['BT', '/F1 18 Tf', '50 750 Td', '(GuestPost Pro) Tj', '/F1 10 Tf', '0 -24 Td'];
+  lines.forEach((line, index) => {
+    if (index > 0) commands.push('0 -17 Td');
+    commands.push(`(${line}) Tj`);
+  });
+  commands.push('ET');
+  const content = `q\n0.31 0.49 0.20 rg\n0 780 612 12 re f\nQ\n${commands.join('\n')}\n`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${content.length} >>\nstream\n${content}endstream`,
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length);
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xrefOffset = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `guestpost-pro-receipt-${receipt.orderId}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 function selectedSitesFromReceipt(receipt: PaymentReceipt): SelectedSite[] {
@@ -672,6 +726,7 @@ export default function App() {
       });
       const receipt = { ...paidReceipt, email: saved.email, requirementsComplete: true };
       setPaidReceipt(receipt); setPlacedOrder(placedOrderFromReceipt(receipt)); setSelected([]); setPackageQuantity(0); setView('thankyou');
+      downloadReceiptPdf(receipt, details.fullName.trim(), details.website.trim());
       const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
       localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
       setTrackNote('Your paid order and requirements are saved.');
@@ -1030,6 +1085,7 @@ export default function App() {
           <h1 className="mt-6 text-[clamp(1.8rem,5vw,2.5rem)] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Payment Confirmed</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Your payment was confirmed by {placedOrder.paymentProvider ?? 'the payment provider'} and your requirements are saved to the order. Keep this order ID for your reference.</p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-4 py-2 text-sm font-medium text-[#26351F]">Order ID <span className="font-semibold tabular-nums">{placedOrder.orderId}</span></p>
+          {paidReceipt && <div><button type="button" onClick={() => downloadReceiptPdf(paidReceipt, details.fullName.trim(), details.website.trim())} className={`${primaryBtn} mt-4`}><Download size={16} /> Download receipt PDF</button><p className="mt-2 text-xs text-[#6D775F]">A copy was downloaded when you completed your order.</p></div>}
           <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 text-left">
             <div className="grid gap-4 sm:grid-cols-3">
               <div><p className={labelClass}>Placements Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length + (placedOrder.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{[...placedOrder.sites.map((s) => s.domain), ...(placedOrder.packages ?? []).map((item) => `Guest Posting × ${item.quantity} (${item.niche}, ${item.authorityTier}, ${item.trafficTier})`)].join(', ')}</p></div>
@@ -1086,7 +1142,7 @@ export default function App() {
           </header>
 
           <main id="home" className="pb-24">
-            {lastPaidOrder && <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}</span></div></div>}
+            {lastPaidOrder && <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
             <section className="bg-white">
               <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
                 <p className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-1.5 text-[13px] font-medium text-[#26351F]">
