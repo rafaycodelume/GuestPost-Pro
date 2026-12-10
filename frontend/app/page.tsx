@@ -93,12 +93,12 @@ function StripeCardForm({ clientSecret, publishableKey, orderId, amount, onPaid,
   onPaid: (paymentIntentId: string) => void; onError: (message: string) => void; onBusy: (busy: boolean) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const paymentElementRef = useRef<any>(null);
+  const cardElementRef = useRef<any>(null);
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [stripeParts, setStripeParts] = useState<{ stripe: any; elements: any } | null>(null);
+  const [stripeParts, setStripeParts] = useState<{ stripe: any } | null>(null);
   useEffect(() => {
     let cancelled = false;
     const load = () => new Promise<void>((resolve, reject) => {
@@ -112,18 +112,25 @@ function StripeCardForm({ clientSecret, publishableKey, orderId, amount, onPaid,
       if (cancelled || !window.Stripe || !host.current) return;
       const stripe = window.Stripe(publishableKey);
       const elements = stripe.elements({ clientSecret, appearance: { theme: 'stripe', variables: { colorPrimary: '#4F7D32', colorText: '#26351F', borderRadius: '12px' } } });
-      const paymentElement = elements.create('payment', { layout: 'tabs' });
-      paymentElement.mount(host.current);
-      paymentElementRef.current = paymentElement;
-      setStripeParts({ stripe, elements }); setReady(true);
+      const cardElement = elements.create('card', {
+        disableLink: true,
+        hidePostalCode: true,
+        style: { base: { color: '#26351F', fontFamily: 'system-ui, sans-serif', fontSize: '16px', '::placeholder': { color: '#7B8371' } }, invalid: { color: '#D9361E' } },
+      });
+      cardElement.mount(host.current);
+      cardElementRef.current = cardElement;
+      setStripeParts({ stripe }); setReady(true);
     }).catch((error: unknown) => onErrorRef.current(error instanceof Error ? error.message : 'Stripe could not load.'));
-    return () => { cancelled = true; paymentElementRef.current?.unmount(); paymentElementRef.current = null; setReady(false); setStripeParts(null); };
+    return () => { cancelled = true; cardElementRef.current?.unmount(); cardElementRef.current = null; setReady(false); setStripeParts(null); };
   }, [clientSecret, publishableKey]);
   async function pay() {
     if (!stripeParts || busy) return;
     setBusy(true); onBusy(true); onError('');
     const returnUrl = `${window.location.origin}${window.location.pathname}?payment=stripe-return&order=${encodeURIComponent(orderId)}`;
-    const result = await stripeParts.stripe.confirmPayment({ elements: stripeParts.elements, confirmParams: { return_url: returnUrl }, redirect: 'if_required' });
+    const result = await stripeParts.stripe.confirmCardPayment(clientSecret, {
+      payment_method: { card: cardElementRef.current },
+      return_url: returnUrl,
+    }, { handleActions: true });
     if (result.error) { onError(result.error.message || 'Card payment could not be completed.'); setBusy(false); onBusy(false); return; }
     if (result.paymentIntent?.id && result.paymentIntent.status === 'succeeded') onPaid(result.paymentIntent.id);
     else { onError('Stripe is still confirming your payment. This page will update when it finishes.'); setBusy(false); onBusy(false); }
@@ -206,6 +213,7 @@ export default function App() {
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [trackNote, setTrackNote] = useState('');
   const [paymentClientSecret, setPaymentClientSecret] = useState('');
+  const [stripeModalOpen, setStripeModalOpen] = useState(false);
   const [activeOrderId, setActiveOrderId] = useState('');
   const [paidReceipt, setPaidReceipt] = useState<PaymentReceipt | null>(null);
   const [lastPaidOrder, setLastPaidOrder] = useState<{ orderId: string; email: string; total: number; currency: string; paymentProvider: string } | null>(null);
@@ -596,7 +604,7 @@ export default function App() {
     setReqWordCount('1000 words (+$0)'); setReqTone('Professional'); setReqInstructions('');
     setHaveText(''); setHaveLink(''); setHaveTargetUrl(''); setHaveAnchor(''); setHavePerSiteAnchor({}); setHaveUnique(false); setPackageAnchor('');
     setPayment(paymentConfig?.stripe ? 'Stripe' : 'PayPal'); setAgree(false); setAgreeError(''); setPlaceError(''); setPlacedOrder(null); setTrackNote('');
-    setPaymentClientSecret(''); setActiveOrderId(''); setPaidReceipt(null);
+    setPaymentClientSecret(''); setStripeModalOpen(false); setActiveOrderId(''); setPaidReceipt(null);
   }
 
   async function placeOrder() {
@@ -621,6 +629,7 @@ export default function App() {
       if (checkout.url) { window.location.assign(checkout.url); return; }
       if (!checkout.clientSecret) throw new Error('Stripe did not return a secure card form. Please retry.');
       setPaymentClientSecret(checkout.clientSecret);
+      setStripeModalOpen(true);
     } catch (e) {
       setPlacing(false);
       setPlaceError(e instanceof Error ? e.message : 'Your order could not be saved. Please try again.');
@@ -632,7 +641,7 @@ export default function App() {
   async function handleStripePaid(intentId: string) {
     try {
       const receipt = await confirmStripeIntent(intentId);
-      recoveredPaidOrder.current = true; setPaidReceipt(receipt); setActiveOrderId(receipt.orderId); setSelected(selectedSitesFromReceipt(receipt)); setPaymentClientSecret(''); setView('checkout'); setStep(3);
+      recoveredPaidOrder.current = true; setPaidReceipt(receipt); setActiveOrderId(receipt.orderId); setSelected(selectedSitesFromReceipt(receipt)); setPaymentClientSecret(''); setStripeModalOpen(false); setView('checkout'); setStep(3);
       const lastPaid = { orderId: receipt.orderId, email: receipt.email, total: receipt.total, currency: receipt.currency, paymentProvider: receipt.paymentProvider };
       localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -904,7 +913,7 @@ export default function App() {
                   <div className="mt-5 border-t border-[#E7E8D9] pt-4">
                     <p className={labelClass}>Payment method</p>
                     <div className="space-y-2" role="radiogroup" aria-label="Payment method">
-                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((method) => <label key={method} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${payment === method ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}><input type="radio" name="payment" checked={payment === method} onChange={() => { setPayment(method); setPaymentClientSecret(''); setActiveOrderId(''); }} className="h-4 w-4 accent-[#4F7D32]" />{method === 'Stripe' ? 'Debit / credit card' : 'PayPal'}</label>)}
+                      {(['Stripe', 'PayPal'] as const).filter((method) => paymentConfig?.[method === 'Stripe' ? 'stripe' : 'paypal']).map((method) => <label key={method} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${payment === method ? 'border-[#4F7D32] bg-[#FFF8E8] text-[#26351F]' : 'border-[#E7E8D9] bg-white text-[#59624D]'}`}><input type="radio" name="payment" checked={payment === method} onChange={() => { setPayment(method); setPaymentClientSecret(''); setStripeModalOpen(false); setActiveOrderId(''); }} className="h-4 w-4 accent-[#4F7D32]" />{method === 'Stripe' ? 'Debit / credit card' : 'PayPal'}</label>)}
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-[#59624D]">{payment === 'Stripe' ? 'Secure card payment stays in this checkout. Card details go directly to Stripe.' : 'PayPal approval opens securely, then returns here to finish your order.'}{paymentConfig?.stripeTestMode && payment === 'Stripe' ? ' Stripe test mode is on.' : ''}{paymentConfig?.paypalSandbox && payment === 'PayPal' ? ' PayPal sandbox is on.' : ''}</p>
                   </div>
@@ -912,7 +921,7 @@ export default function App() {
                   <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]"><input type="checkbox" checked={agree} onChange={(event) => { setAgree(event.target.checked); setAgreeError(''); }} className="mt-0.5 h-4 w-4 shrink-0 accent-[#4F7D32]" /><span>I agree to the order terms and payment total.</span></label>
                   {agreeError && <p className="mt-1.5 text-[13px] text-[#D9361E]">{agreeError}</p>}
                   {placeError && <p role="status" className="mt-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 text-[13px] text-[#D9361E]">{placeError}</p>}
-                  {payment === 'Stripe' && paymentClientSecret && paymentConfig?.stripePublishableKey ? <StripeCardForm clientSecret={paymentClientSecret} publishableKey={paymentConfig.stripePublishableKey} orderId={activeOrderId} amount={checkoutTotal} onPaid={handleStripePaid} onError={(message) => setPlaceError(message)} onBusy={setPlacing} /> : <button onClick={placeOrder} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} mt-5 w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Saving your order…</> : payment === 'Stripe' ? <>Continue to secure card payment <ArrowRight size={15} /></> : <>Continue to PayPal · ${checkoutTotal.toFixed(2)} <ArrowRight size={15} /></>}</button>}
+                  <button onClick={() => payment === 'Stripe' && paymentClientSecret ? setStripeModalOpen(true) : placeOrder()} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} mt-5 w-full`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Saving your order…</> : payment === 'Stripe' ? <>{paymentClientSecret ? 'Open secure card form' : 'Continue to secure card payment'} <ArrowRight size={15} /></> : <>Continue to PayPal · ${checkoutTotal.toFixed(2)} <ArrowRight size={15} /></>}</button>
                   {!paymentConfig && <p className="mt-2 text-center text-xs text-[#6D775F]">Loading payment methods…</p>}
                 </aside>
               </div>
@@ -997,6 +1006,20 @@ export default function App() {
               </div>
             )}
           </main>
+        </div>
+      )}
+
+      {view === 'checkout' && stripeModalOpen && paymentClientSecret && paymentConfig?.stripePublishableKey && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#26351F]/55 p-4 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={() => { if (!placing) setStripeModalOpen(false); }}>
+          <section className="my-auto w-full max-w-md rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_24px_80px_rgba(20,30,15,0.25)] sm:p-6" role="dialog" aria-modal="true" aria-labelledby="stripe-payment-title" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <div><h2 id="stripe-payment-title" className="text-xl font-semibold text-[#26351F]">Card payment</h2><p className="mt-1 text-sm text-[#59624D]">Enter your card details securely with Stripe.</p></div>
+              <button type="button" onClick={() => setStripeModalOpen(false)} disabled={placing} className="rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition hover:bg-[#FFFDF7] disabled:opacity-50" aria-label="Close card payment"><X size={18} /></button>
+            </div>
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#FFFDF7] px-4 py-3 text-sm"><span className="text-[#59624D]">Order total</span><strong className="text-base text-[#26351F]">${checkoutTotal.toFixed(2)} USD</strong></div>
+            <StripeCardForm clientSecret={paymentClientSecret} publishableKey={paymentConfig.stripePublishableKey} orderId={activeOrderId} amount={checkoutTotal} onPaid={handleStripePaid} onError={(message) => setPlaceError(message)} onBusy={setPlacing} />
+            {placeError && <p role="status" className="mt-3 rounded-xl border border-[#F4C2B7] bg-white px-3 py-2.5 text-[13px] text-[#D9361E]">{placeError}</p>}
+          </section>
         </div>
       )}
 
