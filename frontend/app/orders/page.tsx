@@ -87,6 +87,7 @@ export default function AdminOrdersPage() {
       order.order.fullName,
       order.order.email,
       ...order.order.sites.map((site) => site.domain),
+      ...(order.order.packages ?? []).map((item) => item.niche),
     ].some((value) => value?.toLowerCase().includes(query)));
   }, [orders, search]);
 
@@ -220,7 +221,7 @@ export default function AdminOrdersPage() {
               <button key={order.id} type="button" onClick={() => setSelectedId(order.id)} className={`w-full rounded-xl border p-3.5 text-left transition ${selectedId === order.id ? "border-[#4F7D32] bg-[#FFF8E8]" : "border-[#E7E8D9] bg-white hover:border-[#A9C296]"}`}>
                 <div className="flex items-start justify-between gap-3"><span className="min-w-0 truncate text-sm font-semibold">{order.order.orderId}</span><span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${order.status === "completed" ? "bg-[#EAF3E5] text-[#3D6428]" : order.status === "cancelled" ? "bg-[#FCEBE7] text-[#9E2717]" : "bg-[#FFF1CB] text-[#70551B]"}`}>{statusLabel(order.status)}</span></div>
                 <p className="mt-1 truncate text-sm text-[#59624D]">{order.order.fullName} · {order.order.email}</p>
-                <div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#6D775F]"><span className="truncate">{order.order.sites.map((site) => site.domain).join(", ")}</span><span className="shrink-0 font-semibold text-[#26351F]">${order.order.total} USD</span></div>
+                <div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#6D775F]"><span className="truncate">{[...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => `Guest Posting ×${item.quantity}`)].join(", ")}</span><span className="shrink-0 font-semibold text-[#26351F]">${order.order.total} USD</span></div>
               </button>
             ))}
           </div>
@@ -250,10 +251,11 @@ export default function AdminOrdersPage() {
                   </article>
 
                   <article className="rounded-2xl bg-[#FFFDF7] p-4">
-                    <h3 className="text-sm font-semibold">Sites and price</h3>
+                    <h3 className="text-sm font-semibold">Placements and price</h3>
                     <ul className="mt-3 space-y-2 text-sm">{selected.order.sites.map((site) => <li key={site.domain} className="flex items-center justify-between gap-3"><span className="min-w-0 break-all">{site.domain} <span className="text-[#6D775F]">· {site.category}</span></span><span className="shrink-0 font-medium">${site.price}</span></li>)}</ul>
+                    {(selected.order.packages ?? []).map((item) => <div key={item.id} className="mt-3 rounded-xl border border-[#E7E8D9] bg-white p-3 text-sm"><div className="flex items-center justify-between gap-3"><span className="font-medium">Guest Posting Package</span><span className="shrink-0 font-medium">${item.unitPrice * item.quantity}</span></div><p className="mt-1 text-xs text-[#59624D]">{item.quantity} links · {item.niche} · {item.authorityTier} · {item.trafficTier}</p></div>)}
                     <div className="mt-3 space-y-1 border-t border-[#E7E8D9] pt-3 text-sm text-[#59624D]">
-                      <p className="flex justify-between gap-3"><span>Sites subtotal</span><span>${selected.order.subtotal}</span></p>
+                      <p className="flex justify-between gap-3"><span>Placements subtotal</span><span>${selected.order.subtotal}</span></p>
                       <p className="flex justify-between gap-3"><span>Article writing</span><span>${selected.order.articleWriting}</span></p>
                       <p className="flex justify-between gap-3"><span>Word count extra</span><span>${selected.order.wordExtra}</span></p>
                       <p className="flex justify-between gap-3 border-t border-[#E7E8D9] pt-2 font-semibold text-[#26351F]"><span>Paid total</span><span>${selected.order.total} USD</span></p>

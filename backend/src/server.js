@@ -89,6 +89,8 @@ const sessionSchema = z.string().uuid();
 const emailSchema = z.string().trim().email().max(254);
 const requiredName = z.string().trim().min(1).max(160);
 const optionalText = z.string().max(100_000).optional().default("");
+const guestPostPackagePrice = 15;
+const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports"]);
 
 function getSession(req, res) {
   const parsed = sessionSchema.safeParse(req.get("x-session-id"));
@@ -119,7 +121,14 @@ const orderInput = z.object({
   contact: z.string().trim().min(3).max(80),
   website: z.string().trim().min(1).max(2048),
   brand: z.string().max(160).optional().default(""),
-  sites: z.array(z.object({ domain: z.string().trim().min(3).max(253) })).min(1).max(100),
+  sites: z.array(z.object({ domain: z.string().trim().min(3).max(253) })).max(100).default([]),
+  packages: z.array(z.object({
+    id: z.literal("guest-post-standard"),
+    niche: z.string().trim().min(1).max(80),
+    authorityTier: z.literal("DA/DR 50+"),
+    trafficTier: z.literal("1K+"),
+    quantity: z.number().int().min(1).max(100),
+  })).max(1).default([]),
   subtotal: z.number().int().nonnegative(),
   articleWriting: z.number().int().nonnegative(),
   wordExtra: z.number().int().nonnegative(),
@@ -317,7 +326,7 @@ app.post("/api/payments/checkout", async (req, res) => {
       ownerId,
       idempotencyKey,
       domains: validation.domains,
-      value: { ...order, sites: validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category })) },
+      value: { ...order, sites: validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category })), packages: validation.packages },
     });
     if (!record) return res.status(409).json({ error: "Please refresh your saved sites before checkout." });
     if (record.payment?.status === "paid") return res.status(409).json({ error: "This order has already been paid." });
@@ -378,8 +387,11 @@ function validateOrder(order) {
   if (new Set(domains).size !== domains.length) return { error: "An order cannot contain the same site more than once." };
   const canonicalSites = domains.map((domain) => sitesByDomain.get(domain));
   if (canonicalSites.some((site) => !site)) return { error: "One or more selected sites are no longer available." };
+  if (canonicalSites.length === 0 && order.packages.length === 0) return { error: "Choose at least one site or package." };
+  if (order.packages.some((item) => !packageNiches.has(item.niche))) return { error: "Choose a supported package niche." };
   if (!order.targetUrl.trim()) return { error: "A target URL is required for this order." };
   if (countAnchorKeys(canonicalSites.length, domains).some((key) => !order.anchors[key]?.trim())) return { error: "Anchor text is required for every selected site." };
+  if (order.packages.length > 0 && !order.anchors.package?.trim()) return { error: "Anchor text is required for the guest posting package." };
   if (order.articleChoice === "Need writing") {
     if (!order.topic.trim() || !order.primaryKeyword.trim()) return { error: "Article topic and primary keyword are required." };
     if (!["800 words", "1000 words (+$0)", "1500 words (+$15/site)"].includes(order.wordCount ?? "")) return { error: "Choose a supported article length." };
@@ -388,14 +400,14 @@ function validateOrder(order) {
     if (order.articleMethod === "link" && !order.articleLink.trim()) return { error: "An article link is required." };
     if (!order.articleMethod) return { error: "Choose how to provide your article." };
   }
-  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0);
-  const count = canonicalSites.length;
+  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0) + order.packages.reduce((sum, item) => sum + guestPostPackagePrice * item.quantity, 0);
+  const count = canonicalSites.length + order.packages.reduce((sum, item) => sum + item.quantity, 0);
   const articleWriting = order.articleChoice === "Need writing" ? 29 * count : 0;
   const wordExtra = order.articleChoice === "Need writing" && order.wordCount === "1500 words (+$15/site)" ? 15 * count : 0;
   if (subtotal !== order.subtotal || articleWriting !== order.articleWriting || wordExtra !== order.wordExtra || subtotal + articleWriting + wordExtra !== order.total) {
     return { error: "The order totals do not match the selected services." };
   }
-  return { domains, canonicalSites };
+  return { domains, canonicalSites, packages: order.packages.map((item) => ({ ...item, unitPrice: guestPostPackagePrice })) };
 }
 
 function receiptFor(record) {
@@ -408,10 +420,12 @@ function receiptFor(record) {
     paymentProvider: record.payment?.provider,
     paymentStatus: record.payment?.status,
     sites: record.value.sites.map((site) => ({ ...site, recordId: null })),
+    packages: record.value.packages ?? [],
   };
 }
 
 function countAnchorKeys(siteCount, domains) {
+  if (siteCount === 0) return [];
   return siteCount > 1 ? domains : ["single"];
 }
 

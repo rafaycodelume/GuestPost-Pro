@@ -50,10 +50,12 @@ const textBtn = 'cursor-pointer text-sm font-medium text-[#59624D] underline dec
 
 type CheckoutView = 'marketplace' | 'checkout' | 'thankyou';
 type Details = { fullName: string; email: string; contact: string; website: string; brand: string };
+type GuestPostPackage = { id: string; niche: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number };
 type PlacedOrder = {
   orderId: string;
   email: string;
   sites: SelectedSite[];
+  packages?: GuestPostPackage[];
   total: number;
   subtotal: number;
   articleWriting: number;
@@ -80,6 +82,9 @@ export default function App() {
   const [visible, setVisible] = useState(12);
   const [quick, setQuick] = useState<QuickId[]>([]);
   const [selected, setSelected] = useState<SelectedSite[]>([]);
+  const [packageQuantity, setPackageQuantity] = useState(0);
+  const [packageNiche, setPackageNiche] = useState('General');
+  const [packageAnchor, setPackageAnchor] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailSite, setDetailSite] = useState<Site | null>(null);
   const [showSample, setShowSample] = useState(false);
@@ -160,10 +165,12 @@ export default function App() {
       const sites = receipt.sites.map((site) => ({ ...site, da: 0, dr: 0, traffic: 0, turnaround: '', recordId: null }));
       setPlacedOrder({
         orderId: receipt.orderId, email: receipt.email, sites, total: receipt.total,
+        packages: receipt.packages ?? [],
         subtotal: receipt.total, articleWriting: 0, wordExtra: 0, articleChoice: '',
         currency: receipt.currency, paymentProvider: receipt.paymentProvider,
       });
       setSelected([]);
+      setPackageQuantity(0);
       setView('thankyou');
       window.scrollTo({ top: 0 });
     }).catch((error: unknown) => {
@@ -244,13 +251,18 @@ export default function App() {
   const shown = filtered.slice(0, visible);
   const selectedIds = new Set(selected.map((s) => s.domain));
   const total = selected.reduce((sum, s) => sum + s.price, 0);
+  const packageSubtotal = packageQuantity * 15;
+  const orderUnits = selected.length + packageQuantity;
+  const cartItemCount = orderUnits;
+  const hasOrderItems = cartItemCount > 0;
+  const baseSubtotal = total + packageSubtotal;
   const allShownSelected = shown.length > 0 && shown.every((s) => selectedIds.has(s.domain));
   const activeColumn = sort === 'Highest DA' ? 'da' : sort === 'Highest DR' ? 'dr' : sort === 'Highest Traffic' ? 'traffic' : sort.includes('Price') ? 'price' : null;
 
   // ---- Checkout pricing (live) ----
-  const articleWritingCost = articleChoice === 'need' && needWriting ? 29 * selected.length : 0;
-  const wordCountExtra = articleChoice === 'need' && needWriting && reqWordCount.startsWith('1500') ? 15 * selected.length : 0;
-  const checkoutTotal = total + articleWritingCost + wordCountExtra;
+  const articleWritingCost = articleChoice === 'need' && needWriting ? 29 * orderUnits : 0;
+  const wordCountExtra = articleChoice === 'need' && needWriting && reqWordCount.startsWith('1500') ? 15 * orderUnits : 0;
+  const checkoutTotal = total + packageSubtotal + articleWritingCost + wordCountExtra;
 
   function resetFilters() {
     setSearch(''); setCategory('All Categories'); setDa('Any DA'); setDr('Any DR');
@@ -363,6 +375,8 @@ export default function App() {
         if (s.recordId && s.recordId !== 'pending') await deleteSelection(s.recordId);
       }
       setSelected([]);
+      setPackageQuantity(0);
+      setPackageAnchor('');
     } catch { setSyncError('Some saved selections could not be removed. Please try again.'); }
     setBulkBusy(false);
   }
@@ -377,7 +391,7 @@ export default function App() {
 
   // ---- Checkout navigation ----
   function openCheckout() {
-    if (selected.length === 0) return;
+    if (!hasOrderItems) return;
     setDrawerOpen(false);
     setView('checkout');
     setStep(1);
@@ -402,7 +416,7 @@ export default function App() {
     const errs: Record<string, string> = {};
     if (selected.length > 1) {
       selected.forEach((s) => { if (!(target[s.domain] || '').trim()) errs[`anchor-${s.domain}`] = 'Anchor text is required.'; });
-    } else if (!single.trim()) errs.anchor = 'Anchor text is required.';
+    } else if (selected.length === 1 && !single.trim()) errs.anchor = 'Anchor text is required.';
     return errs;
   }
 
@@ -415,12 +429,14 @@ export default function App() {
       if (!reqPrimaryKeyword.trim()) errs.primaryKeyword = 'Primary keyword is required.';
       if (!reqTargetUrl.trim()) errs.targetUrl = 'Target URL is required.';
       Object.assign(errs, anchorErrorsFor(reqPerSiteAnchor, reqAnchor));
+      if (packageQuantity > 0 && !packageAnchor.trim()) errs.packageAnchor = 'Anchor text for package links is required.';
     }
     if (articleChoice === 'have') {
       if (articleMethod === 'text' && !haveText.trim()) errs.articleText = 'Paste your full article text.';
       if (articleMethod === 'link' && !haveLink.trim()) errs.articleLink = 'Paste your Google Docs link / article URL.';
       if (!haveTargetUrl.trim()) errs.targetUrl = 'Target URL is required.';
       Object.assign(errs, anchorErrorsFor(havePerSiteAnchor, haveAnchor));
+      if (packageQuantity > 0 && !packageAnchor.trim()) errs.packageAnchor = 'Anchor text for package links is required.';
     }
     setArticleErrors(errs);
     return Object.keys(errs).length === 0;
@@ -436,7 +452,7 @@ export default function App() {
     setArticleErrors({});
     setReqTopic(''); setReqPrimaryKeyword(''); setReqSecondaryKeywords(''); setReqTargetUrl(''); setReqAnchor(''); setReqPerSiteAnchor({});
     setReqWordCount('1000 words (+$0)'); setReqTone('Professional'); setReqInstructions('');
-    setHaveText(''); setHaveLink(''); setHaveTargetUrl(''); setHaveAnchor(''); setHavePerSiteAnchor({}); setHaveUnique(false);
+    setHaveText(''); setHaveLink(''); setHaveTargetUrl(''); setHaveAnchor(''); setHavePerSiteAnchor({}); setHaveUnique(false); setPackageAnchor('');
     setPayment(paymentConfig?.stripe ? 'Stripe' : 'PayPal'); setAgree(false); setAgreeError(''); setPlaceError(''); setPlacedOrder(null); setTrackNote('');
   }
 
@@ -451,11 +467,15 @@ export default function App() {
           orderId, email: details.email.trim(), fullName: details.fullName.trim(), contact: details.contact.trim(),
           website: details.website.trim(), brand: details.brand.trim(),
           sites: selected.map((s) => ({ domain: s.domain, price: s.price, category: s.category })),
-          subtotal: total, articleWriting: articleWritingCost, wordExtra: wordCountExtra, total: checkoutTotal,
+          packages: packageQuantity > 0 ? [{ id: 'guest-post-standard', niche: packageNiche, authorityTier: 'DA/DR 50+', trafficTier: '1K+', quantity: packageQuantity }] : [],
+          subtotal: total + packageSubtotal, articleWriting: articleWritingCost, wordExtra: wordCountExtra, total: checkoutTotal,
           articleChoice: articleChoice === 'need' ? 'Need writing' : 'Have article', payment, articleMethod: articleChoice === 'have' ? articleMethod : null,
           topic: reqTopic, primaryKeyword: reqPrimaryKeyword, secondaryKeywords: reqSecondaryKeywords,
           targetUrl: articleChoice === 'need' ? reqTargetUrl : haveTargetUrl,
-          anchors: articleChoice === 'need' ? (selected.length > 1 ? reqPerSiteAnchor : { single: reqAnchor }) : (selected.length > 1 ? havePerSiteAnchor : { single: haveAnchor }),
+          anchors: {
+            ...(selected.length > 1 ? (articleChoice === 'need' ? reqPerSiteAnchor : havePerSiteAnchor) : selected.length === 1 ? { single: articleChoice === 'need' ? reqAnchor : haveAnchor } : {}),
+            ...(packageQuantity > 0 ? { package: packageAnchor } : {}),
+          },
           wordCount: articleChoice === 'need' ? reqWordCount : null, tone: articleChoice === 'need' ? reqTone : null,
           instructions: reqInstructions, articleText: articleChoice === 'have' && articleMethod === 'text' ? haveText : '', articleLink: articleChoice === 'have' && articleMethod === 'link' ? haveLink : '',
       }, `order-${orderId}`);
@@ -578,14 +598,15 @@ export default function App() {
     return (
       <div className="space-y-2.5 text-sm">
         <div className="flex items-center justify-between"><span className="text-[#59624D]">Sites Subtotal</span><span className="font-medium text-[#26351F] tabular-nums">${total}</span></div>
+        {packageQuantity > 0 && <div className="flex items-center justify-between"><span className="text-[#59624D]">Guest Posting ({packageQuantity} × $15)</span><span className="font-medium text-[#26351F] tabular-nums">${packageSubtotal}</span></div>}
         <div className="flex items-center justify-between"><span className="text-[#59624D]">Service Fee</span><span className="font-medium text-[#26351F] tabular-nums">$0</span></div>
         {showExtras && (
           <>
-            <div className="flex items-center justify-between"><span className="text-[#59624D]">Article Writing {articleWritingCost > 0 ? `($29 × ${selected.length})` : ''}</span><span className="font-medium text-[#26351F] tabular-nums">${articleWritingCost}</span></div>
-            <div className="flex items-center justify-between"><span className="text-[#59624D]">Word Count Extra {wordCountExtra > 0 ? `($15 × ${selected.length})` : ''}</span><span className="font-medium text-[#26351F] tabular-nums">${wordCountExtra}</span></div>
+            <div className="flex items-center justify-between"><span className="text-[#59624D]">Article Writing {articleWritingCost > 0 ? `($29 × ${orderUnits})` : ''}</span><span className="font-medium text-[#26351F] tabular-nums">${articleWritingCost}</span></div>
+            <div className="flex items-center justify-between"><span className="text-[#59624D]">Word Count Extra {wordCountExtra > 0 ? `($15 × ${orderUnits})` : ''}</span><span className="font-medium text-[#26351F] tabular-nums">${wordCountExtra}</span></div>
           </>
         )}
-        <div className="flex items-center justify-between border-t border-[#E7E8D9] pt-3"><span className="font-semibold text-[#26351F]">Total</span><span className="text-[20px] font-semibold text-[#26351F] tabular-nums">${checkoutTotal}</span></div>
+        <div className="flex items-center justify-between border-t border-[#E7E8D9] pt-3"><span className="font-semibold text-[#26351F]">Total</span><span className="text-[20px] font-semibold text-[#26351F] tabular-nums">${showExtras ? checkoutTotal : baseSubtotal}</span></div>
       </div>
     );
   }
@@ -598,8 +619,8 @@ export default function App() {
   ];
 
   const anchorSummary = articleChoice === 'need'
-    ? (selected.length > 1 ? selected.map((s) => `${s.domain}: ${reqPerSiteAnchor[s.domain] || '—'}`).join(' · ') : (reqAnchor || '—'))
-    : (selected.length > 1 ? selected.map((s) => `${s.domain}: ${havePerSiteAnchor[s.domain] || '—'}`).join(' · ') : (haveAnchor || '—'));
+    ? `${selected.length > 1 ? selected.map((s) => `${s.domain}: ${reqPerSiteAnchor[s.domain] || '—'}`).join(' · ') : (selected.length === 1 ? reqAnchor || '—' : '')}${packageQuantity > 0 ? `${selected.length > 0 ? ' · ' : ''}Package: ${packageAnchor || '—'}` : ''}`
+    : `${selected.length > 1 ? selected.map((s) => `${s.domain}: ${havePerSiteAnchor[s.domain] || '—'}`).join(' · ') : (selected.length === 1 ? haveAnchor || '—' : '')}${packageQuantity > 0 ? `${selected.length > 0 ? ' · ' : ''}Package: ${packageAnchor || '—'}` : ''}`;
 
   return (
     <div data-safe-area-inset-root className="min-h-screen bg-white text-[#26351F]" style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}>
@@ -622,7 +643,7 @@ export default function App() {
 
           <main className="mx-auto max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
             <h1 className="text-[clamp(1.7rem,4vw,2.25rem)] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Checkout</h1>
-            <p className="mt-2 text-[15px] text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} in your order · Step {step} of 3</p>
+            <p className="mt-2 text-[15px] text-[#59624D]">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} in your order · Step {step} of 3</p>
 
             {/* Stepper */}
             <ol className="mt-8" aria-label="Checkout steps">
@@ -652,7 +673,7 @@ export default function App() {
                 <section aria-label="Review order">
                   <h2 className="text-[20px] font-semibold text-[#26351F]">Review Order</h2>
                   <div className="mt-4 space-y-3">
-                    {selected.length === 0 && <p className="rounded-2xl border border-[#E7E8D9] px-4 py-6 text-sm text-[#59624D]">No sites selected.</p>}
+                    {selected.length === 0 && packageQuantity === 0 && <p className="rounded-2xl border border-[#E7E8D9] px-4 py-6 text-sm text-[#59624D]">No sites or packages selected.</p>}
                     {selected.map((s) => (
                       <article key={s.domain} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E7E8D9] bg-white p-4">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{s.domain[0].toUpperCase()}</span>
@@ -664,13 +685,14 @@ export default function App() {
                         <button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:border-[#26351F] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><X size={15} /></button>
                       </article>
                     ))}
+                    {packageQuantity > 0 && <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#D9E1CC] bg-[#FFFDF7] p-4"><div><p className="font-medium text-[#26351F]">Guest Posting Package</p><p className="mt-0.5 text-[13px] text-[#59624D]">{packageNiche} · DA/DR 50+ · {packageQuantity} links</p></div><span className="shrink-0 font-semibold text-[#26351F] tabular-nums">${packageSubtotal}</span></article>}
                   </div>
-                  <p className="mt-3 text-[13px] text-[#6D775F]">Quantity is 1 per site.</p>
+                  <p className="mt-3 text-[13px] text-[#6D775F]">Each selected site is one placement.</p>
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
                   <h3 className="text-[16px] font-semibold text-[#26351F]">Order Summary</h3>
                   <div className="mt-4"><PriceRows showExtras={false} /></div>
-                  <button onClick={() => { if (selected.length === 0) return; goToStep(2); }} disabled={selected.length === 0} className={`${primaryBtn} mt-5 w-full`}>Continue to Details <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                  <button onClick={() => { if (!hasOrderItems) return; goToStep(2); }} disabled={!hasOrderItems} className={`${primaryBtn} mt-5 w-full`}>Continue to Details <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
                 </aside>
               </div>
             )}
@@ -724,7 +746,7 @@ export default function App() {
                     <div className="animate-fade-in mt-6 space-y-5">
                       <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition duration-200 ease-out ${needWriting ? 'border-[#26351F] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white'}`}>
                         <input type="checkbox" checked={needWriting} onChange={(e) => setNeedWriting(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
-                        <span><span className="block text-sm font-medium text-[#26351F]">Add Professional Article Writing — +$29 / site</span><span className="mt-0.5 block text-[13px] text-[#59624D]">Total writing cost: <span className="font-medium text-[#26351F] tabular-nums">${29 * selected.length}</span> for {selected.length} {selected.length === 1 ? 'site' : 'sites'}</span></span>
+                        <span><span className="block text-sm font-medium text-[#26351F]">Add Professional Article Writing — +$29 / placement</span><span className="mt-0.5 block text-[13px] text-[#59624D]">Total writing cost: <span className="font-medium text-[#26351F] tabular-nums">${29 * orderUnits}</span> for {orderUnits} {orderUnits === 1 ? 'placement' : 'placements'}</span></span>
                       </label>
                       {articleErrors.writing && <p className="text-[13px] text-[#26351F]">{articleErrors.writing}</p>}
                       {!needWriting && <p className="rounded-2xl bg-[#FFFDF7] px-4 py-3 text-sm text-[#59624D]">Tick the box above to add professional writing and continue.</p>}
@@ -734,7 +756,8 @@ export default function App() {
                           <div><label className={labelClass} htmlFor="req-primary">Primary Keyword *</label><input id="req-primary" value={reqPrimaryKeyword} onChange={(e) => setReqPrimaryKeyword(e.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.primaryKeyword ? inputErrorClass : inputClass} />{articleErrors.primaryKeyword && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.primaryKeyword}</p>}</div>
                           <div><label className={labelClass} htmlFor="req-secondary">Secondary Keywords</label><input id="req-secondary" value={reqSecondaryKeywords} onChange={(e) => setReqSecondaryKeywords(e.target.value)} placeholder="Comma separated" className={inputClass} /></div>
                           <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-target">Target URL *</label><input id="req-target" value={reqTargetUrl} onChange={(e) => setReqTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
-                          <div className="sm:col-span-2"><AnchorInputs values={reqPerSiteAnchor} onSingle={setReqAnchor} onPerSite={(d, v) => setReqPerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={reqAnchor} errorPrefix="req" /></div>
+                          {selected.length > 0 && <div className="sm:col-span-2"><AnchorInputs values={reqPerSiteAnchor} onSingle={setReqAnchor} onPerSite={(d, v) => setReqPerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={reqAnchor} errorPrefix="req" /></div>}
+                          {packageQuantity > 0 && <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-package-anchor">Anchor Text for Package Links *</label><input id="req-package-anchor" value={packageAnchor} onChange={(event) => setPackageAnchor(event.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.packageAnchor ? inputErrorClass : inputClass} />{articleErrors.packageAnchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.packageAnchor}</p>}</div>}
                           <div><label className={labelClass} htmlFor="req-words">Word Count</label><select id="req-words" value={reqWordCount} onChange={(e) => setReqWordCount(e.target.value)} className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div>
                           <div><label className={labelClass} htmlFor="req-tone">Tone</label><select id="req-tone" value={reqTone} onChange={(e) => setReqTone(e.target.value)} className={selectClass}>{['Professional', 'Conversational', 'Informative', 'Sales'].map((t) => <option key={t}>{t}</option>)}</select></div>
                           <div className="sm:col-span-2"><label className={labelClass} htmlFor="req-instructions">Special Instructions</label><textarea id="req-instructions" value={reqInstructions} onChange={(e) => setReqInstructions(e.target.value)} rows={4} placeholder="Anything our writer should know…" className={`${inputClass} resize-y`} /></div>
@@ -762,7 +785,8 @@ export default function App() {
                         </div>
                       )}
                       <div><label className={labelClass} htmlFor="have-target">Target URL *</label><input id="have-target" value={haveTargetUrl} onChange={(e) => setHaveTargetUrl(e.target.value)} placeholder="https://yoursite.com/page" className={articleErrors.targetUrl ? inputErrorClass : inputClass} />{articleErrors.targetUrl && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.targetUrl}</p>}</div>
-                      <AnchorInputs values={havePerSiteAnchor} onSingle={setHaveAnchor} onPerSite={(d, v) => setHavePerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={haveAnchor} errorPrefix="have" />
+                      {selected.length > 0 && <AnchorInputs values={havePerSiteAnchor} onSingle={setHaveAnchor} onPerSite={(d, v) => setHavePerSiteAnchor((p) => ({ ...p, [d]: v }))} singleValue={haveAnchor} errorPrefix="have" />}
+                      {packageQuantity > 0 && <div><label className={labelClass} htmlFor="have-package-anchor">Anchor Text for Package Links *</label><input id="have-package-anchor" value={packageAnchor} onChange={(event) => setPackageAnchor(event.target.value)} placeholder="e.g. best SEO tools" className={articleErrors.packageAnchor ? inputErrorClass : inputClass} />{articleErrors.packageAnchor && <p className="mt-1.5 text-[13px] text-[#26351F]">{articleErrors.packageAnchor}</p>}</div>}
                       <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]">
                         <input type="checkbox" checked={haveUnique} onChange={(e) => setHaveUnique(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" />
                         <span>My article is 800+ words and unique</span>
@@ -774,9 +798,10 @@ export default function App() {
                 </section>
                 <aside className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 lg:sticky lg:top-32">
                   <h3 className="text-[16px] font-semibold text-[#26351F]">Order summary</h3>
-                  <p className="mt-2 text-sm text-[#59624D]">{selected.length} {selected.length === 1 ? 'site' : 'sites'} · {details.email}</p>
+                  <p className="mt-2 text-sm text-[#59624D]">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} · {details.email}</p>
                   <ul className="mt-3 space-y-1.5 text-[13px] text-[#59624D]">
                     {selected.map((site) => <li key={site.domain} className="flex justify-between gap-3"><span className="min-w-0 truncate">{site.domain}</span><span className="shrink-0 tabular-nums">${site.price}</span></li>)}
+                    {packageQuantity > 0 && <li className="flex justify-between gap-3"><span className="min-w-0 truncate">Guest Posting × {packageQuantity} ({packageNiche})</span><span className="shrink-0 tabular-nums">${packageSubtotal}</span></li>}
                   </ul>
                   <div className="mt-4"><PriceRows /></div>
                   {articleChoice === 'need' && needWriting && <p className="mt-3 rounded-xl bg-[#FFF8E8] px-3 py-2 text-[13px] text-[#4F7D32]">Writing + word-count extra update live as you choose.</p>}
@@ -814,7 +839,7 @@ export default function App() {
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-4 py-2 text-sm font-medium text-[#26351F]">Order ID <span className="font-semibold tabular-nums">{placedOrder.orderId}</span></p>
           <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 text-left">
             <div className="grid gap-4 sm:grid-cols-3">
-              <div><p className={labelClass}>Sites Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length} {placedOrder.sites.length === 1 ? 'site' : 'sites'}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{placedOrder.sites.map((s) => s.domain).join(', ')}</p></div>
+              <div><p className={labelClass}>Placements Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length + (placedOrder.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{[...placedOrder.sites.map((s) => s.domain), ...(placedOrder.packages ?? []).map((item) => `Guest Posting × ${item.quantity} (${item.niche})`)].join(', ')}</p></div>
               <div><p className={labelClass}>Paid Total</p><p className="text-sm font-medium text-[#26351F] tabular-nums">${placedOrder.total} {placedOrder.currency ?? 'USD'}</p></div>
               <div><p className={labelClass}>Report Email</p><p className="text-sm font-medium text-[#26351F] [overflow-wrap:anywhere]">{placedOrder.email}</p></div>
             </div>
@@ -920,6 +945,42 @@ export default function App() {
                 </div>
                 <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
               </div>
+              <article className={`mt-6 rounded-3xl border p-4 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <input type="checkbox" checked={packageQuantity > 0} onChange={(event) => setPackageQuantity(event.target.checked ? 1 : 0)} className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label="Add guest posting package" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · DA/DR 50+)</span></h3>
+                        <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">DA/DR 50+</span>
+                      </div>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Editorial guest posts with a relevant niche and 1K+ monthly traffic.</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">$15 <span className="font-normal">/ link</span></span>
+                </div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                  <label className="block text-xs font-medium text-[#59624D]">Niche
+                    <select value={packageNiche} onChange={(event) => setPackageNiche(event.target.value)} className={`${selectClass} mt-1.5`}>
+                      {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
+                    </select>
+                  </label>
+                  <div className="block text-xs font-medium text-[#59624D]">DA / DR <span className={`${selectClass} mt-1.5 block cursor-default`}>DA/DR 50+</span></div>
+                  <div className="block text-xs font-medium text-[#59624D]">Monthly traffic <span className={`${selectClass} mt-1.5 block cursor-default`}>1K+ — $15/link</span></div>
+                </div>
+                <div className="mt-5 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+                  <div>
+                    <input type="range" min="0" max="100" value={packageQuantity} onChange={(event) => setPackageQuantity(Number(event.target.value))} aria-label="Package link quantity" className="h-2 w-full cursor-pointer accent-[#4F7D32]" />
+                    <div className="mt-1 flex justify-between px-1 text-[11px] text-[#6D775F]"><span>0</span><span>1</span><span>10</span><span>50</span><span>100 links</span></div>
+                  </div>
+                  <div className="inline-flex items-center gap-4 rounded-full border border-[#E7E8D9] bg-white px-3 py-2">
+                    <button type="button" onClick={() => setPackageQuantity((count) => Math.max(0, count - 1))} disabled={packageQuantity === 0} className="cursor-pointer p-1 text-[#59624D] disabled:opacity-40" aria-label="Remove one guest post link">−</button>
+                    <span className="min-w-6 text-center font-semibold tabular-nums text-[#26351F]">{packageQuantity}</span>
+                    <button type="button" onClick={() => setPackageQuantity((count) => Math.min(100, count + 1))} disabled={packageQuantity === 100} className="cursor-pointer p-1 text-[#4F7D32] disabled:opacity-40" aria-label="Add one guest post link">+</button>
+                  </div>
+                  <p className="min-w-24 text-right text-xs text-[#6D775F]">Subtotal <span className="mt-0.5 block text-lg font-semibold text-[#26351F] tabular-nums">${packageSubtotal.toFixed(2)}</span></p>
+                </div>
+              </article>
               <div className="mt-8 hidden rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6 md:block">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <p className="flex items-center gap-2 text-sm font-medium text-[#26351F]"><Filter size={15} className="text-[#6D775F]" /> Filters</p>
@@ -1080,13 +1141,13 @@ export default function App() {
       )}
 
       {/* SELECTED BAR — marketplace only */}
-      {view === 'marketplace' && selected.length > 0 && (
+      {view === 'marketplace' && hasOrderItems && (
         <div className="animate-slide-up fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-4">
           <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#E7E8D9] bg-white py-2.5 pl-5 pr-2.5 shadow-[0_8px_30px_rgba(38,53,31,0.06)]">
-            <p className="flex items-center gap-2.5 text-sm font-medium text-[#26351F]"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><ShoppingCart size={15} /></span><span><span className="tabular-nums">{selected.length} {selected.length === 1 ? 'site' : 'sites'} selected</span> <span className="text-[#6D775F]">•</span> Total <span className="font-semibold tabular-nums">${total}</span></span></p>
+            <p className="flex items-center gap-2.5 text-sm font-medium text-[#26351F]"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><ShoppingCart size={15} /></span><span><span className="tabular-nums">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} selected</span> <span className="text-[#6D775F]">•</span> Total <span className="font-semibold tabular-nums">${baseSubtotal}</span></span></p>
             <div className="flex items-center gap-1">
               <button onClick={clearSelection} disabled={bulkBusy} className="cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] disabled:opacity-60">Clear</button>
-              <button onClick={openCheckout} disabled={selected.length === 0} className={`${primaryBtn} !px-5 !py-2.5 !text-[13px]`}>View Order <ArrowUpRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+              <button onClick={openCheckout} disabled={!hasOrderItems} className={`${primaryBtn} !px-5 !py-2.5 !text-[13px]`}>View Order <ArrowUpRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
             </div>
           </div>
         </div>
