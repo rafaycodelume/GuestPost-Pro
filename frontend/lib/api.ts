@@ -62,7 +62,7 @@ export type PaymentReceipt = {
   paymentProvider: "Stripe" | "PayPal";
   paymentStatus: "pending" | "paid" | "failed";
   sites: Array<Pick<Site, "domain" | "price" | "category"> & { recordId: null }>;
-  packages?: Array<{ id: string; niche: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
+  packages?: Array<{ id: string; niche: string; country?: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
   requirementsComplete?: boolean;
 };
 
@@ -113,7 +113,7 @@ export type AdminOrderDetails = {
   website: string;
   brand?: string;
   sites: Array<{ domain: string; price: number; category: string }>;
-  packages?: Array<{ id: string; niche: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
+  packages?: Array<{ id: string; niche: string; country?: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
   subtotal: number;
   articleWriting: number;
   wordExtra: number;

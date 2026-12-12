@@ -62,7 +62,7 @@ const textBtn = 'cursor-pointer text-sm font-medium text-[#59624D] underline dec
 
 type CheckoutView = 'marketplace' | 'checkout' | 'thankyou';
 type Details = { fullName: string; email: string; contact: string; website: string; brand: string };
-type GuestPostPackage = { id: string; niche: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number };
+type GuestPostPackage = { id: string; niche: string; country?: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number };
 type PlacedOrder = {
   orderId: string;
   email: string;
@@ -102,7 +102,7 @@ function downloadReceiptPdf(receipt: PaymentReceipt, fullName = '', website = ''
     '',
     'ORDER ITEMS',
     ...receipt.sites.map((site) => `- ${site.domain} (${site.category})  ${amount(site.price)}`),
-    ...(receipt.packages ?? []).map((item) => `- Guest posting x${item.quantity}: ${item.niche}, ${item.authorityTier}, ${item.trafficTier}  ${amount(item.unitPrice * item.quantity)}`),
+    ...(receipt.packages ?? []).map((item) => `- Guest posting x${item.quantity}: ${item.niche}, ${item.country || 'Any Country'}, ${item.authorityTier}, ${item.trafficTier}  ${amount(item.unitPrice * item.quantity)}`),
     '',
     `TOTAL PAID: ${amount(receipt.total)}`,
     '',
@@ -248,6 +248,7 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedSite[]>([]);
   const [packageQuantity, setPackageQuantity] = useState(0);
   const [packageNiche, setPackageNiche] = useState('General');
+  const [packageCountry, setPackageCountry] = useState('Any Country');
   const [packageAuthorityTier, setPackageAuthorityTier] = useState('DA/DR 10+');
   const [packageTrafficTier, setPackageTrafficTier] = useState('1K+');
   const [packageAnchor, setPackageAnchor] = useState('');
@@ -317,6 +318,7 @@ export default function App() {
         if (draft.details) setDetails(draft.details);
         if (typeof draft.packageQuantity === 'number') setPackageQuantity(draft.packageQuantity);
         if (draft.packageNiche) setPackageNiche(draft.packageNiche);
+        if (draft.packageCountry) setPackageCountry(draft.packageCountry);
         if (draft.packageAuthorityTier) setPackageAuthorityTier(draft.packageAuthorityTier);
         if (draft.packageTrafficTier) setPackageTrafficTier(draft.packageTrafficTier);
         if (draft.packageAnchor) setPackageAnchor(draft.packageAnchor);
@@ -339,8 +341,8 @@ export default function App() {
 
   useEffect(() => {
     if (!draftLoaded) return;
-    localStorage.setItem('guestpost-pro.checkout-draft', JSON.stringify({ details, packageQuantity, packageNiche, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view: view === 'thankyou' ? 'checkout' : view, step: view === 'thankyou' ? 3 : step, activeOrderId, paidReceipt }));
-  }, [draftLoaded, details, packageQuantity, packageNiche, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view, step, activeOrderId, paidReceipt]);
+    localStorage.setItem('guestpost-pro.checkout-draft', JSON.stringify({ details, packageQuantity, packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view: view === 'thankyou' ? 'checkout' : view, step: view === 'thankyou' ? 3 : step, activeOrderId, paidReceipt }));
+  }, [draftLoaded, details, packageQuantity, packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view, step, activeOrderId, paidReceipt]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -706,7 +708,7 @@ export default function App() {
       const checkout = await beginCheckout({
           orderId, email: '', fullName: '', contact: '', website: '', brand: '',
           sites: selected.map((s) => ({ domain: s.domain, price: s.price, category: s.category })),
-          packages: packageQuantity > 0 ? [{ id: 'guest-post-standard', niche: packageNiche, authorityTier: packageAuthorityTier, trafficTier: packageTrafficTier, quantity: packageQuantity }] : [],
+          packages: packageQuantity > 0 ? [{ id: 'guest-post-standard', niche: packageNiche, country: packageCountry, authorityTier: packageAuthorityTier, trafficTier: packageTrafficTier, quantity: packageQuantity }] : [],
           subtotal: total + packageSubtotal, articleWriting: articleWritingCost, wordExtra: wordCountExtra, total: checkoutTotal,
           articleChoice: articleChoice === 'need' ? 'Need writing' : 'Have article', payment, articleMethod: articleChoice === 'have' ? articleMethod : null,
           topic: '', primaryKeyword: '', secondaryKeywords: '', targetUrl: '', anchors: {},
@@ -944,7 +946,7 @@ export default function App() {
                         <button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:border-[#26351F] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><X size={15} /></button>
                       </article>
                     ))}
-                    {packageQuantity > 0 && <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#D9E1CC] bg-[#FFFDF7] p-4"><div><p className="font-medium text-[#26351F]">Guest Posting Package</p><p className="mt-0.5 text-[13px] text-[#59624D]">{packageNiche} · {packageAuthorityTier} · {packageTrafficTier} · {packageQuantity} links</p></div><span className="shrink-0 font-semibold text-[#26351F] tabular-nums">${packageSubtotal.toFixed(2)}</span></article>}
+                    {packageQuantity > 0 && <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#D9E1CC] bg-[#FFFDF7] p-4"><div><p className="font-medium text-[#26351F]">Guest Posting Package</p><p className="mt-0.5 text-[13px] text-[#59624D]">{packageNiche} · {packageCountry} · {packageAuthorityTier} · {packageTrafficTier} · {packageQuantity} links</p></div><span className="shrink-0 font-semibold text-[#26351F] tabular-nums">${packageSubtotal.toFixed(2)}</span></article>}
                   </div>
                   <p className="mt-3 text-[13px] text-[#6D775F]">Each selected site is one placement.</p>
                 </section>
@@ -1060,7 +1062,7 @@ export default function App() {
                   <p className="mt-2 text-sm text-[#59624D]">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'}{details.email ? ` · ${details.email}` : ''}</p>
                   <ul className="mt-3 space-y-1.5 text-[13px] text-[#59624D]">
                     {selected.map((site) => <li key={site.domain} className="flex justify-between gap-3"><span className="min-w-0 truncate">{site.domain}</span><span className="shrink-0 tabular-nums">${site.price}</span></li>)}
-                    {packageQuantity > 0 && <li className="flex justify-between gap-3"><span className="min-w-0 truncate">Guest Posting × {packageQuantity} ({packageNiche}, {packageAuthorityTier}, {packageTrafficTier})</span><span className="shrink-0 tabular-nums">${packageSubtotal.toFixed(2)}</span></li>}
+                    {packageQuantity > 0 && <li className="flex justify-between gap-3"><span className="min-w-0 truncate">Guest Posting × {packageQuantity} ({packageNiche}, {packageCountry}, {packageAuthorityTier}, {packageTrafficTier})</span><span className="shrink-0 tabular-nums">${packageSubtotal.toFixed(2)}</span></li>}
                   </ul>
                   <div className="mt-4"><PriceRows /></div>
                   <div className="mt-4 rounded-xl bg-[#EDF6E7] px-3.5 py-3 text-[13px] text-[#315B20]"><strong>Payment received</strong><span className="mt-1 block">{paidReceipt?.paymentProvider} · ${paidReceipt?.total.toFixed(2)} {paidReceipt?.currency}</span></div>
@@ -1098,7 +1100,7 @@ export default function App() {
           {paidReceipt && <div><button type="button" onClick={() => downloadReceiptPdf(paidReceipt, details.fullName.trim(), details.website.trim())} className={`${primaryBtn} mt-4`}><Download size={16} /> Download receipt PDF</button><p className="mt-2 text-xs text-[#6D775F]">A copy was downloaded when you completed your order.</p></div>}
           <div className="mt-6 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 text-left">
             <div className="grid gap-4 sm:grid-cols-3">
-              <div><p className={labelClass}>Placements Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length + (placedOrder.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{[...placedOrder.sites.map((s) => s.domain), ...(placedOrder.packages ?? []).map((item) => `Guest Posting × ${item.quantity} (${item.niche}, ${item.authorityTier}, ${item.trafficTier})`)].join(', ')}</p></div>
+              <div><p className={labelClass}>Placements Ordered</p><p className="text-sm font-medium text-[#26351F]">{placedOrder.sites.length + (placedOrder.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-[13px] leading-relaxed text-[#59624D] [overflow-wrap:anywhere]">{[...placedOrder.sites.map((s) => s.domain), ...(placedOrder.packages ?? []).map((item) => `Guest Posting × ${item.quantity} (${item.niche}, ${item.country || 'Any Country'}, ${item.authorityTier}, ${item.trafficTier})`)].join(', ')}</p></div>
               <div><p className={labelClass}>Paid Total</p><p className="text-sm font-medium text-[#26351F] tabular-nums">${placedOrder.total} {placedOrder.currency ?? 'USD'}</p></div>
               <div><p className={labelClass}>Report Email</p><p className="text-sm font-medium text-[#26351F] [overflow-wrap:anywhere]">{placedOrder.email}</p></div>
             </div>
@@ -1216,16 +1218,19 @@ export default function App() {
                         <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · {packageAuthorityTier})</span></h3>
                         <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">{packageAuthorityTier}</span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Choose your niche, DA/DR tier, estimated traffic tier and link quantity. Each tier step adds 20% to the per-link price.</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Choose your niche, target country, DA/DR tier, estimated traffic tier and link quantity. Each tier step adds 20% to the per-link price.</p>
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
                 </div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="block text-xs font-medium text-[#59624D]">Niche
                     <select value={packageNiche} onChange={(event) => setPackageNiche(event.target.value)} className={`${selectClass} mt-1.5`}>
                       {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
                     </select>
+                  </label>
+                  <label className="block text-xs font-medium text-[#59624D]">Country
+                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
                   </label>
                   <label className="block text-xs font-medium text-[#59624D]">DA / DR
                     <select value={packageAuthorityTier} onChange={(event) => setPackageAuthorityTier(event.target.value)} className={`${selectClass} mt-1.5`}>{PACKAGE_AUTHORITY_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>

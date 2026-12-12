@@ -98,6 +98,7 @@ const emailSchema = z.string().trim().email().max(254);
 const optionalEmail = z.union([emailSchema, z.literal("")]).optional().default("");
 const optionalText = z.string().max(100_000).optional().default("");
 const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports", "CBD", "Casino", "iGaming"]);
+const packageCountries = new Set(["Any Country", ...SITES.map((site) => site.country).filter(Boolean)]);
 const authorityTiers = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const trafficTiers = ["1K+", "5K+", "10K+", "50K+"];
 function packageUnitPrice(authorityTier, trafficTier) {
@@ -138,6 +139,7 @@ const orderInput = z.object({
   packages: z.array(z.object({
     id: z.literal("guest-post-standard"),
     niche: z.string().trim().min(1).max(80),
+    country: z.string().trim().min(1).max(80).optional().default("Any Country"),
     authorityTier: z.enum(authorityTiers),
     trafficTier: z.enum(trafficTiers),
     quantity: z.number().int().min(1).max(100),
@@ -474,6 +476,7 @@ function validateOrder(order, requireRequirements = true) {
   if (canonicalSites.some((site) => !site)) return { error: "One or more selected sites are no longer available." };
   if (canonicalSites.length === 0 && order.packages.length === 0) return { error: "Choose at least one site or package." };
   if (order.packages.some((item) => !packageNiches.has(item.niche))) return { error: "Choose a supported package niche." };
+  if (order.packages.some((item) => !packageCountries.has(item.country))) return { error: "Choose a supported package country." };
   if (requireRequirements && !order.targetUrl.trim()) return { error: "A target URL is required for this order." };
   if (requireRequirements && countAnchorKeys(canonicalSites.length, domains).some((key) => !order.anchors[key]?.trim())) return { error: "Anchor text is required for every selected site." };
   if (requireRequirements && order.packages.length > 0 && !order.anchors.package?.trim()) return { error: "Anchor text is required for the guest posting package." };

@@ -34,7 +34,7 @@ export async function sendOrderCompletionEmail(order, adminMessage) {
   const customerName = value.fullName || "there";
   const placements = [
     ...value.sites.map((site) => site.domain),
-    ...(value.packages ?? []).map((item) => `Guest Posting (${item.niche}, ${item.authorityTier}, ${item.trafficTier}) × ${item.quantity}`),
+    ...(value.packages ?? []).map((item) => `Guest Posting (${item.niche}, ${item.country ?? "Any Country"}, ${item.authorityTier}, ${item.trafficTier}) × ${item.quantity}`),
   ].join(", ");
   const messageText = adminMessage?.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
   const messageHtml = escapeHtml(messageText).replace(/\r?\n/g, "<br>");
