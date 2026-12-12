@@ -68,7 +68,7 @@ function adjustmentLabel(multiplier: number) {
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 const primaryBtn = `gp-primary-button group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-[22px] py-3 text-[14px] font-medium leading-none text-white transition-all duration-200 ease-out hover:-translate-y-[1px] hover:bg-[#F5B52E] hover:shadow-[0_8px_20px_rgba(79,125,50,0.18)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
 const secondaryBtn = `inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-[22px] py-3 text-[14px] font-medium leading-none text-[#26351F] transition-all duration-200 ease-out hover:border-[#4F7D32] hover:bg-[#FFFDF7] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
-const addBtnBase = 'inline-flex h-8 min-w-[88px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium leading-none transition-all duration-200 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 ';
+const addBtnBase = 'inline-flex h-10 min-w-[108px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium leading-none transition-all duration-200 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 ';
 const chipBase = 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium leading-none transition-all duration-200 ease-out active:scale-[0.97] ';
 const textBtn = 'cursor-pointer text-sm font-medium text-[#59624D] underline decoration-[#E7E8D9] underline-offset-4 transition-all duration-200 ease-out hover:text-[#26351F] hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 rounded-sm';
 
@@ -854,9 +854,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         disabled={saving === site.domain || bulkBusy}
         onClick={(e) => { e.stopPropagation(); toggleSite(site); }}
         aria-pressed={added}
+        aria-label={added ? `Remove ${site.domain} from order` : `Add ${site.domain} to order`}
         className={`${addBtnBase} ${full ? 'w-full' : ''} ${added ? 'border-[#FFF8E8] bg-[#FFF8E8] text-[#4F7D32] hover:border-[#4F7D32] hover:bg-[#4F7D32] hover:text-white' : 'border-[#E7E8D9] bg-white text-[#26351F] hover:border-[#4F7D32] hover:bg-[#4F7D32] hover:text-white'} ${focusRing}`}
       >
-        {added ? <><Check size={14} /> Added</> : <><Plus size={14} /> Add</>}
+        {added ? <><Check size={14} /> Added</> : <><Plus size={14} /> Add to order</>}
       </button>
     );
   }
@@ -1370,11 +1371,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                   <div className="mt-6 grid gap-3 md:hidden">
                     {shown.map((site) => {
-                      const added = selectedIds.has(site.domain);
                       return (
                         <article key={site.domain} className="rounded-2xl border border-[#E7E8D9] bg-white p-4 transition duration-200 ease-out hover:border-[#D9E1CC]">
                           <div className="flex items-start gap-3">
-                            <input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} />
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span>
                             <div className="min-w-0 flex-1"><button onClick={() => openDetail(site)} className="cursor-pointer text-left text-[15px] font-medium text-[#26351F] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'} (demo) • Sample link terms</p></div>
                             <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
@@ -1459,7 +1458,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <p className="flex w-full min-w-0 items-center justify-between gap-2 text-xs font-medium text-[#26351F] sm:w-auto sm:justify-start sm:gap-2.5 sm:text-sm"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#4F7D32]"><ShoppingCart size={15} /></span><span className="min-w-0"><span className="tabular-nums">{cartItemCount} {cartItemCount === 1 ? 'placement' : 'placements'} selected</span> <span className="text-[#6D775F]">•</span> Total <span className="font-semibold tabular-nums">${baseSubtotal}</span></span></p>
             <div className="flex w-full items-center justify-end gap-1 sm:w-auto">
               <button onClick={clearSelection} disabled={bulkBusy} className="cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] disabled:opacity-60">Clear</button>
-              <button onClick={openCheckout} disabled={!hasOrderItems} className={`${primaryBtn} !px-5 !py-2.5 !text-[13px]`}>View Order <ArrowUpRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+              <button onClick={openCheckout} disabled={!hasOrderItems} className={`${primaryBtn} !px-5 !py-2.5 !text-[13px]`}>Review order <ArrowUpRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
             </div>
           </div>
         </div>
