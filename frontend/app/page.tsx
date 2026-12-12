@@ -40,7 +40,7 @@ function dotColor(value: number) {
   if (value >= 50) return '#F5B52E';
   return '#FFD16A';
 }
-const PACKAGE_AUTHORITY_TIERS = ['DA/DR 50+', 'DA/DR 60+', 'DA/DR 70+', 'DA/DR 80+'];
+const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const PACKAGE_TRAFFIC_TIERS = ['1K+', '5K+', '10K+', '50K+'];
 function packageLinkPrice(authorityTier: string, trafficTier: string) {
   const tierSteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier)) + Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(trafficTier));
@@ -241,7 +241,7 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedSite[]>([]);
   const [packageQuantity, setPackageQuantity] = useState(0);
   const [packageNiche, setPackageNiche] = useState('General');
-  const [packageAuthorityTier, setPackageAuthorityTier] = useState('DA/DR 50+');
+  const [packageAuthorityTier, setPackageAuthorityTier] = useState('DA/DR 10+');
   const [packageTrafficTier, setPackageTrafficTier] = useState('1K+');
   const [packageAnchor, setPackageAnchor] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
