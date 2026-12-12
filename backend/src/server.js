@@ -100,9 +100,11 @@ const optionalText = z.string().max(100_000).optional().default("");
 const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports", "CBD", "Casino", "iGaming"]);
 const packageCountries = new Set(["Any Country", ...SITES.map((site) => site.country).filter(Boolean)]);
 const authorityTiers = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
-const trafficTiers = ["1K+", "5K+", "10K+", "50K+"];
+const trafficTiers = ["100 to 1K", "1K to 5K", "5K to 10K", "10K to 50K", "50K to 100K", "100K to 500K", "500K to 1M"];
+const legacyTrafficTierMap = { "1K+": "1K to 5K", "5K+": "5K to 10K", "10K+": "10K to 50K", "50K+": "50K to 100K" };
 function packageUnitPrice(authorityTier, trafficTier) {
-  const steps = authorityTiers.indexOf(authorityTier) + trafficTiers.indexOf(trafficTier);
+  const normalizedTrafficTier = legacyTrafficTierMap[trafficTier] ?? trafficTier;
+  const steps = authorityTiers.indexOf(authorityTier) + Math.max(0, trafficTiers.indexOf(normalizedTrafficTier));
   return Math.round(15 * (1.2 ** steps) * 100) / 100;
 }
 
@@ -141,7 +143,7 @@ const orderInput = z.object({
     niche: z.string().trim().min(1).max(80),
     country: z.string().trim().min(1).max(80).optional().default("Any Country"),
     authorityTier: z.enum(authorityTiers),
-    trafficTier: z.enum(trafficTiers),
+    trafficTier: z.enum([...trafficTiers, ...Object.keys(legacyTrafficTierMap)]),
     quantity: z.number().int().min(1).max(100),
   })).max(1).default([]),
   subtotal: z.number().multipleOf(0.01).nonnegative(),

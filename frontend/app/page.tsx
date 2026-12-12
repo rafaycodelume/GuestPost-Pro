@@ -47,7 +47,8 @@ function countryFlag(countryCode?: string) {
   return [...countryCode.toUpperCase()].map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0))).join('');
 }
 const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
-const PACKAGE_TRAFFIC_TIERS = ['1K+', '5K+', '10K+', '50K+'];
+const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K', '50K to 100K', '100K to 500K', '500K to 1M'];
+const LEGACY_PACKAGE_TRAFFIC_TIER_MAP: Record<string, string> = { '1K+': '1K to 5K', '5K+': '5K to 10K', '10K+': '10K to 50K', '50K+': '50K to 100K' };
 function packageLinkPrice(authorityTier: string, trafficTier: string) {
   const tierSteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier)) + Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(trafficTier));
   return Math.round(15 * 1.2 ** tierSteps * 100) / 100;
@@ -250,7 +251,7 @@ export default function App() {
   const [packageNiche, setPackageNiche] = useState('General');
   const [packageCountry, setPackageCountry] = useState('Any Country');
   const [packageAuthorityTier, setPackageAuthorityTier] = useState('DA/DR 10+');
-  const [packageTrafficTier, setPackageTrafficTier] = useState('1K+');
+const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [packageAnchor, setPackageAnchor] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailSite, setDetailSite] = useState<Site | null>(null);
@@ -320,7 +321,7 @@ export default function App() {
         if (draft.packageNiche) setPackageNiche(draft.packageNiche);
         if (draft.packageCountry) setPackageCountry(draft.packageCountry);
         if (draft.packageAuthorityTier) setPackageAuthorityTier(draft.packageAuthorityTier);
-        if (draft.packageTrafficTier) setPackageTrafficTier(draft.packageTrafficTier);
+        if (draft.packageTrafficTier) setPackageTrafficTier(PACKAGE_TRAFFIC_TIERS.includes(draft.packageTrafficTier) ? draft.packageTrafficTier : LEGACY_PACKAGE_TRAFFIC_TIER_MAP[draft.packageTrafficTier] || PACKAGE_TRAFFIC_TIERS[0]);
         if (draft.packageAnchor) setPackageAnchor(draft.packageAnchor);
         if (draft.articleChoice) setArticleChoice(draft.articleChoice);
         if (draft.articleMethod) setArticleMethod(draft.articleMethod);
