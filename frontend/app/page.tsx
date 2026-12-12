@@ -7,6 +7,7 @@ import {
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
   ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2, Download,
+  MessageCircle, Send,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -25,6 +26,10 @@ type SelectedSite = {
 
 
 const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming'];
+const RAW_WHATSAPP_SUPPORT_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+const WHATSAPP_SUPPORT_NUMBER = /^\d{7,15}$/.test(RAW_WHATSAPP_SUPPORT_NUMBER) ? RAW_WHATSAPP_SUPPORT_NUMBER : '';
+const RAW_TELEGRAM_SUPPORT_USERNAME = (process.env.NEXT_PUBLIC_TELEGRAM_USERNAME ?? '').trim().replace(/^@/, '');
+const TELEGRAM_SUPPORT_USERNAME = /^[A-Za-z0-9_]{5,32}$/.test(RAW_TELEGRAM_SUPPORT_USERNAME) ? RAW_TELEGRAM_SUPPORT_USERNAME : '';
 const QUICK_FILTERS = [
   { id: 'high-da', label: 'High DA 60+', icon: TrendingUp },
   { id: 'under-100', label: 'Under $100', icon: Sparkles },
@@ -272,6 +277,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [checkoutNote, setCheckoutNote] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -1518,6 +1524,31 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           </div>
         </div>
       )}
+
+      <div className={`fixed right-4 z-[45] sm:right-6 ${view === 'marketplace' && hasOrderItems ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'}`}>
+        {contactOpen && (
+          <section id="support-contact-panel" className="animate-fade-in absolute bottom-14 right-0 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_12px_36px_rgba(38,53,31,0.16)]" aria-label="Contact support">
+            <h2 className="text-base font-semibold text-[#26351F]">Need a hand?</h2>
+            <p className="mt-1 text-sm text-[#59624D]">Choose a channel to reach our team.</p>
+            <div className="mt-4 space-y-2">
+              {WHATSAPP_SUPPORT_NUMBER ? (
+                <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><MessageCircle size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+              ) : (
+                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><MessageCircle size={18} className="shrink-0" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
+              )}
+              {TELEGRAM_SUPPORT_USERNAME ? (
+                <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><Send size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+              ) : (
+                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><Send size={18} className="shrink-0" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
+              )}
+            </div>
+            {!WHATSAPP_SUPPORT_NUMBER && !TELEGRAM_SUPPORT_USERNAME && <p className="mt-3 text-xs leading-relaxed text-[#6D775F]">Support contact details will appear here once configured.</p>}
+          </section>
+        )}
+        <button type="button" onClick={() => setContactOpen((open) => !open)} aria-label={contactOpen ? 'Close contact options' : 'Open contact options'} aria-expanded={contactOpen} aria-controls="support-contact-panel" className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(38,53,31,0.18)] transition hover:-translate-y-0.5 hover:bg-[#3E6428] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2">
+          {contactOpen ? <X size={18} /> : <MessageCircle size={18} />}<span>Contact</span>
+        </button>
+      </div>
     </div>
   );
 }
