@@ -982,10 +982,20 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <h2 className="text-[20px] font-semibold text-[#26351F]">Pay securely to continue</h2>
                   <p className="mt-1 text-sm text-[#59624D]">Select the article service. We will collect your contact and campaign details after payment.</p>
                   <div className="mt-7">
-                    <label className={labelClass} htmlFor="article-choice">Article service *</label>
-                    <select id="article-choice" disabled={orderDraftLocked} value={articleChoice ?? ''} onChange={(event) => { const choice = event.target.value as 'have' | 'need'; setArticleChoice(choice || null); setNeedWriting(choice === 'need'); setArticleErrors({}); }} className={selectClass}>
-                      <option value="">Choose your article option</option><option value="have">I have my article (no writing charge)</option><option value="need">Write an article for me (+$29 / placement)</option>
-                    </select>
+                    <fieldset disabled={orderDraftLocked}>
+                      <legend className={labelClass}>Article service *</legend>
+                      <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Article service">
+                        {[
+                          { value: 'have' as const, title: 'I have my article', detail: 'Use your own article · No writing charge' },
+                          { value: 'need' as const, title: 'Write an article for me', detail: 'We write it for you · $29 per placement' },
+                        ].map((option) => (
+                          <label key={option.value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${articleChoice === option.value ? 'border-[#4F7D32] bg-[#FFF8E8]' : 'border-[#E7E8D9] bg-white hover:border-[#D9E1CC]'} ${orderDraftLocked ? 'cursor-not-allowed opacity-60' : ''}`}>
+                            <input type="radio" name="article-choice" value={option.value} checked={articleChoice === option.value} onChange={() => { setArticleChoice(option.value); setNeedWriting(option.value === 'need'); setArticleErrors({}); }} className="mt-1 h-4 w-4 shrink-0 accent-[#4F7D32]" />
+                            <span><span className="block text-sm font-semibold text-[#26351F]">{option.title}</span><span className="mt-1 block text-[13px] leading-relaxed text-[#59624D]">{option.detail}</span></span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                     {articleErrors.choice && <p className="mt-1.5 text-[13px] text-[#D9361E]">{articleErrors.choice}</p>}
                     {articleChoice === 'need' && <div className="mt-4 grid gap-4 sm:grid-cols-2"><div><label className={labelClass} htmlFor="co-words">Article length</label><select id="co-words" disabled={orderDraftLocked} value={reqWordCount} onChange={(event) => setReqWordCount(event.target.value)} className={selectClass}><option>800 words</option><option>1000 words (+$0)</option><option>1500 words (+$15/site)</option></select></div><div className="self-end rounded-xl bg-[#FFF8E8] px-3.5 py-3 text-[13px] text-[#26351F]">Article writing: <strong>${articleWritingCost.toFixed(2)}</strong>{wordCountExtra > 0 && <> · 1500 word extra: <strong>${wordCountExtra.toFixed(2)}</strong></>}</div></div>}
                   </div>
