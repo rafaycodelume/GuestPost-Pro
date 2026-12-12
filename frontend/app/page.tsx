@@ -51,7 +51,7 @@ const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K
 const LEGACY_PACKAGE_TRAFFIC_TIER_MAP: Record<string, string> = { '1K+': '1K to 5K', '5K+': '5K to 10K', '10K+': '10K to 50K', '50K+': '50K to 100K' };
 function packageLinkPrice(authorityTier: string, trafficTier: string) {
   const tierSteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier)) + Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(trafficTier));
-  return Math.round(15 * 1.2 ** tierSteps * 100) / 100;
+  return Math.round(70 * 1.2 ** tierSteps * 100) / 100;
 }
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';

@@ -105,7 +105,7 @@ const legacyTrafficTierMap = { "1K+": "1K to 5K", "5K+": "5K to 10K", "10K+": "1
 function packageUnitPrice(authorityTier, trafficTier) {
   const normalizedTrafficTier = legacyTrafficTierMap[trafficTier] ?? trafficTier;
   const steps = authorityTiers.indexOf(authorityTier) + Math.max(0, trafficTiers.indexOf(normalizedTrafficTier));
-  return Math.round(15 * (1.2 ** steps) * 100) / 100;
+  return Math.round(70 * (1.2 ** steps) * 100) / 100;
 }
 
 function getSession(req, res) {
