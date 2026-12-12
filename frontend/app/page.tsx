@@ -60,6 +60,10 @@ function packageLinkPrice(niche: string, country: string, authorityTier: string,
   const countryMultiplier = PACKAGE_COUNTRY_MULTIPLIERS[country] ?? 1;
   return Math.round(70 * 1.2 ** authoritySteps * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
 }
+function adjustmentLabel(multiplier: number) {
+  const percent = Math.round((multiplier - 1) * 100);
+  return percent === 0 ? 'Included' : `${percent > 0 ? '+' : ''}${percent}%`;
+}
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 const primaryBtn = `gp-primary-button group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-[22px] py-3 text-[14px] font-medium leading-none text-white transition-all duration-200 ease-out hover:-translate-y-[1px] hover:bg-[#F5B52E] hover:shadow-[0_8px_20px_rgba(79,125,50,0.18)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
@@ -494,6 +498,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const selectedIds = new Set(selected.map((s) => s.domain));
   const total = selected.reduce((sum, s) => sum + s.price, 0);
   const packagePrice = packageLinkPrice(packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier);
+  const packageAuthoritySteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(packageAuthorityTier));
+  const packageTrafficIndex = Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(packageTrafficTier));
+  const packageTrafficMultiplier = PACKAGE_TRAFFIC_MULTIPLIERS[packageTrafficIndex] ?? 1;
+  const packageCategoryMultiplier = PACKAGE_CATEGORY_MULTIPLIERS[packageNiche] ?? 1;
+  const packageCountryMultiplier = PACKAGE_COUNTRY_MULTIPLIERS[packageCountry] ?? 1;
   const packageSubtotal = Math.round(packageQuantity * packagePrice * 100) / 100;
   const orderUnits = selected.length + packageQuantity;
   const cartItemCount = orderUnits;
@@ -827,7 +836,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <SearchField id={`${prefix}-search`} />
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country (demo)</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
@@ -1184,6 +1193,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                   <button type="submit" className={primaryBtn}>Browse Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
                 </form>
+                <p className="mt-2 max-w-[620px] pl-3 text-xs text-[#6D775F]">Search matches website domains. Use marketplace filters for country, category, DA/DR and traffic.</p>
                 <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#6D775F]">
                   {['DA & DR shown separately', 'Estimated traffic', 'Delivery ranges', 'Price per link'].map((t) => (
                     <li key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4F7D32]" />{t}</li>
@@ -1216,7 +1226,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
                 <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
               </div>
-              <p className="mt-4 rounded-xl border border-[#F0E4BE] bg-[#FFF8E8] px-4 py-3 text-sm leading-relaxed text-[#59624D]"><strong className="text-[#26351F]">Preview catalog:</strong> Publisher names, country locations, scores, traffic and prices are sample data, not confirmed live offers.</p>
+              <p className="mt-4 rounded-xl border border-[#F0E4BE] bg-[#FFF8E8] px-4 py-3 text-sm leading-relaxed text-[#59624D]"><strong className="text-[#26351F]">Demo catalog:</strong> Publisher names, country locations, DA/DR, traffic, link terms, turnaround and prices are illustrative. Availability and metrics are not verified live offers.</p>
               <article className={`mt-6 rounded-3xl border p-4 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-3">
@@ -1237,7 +1247,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                       {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </label>
-                  <label className="block text-xs font-medium text-[#59624D]">Country
+                  <label className="block text-xs font-medium text-[#59624D]">Country (demo)
                     <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
                   </label>
                   <label className="block text-xs font-medium text-[#59624D]">DA / DR
@@ -1246,6 +1256,17 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <label className="block text-xs font-medium text-[#59624D]">Monthly traffic
                     <select value={packageTrafficTier} onChange={(event) => setPackageTrafficTier(event.target.value)} className={`${selectClass} mt-1.5`}>{PACKAGE_TRAFFIC_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
                   </label>
+                </div>
+                <div className="mt-4 rounded-2xl bg-[#FFFDF7] px-4 py-3 text-[13px] text-[#59624D]" aria-live="polite">
+                  <p className="font-semibold text-[#26351F]">Per-link price breakdown · ${packagePrice.toFixed(2)}</p>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
+                    <span>Base: $70</span>
+                    <span>DA/DR {packageAuthorityTier}: {packageAuthoritySteps === 0 ? 'Included' : `+${Math.round((1.2 ** packageAuthoritySteps - 1) * 100)}% (${packageAuthoritySteps} tier steps)`}</span>
+                    <span>Traffic {packageTrafficTier}: {adjustmentLabel(packageTrafficMultiplier)}</span>
+                    <span>{packageNiche}: {adjustmentLabel(packageCategoryMultiplier)}</span>
+                    <span>Country {packageCountry === 'Any Country' ? '(any)' : packageCountry}: {adjustmentLabel(packageCountryMultiplier)}</span>
+                  </div>
+                  <p className="mt-2">Set links to 1 or more to add this package to your order; set quantity to 0 to leave it out. Subtotal: <strong className="text-[#26351F]">${packageSubtotal.toFixed(2)}</strong>.</p>
                 </div>
                 <div className="mt-5 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
                   <div>
@@ -1322,7 +1343,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           return (
                             <tr key={site.domain} className="border-b border-[#F3F3E8] transition duration-200 ease-out hover:bg-[#FFFDF7]">
                               <td className="px-2 py-[18px]"><input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} /></td>
-                              <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={() => openDetail(site)} className="cursor-pointer rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">Do-Follow <span className="mx-1">•</span> Indexed</p></div></div></td>
+                              <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={() => openDetail(site)} className="cursor-pointer rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">Sample link terms</p></div></div></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.category}</td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]"><span className="mr-2" aria-hidden="true">{countryFlag(site.countryCode)}</span>{site.country || 'Not listed'}</td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.da) }} aria-hidden="true" />{site.da}</span></td>
@@ -1345,7 +1366,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           <div className="flex items-start gap-3">
                             <input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} />
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span>
-                            <div className="min-w-0 flex-1"><button onClick={() => openDetail(site)} className="cursor-pointer text-left text-[15px] font-medium text-[#26351F] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'} (demo) • Do-Follow • Indexed</p></div>
+                            <div className="min-w-0 flex-1"><button onClick={() => openDetail(site)} className="cursor-pointer text-left text-[15px] font-medium text-[#26351F] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'} (demo) • Sample link terms</p></div>
                             <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
                           </div>
                           <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F3F3E8] pt-3 text-center">
@@ -1450,10 +1471,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)]" onClick={closeDetail}>
           <div className="flex min-h-full items-stretch justify-end">
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
-              <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]"><span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[#4F7D32]">{detailSite.category}</span> Do-Follow</p><h2 className="mt-2 text-lg font-semibold text-[#26351F] [overflow-wrap:anywhere]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
+              <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]"><span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[#4F7D32]">{detailSite.category}</span> Sample link terms</p><h2 className="mt-2 text-lg font-semibold text-[#26351F] [overflow-wrap:anywhere]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
                 <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country (demo)', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
-                <div className="rounded-2xl bg-[#FFFDF7] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample metrics</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">Estimated cost per 1K organic visits: <span className="font-medium text-[#26351F] tabular-nums">${(detailSite.price / detailSite.traffic * 1000).toFixed(2)}</span> · Authority balance (DA + DR) / 2: <span className="font-medium text-[#26351F] tabular-nums">{Math.round((detailSite.da + detailSite.dr) / 2)}</span></p></div>
+                <div className="rounded-2xl bg-[#FFFDF7] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Demo metrics — verify before ordering</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">Illustrative only; publisher data, availability and placement terms are not verified. Estimated cost per 1K listed visits: <span className="font-medium text-[#26351F] tabular-nums">${(detailSite.price / detailSite.traffic * 1000).toFixed(2)}</span> · Average listed DA/DR: <span className="font-medium text-[#26351F] tabular-nums">{Math.round((detailSite.da + detailSite.dr) / 2)}</span></p></div>
                 <button onClick={() => setShowSample((v) => !v)} className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] rounded-sm"><Eye size={15} /> {showSample ? 'Hide sample' : 'View Sample'}</button>
                 {showSample && (<div className="animate-fade-in rounded-2xl border border-[#E7E8D9] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample placement</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">In-content, do-follow link inside a relevant article, with the live URL and publication date included in your report.</p></div>)}
               </div>
