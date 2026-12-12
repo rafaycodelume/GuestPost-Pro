@@ -51,6 +51,14 @@ function countryFlag(countryCode?: string) {
   if (!countryCode || !/^[a-z]{2}$/i.test(countryCode)) return '🌐';
   return [...countryCode.toUpperCase()].map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0))).join('');
 }
+function WhatsAppIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
+      <path d="M20.5 11.8a8.7 8.7 0 0 1-12.9 7.6L4 20.5l1.1-3.5a8.7 8.7 0 1 1 15.4-5.2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.3.2.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.3.6-.1.6-.4 1.2-.9 1.5-.5.4-1.2.5-1.8.3-1.1-.3-2.2-.9-3.4-1.9-1-.9-1.8-2-2.4-3.2-.5-1.1-.4-2.1.3-2.9Z" fill="currentColor" />
+    </svg>
+  );
+}
 const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K', '50K to 100K', '100K to 500K', '500K to 1M'];
 const PACKAGE_TRAFFIC_MULTIPLIERS = [1, 0.9, 1.2, 1.44, 1.728, 2.0736, 2.48832];
@@ -1532,9 +1540,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <p className="mt-1 text-sm text-[#59624D]">Choose a channel to reach our team.</p>
             <div className="mt-4 space-y-2">
               {WHATSAPP_SUPPORT_NUMBER ? (
-                <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><MessageCircle size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#25D366] hover:bg-[#F4FFF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
               ) : (
-                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><MessageCircle size={18} className="shrink-0" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
+                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
               )}
               {TELEGRAM_SUPPORT_USERNAME ? (
                 <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><Send size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
