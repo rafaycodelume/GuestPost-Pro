@@ -13,6 +13,7 @@ type SelectedSite = {
   domain: string;
   price: number;
   category: string;
+  country?: string;
   da: number;
   dr: number;
   traffic: number;
@@ -1277,12 +1278,13 @@ export default function App() {
               ) : (
                 <>
                   <div className="minimal-scroll mt-6 hidden overflow-x-auto border-y border-[#E7E8D9] bg-white md:block">
-                    <table className="w-full min-w-[920px] border-collapse bg-white text-left text-sm">
+                    <table className="w-full min-w-[1040px] border-collapse bg-white text-left text-sm">
                       <thead>
                         <tr className="border-b border-[#E7E8D9] text-[11px] uppercase tracking-[0.08em] text-[#6D775F]">
                           <th className="px-2 py-3 font-medium"><label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={allShownSelected} disabled={bulkBusy} onChange={toggleSelectAllShown} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label="Select all shown sites" /><span className="sr-only">Select all</span></label></th>
                           <th className="px-2 py-3 font-medium">Website</th>
                           <th className="px-4 py-3 font-medium">Category</th>
+                          <th className="px-4 py-3 font-medium">Country</th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="da" label="DA" /></th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="dr" label="DR" /></th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="traffic" label="Organic Traffic" /></th>
@@ -1299,6 +1301,7 @@ export default function App() {
                               <td className="px-2 py-[18px]"><input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} /></td>
                               <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={() => openDetail(site)} className="cursor-pointer rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">Do-Follow <span className="mx-1">•</span> Indexed</p></div></div></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.category}</td>
+                              <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.country || 'Not listed'}</td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.da) }} aria-hidden="true" />{site.da}</span></td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.dr) }} aria-hidden="true" />{site.dr}</span></td>
                               <td className="px-4 py-[18px] text-[14px] font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}<span className="ml-1 text-xs font-normal text-[#6D775F]">/ mo</span></td>
@@ -1319,7 +1322,7 @@ export default function App() {
                           <div className="flex items-start gap-3">
                             <input type="checkbox" checked={added} onChange={() => toggleSite(site)} className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} />
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span>
-                            <div className="min-w-0 flex-1"><button onClick={() => openDetail(site)} className="cursor-pointer text-left text-[15px] font-medium text-[#26351F] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • Do-Follow • Indexed</p></div>
+                            <div className="min-w-0 flex-1"><button onClick={() => openDetail(site)} className="cursor-pointer text-left text-[15px] font-medium text-[#26351F] [overflow-wrap:anywhere]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {site.country || 'Country not listed'} • Do-Follow • Indexed</p></div>
                             <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
                           </div>
                           <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F3F3E8] pt-3 text-center">
@@ -1426,7 +1429,7 @@ export default function App() {
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
               <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]"><span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[#4F7D32]">{detailSite.category}</span> Do-Follow</p><h2 className="mt-2 text-lg font-semibold text-[#26351F] [overflow-wrap:anywhere]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
+                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country', detailSite.country || 'Not listed'], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
                 <div className="rounded-2xl bg-[#FFFDF7] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample metrics</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">Estimated cost per 1K organic visits: <span className="font-medium text-[#26351F] tabular-nums">${(detailSite.price / detailSite.traffic * 1000).toFixed(2)}</span> · Authority balance (DA + DR) / 2: <span className="font-medium text-[#26351F] tabular-nums">{Math.round((detailSite.da + detailSite.dr) / 2)}</span></p></div>
                 <button onClick={() => setShowSample((v) => !v)} className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] rounded-sm"><Eye size={15} /> {showSample ? 'Hide sample' : 'View Sample'}</button>
                 {showSample && (<div className="animate-fade-in rounded-2xl border border-[#E7E8D9] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample placement</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">In-content, do-follow link inside a relevant article, with the live URL and publication date included in your report.</p></div>)}
