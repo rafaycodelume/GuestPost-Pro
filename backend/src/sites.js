@@ -1,4 +1,19 @@
-export const SITES = [
+const DEMO_COUNTRIES = [
+  { country: 'United States', countryCode: 'US' },
+  { country: 'United Kingdom', countryCode: 'GB' },
+  { country: 'Canada', countryCode: 'CA' },
+  { country: 'Australia', countryCode: 'AU' },
+  { country: 'Pakistan', countryCode: 'PK' },
+  { country: 'India', countryCode: 'IN' },
+  { country: 'United Arab Emirates', countryCode: 'AE' },
+  { country: 'Singapore', countryCode: 'SG' },
+  { country: 'Germany', countryCode: 'DE' },
+  { country: 'Netherlands', countryCode: 'NL' },
+  { country: 'Thailand', countryCode: 'TH' },
+  { country: 'Indonesia', countryCode: 'ID' },
+];
+
+export const SITES = ([
   { domain: 'techdailyhub.com', category: 'Technology', da: 78, dr: 74, traffic: 245000, turnaround: '2-3 Days', price: 149, featured: 1 },
   { domain: 'businessgrowth.io', category: 'Business', da: 72, dr: 68, traffic: 180000, turnaround: '3-5 Days', price: 179, featured: 2 },
   { domain: 'healthylivingtips.com', category: 'Health', da: 68, dr: 62, traffic: 320000, turnaround: '2-3 Days', price: 139, featured: 3 },
@@ -41,4 +56,4 @@ export const SITES = [
   { domain: 'teachandlearn.com', category: 'Education', da: 38, dr: 35, traffic: 18000, turnaround: '5-7 Days', price: 39, featured: 40 },
   { domain: 'extremesportszone.com', category: 'Sports', da: 42, dr: 38, traffic: 33000, turnaround: '3-5 Days', price: 49, featured: 41 },
   { domain: 'minimalivingideas.com', category: 'Lifestyle', da: 35, dr: 30, traffic: 12000, turnaround: '5-7 Days', price: 35, featured: 42 },
-];
+]).map((site, index) => ({ ...site, ...DEMO_COUNTRIES[index % DEMO_COUNTRIES.length] }));

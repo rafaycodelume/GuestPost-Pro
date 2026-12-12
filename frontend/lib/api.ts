@@ -24,6 +24,7 @@ export type Site = {
   domain: string;
   category: string;
   country?: string;
+  countryCode?: string;
   da: number;
   dr: number;
   traffic: number;
