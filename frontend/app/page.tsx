@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getOrder, getPaymentConfig, listSelections, listSites, submitRequirements, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
@@ -1037,6 +1038,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                   {paymentConfig && !paymentConfig.stripe && !paymentConfig.paypal && <p role="status" className="mt-4 rounded-xl border border-[#F4C2B7] bg-white px-3 py-2.5 text-[13px] leading-relaxed text-[#9F2919]">Payments are not configured yet. For testing, add matching Stripe test keys (sk_test_ and pk_test_) on the backend. Live Stripe payments also require a webhook signing secret; configure PayPal credentials if you want PayPal checkout.</p>}
                   <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-[#59624D]"><input type="checkbox" checked={agree} onChange={(event) => { setAgree(event.target.checked); setAgreeError(''); }} className="mt-0.5 h-4 w-4 shrink-0 accent-[#4F7D32]" /><span>I agree to the order terms and payment total.</span></label>
+                  <p className="mt-1 pl-[26px] text-xs text-[#6D775F]">Review our <Link href="/terms" className="font-medium text-[#4F7D32] underline underline-offset-2">Terms &amp; Conditions</Link> and <Link href="/privacy" className="font-medium text-[#4F7D32] underline underline-offset-2">Privacy Policy</Link>.</p>
                   {agreeError && <p className="mt-1.5 text-[13px] text-[#D9361E]">{agreeError}</p>}
                   {placeError && <p role="status" className="mt-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 text-[13px] text-[#D9361E]">{placeError}</p>}
                   <button onClick={() => payment === 'Stripe' && paymentClientSecret ? setStripeModalOpen(true) : placeOrder()} disabled={placing || !paymentConfig?.[payment === 'Stripe' ? 'stripe' : 'paypal']} className={`${primaryBtn} mt-5 w-full whitespace-nowrap`}>{placing ? <><Loader2 size={15} className="animate-spin" /> Saving your order…</> : payment === 'Stripe' ? <>{paymentClientSecret ? 'Open card form' : 'Continue to payment'} <ArrowRight size={15} /></> : <>Continue to PayPal · ${checkoutTotal.toFixed(2)} <ArrowRight size={15} /></>}</button>
@@ -1468,9 +1470,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             </section>
           </main>
           <footer className="border-t border-[#E7E8D9] bg-white">
-            <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
-              <div><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]">GuestPost Pro <span className="h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">A sample marketplace to compare guest post publisher listings, prices and delivery estimates.</p></div>
+            <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-5">
+              <div className="col-span-2 md:col-span-1"><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]">GuestPost Pro <span className="h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">A sample marketplace to compare guest post publisher listings, prices and delivery estimates.</p></div>
               <div><p className="text-sm font-medium text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
+              <div><p className="text-sm font-medium text-[#26351F]">Company</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/about" className="transition duration-200 ease-out hover:text-[#26351F]">About</Link></li><li><Link href="/contact" className="transition duration-200 ease-out hover:text-[#26351F]">Contact</Link></li></ul></div>
+              <div><p className="text-sm font-medium text-[#26351F]">Policies</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/privacy" className="transition duration-200 ease-out hover:text-[#26351F]">Privacy Policy</Link></li><li><Link href="/terms" className="transition duration-200 ease-out hover:text-[#26351F]">Terms &amp; Conditions</Link></li><li><Link href="/disclaimer" className="transition duration-200 ease-out hover:text-[#26351F]">Disclaimer</Link></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Sample data notice</p><p className="mt-3 text-sm leading-relaxed text-[#59624D]">Publisher details are illustrative in this preview. Confirm availability and terms before ordering.</p></div>
             </div>
             <p className="border-t border-[#E7E8D9] py-4 text-center text-xs text-[#6D775F]">© {new Date().getFullYear()} GuestPost Pro. All rights reserved.</p>
