@@ -866,9 +866,9 @@ export default function App() {
 
   const faqs = [
     { q: 'How do I compare publisher sites?', a: 'Use the category, DA, DR, traffic estimate, price and turnaround shown on each listing to build a shortlist that fits your brief.' },
-    { q: 'Are these live, verified publisher listings?', a: 'This website preview uses sample listing data. Confirm publisher availability, metrics, link attributes and pricing before placing a real order.' },
+    { q: 'Are these live, verified publisher listings?', a: 'No. This preview uses sample publisher names, scores, traffic and prices. Confirm availability, metrics, link attributes and pricing before placing a real order.' },
     { q: 'Can I supply my own article?', a: 'The order form lets you provide article text or a link, or specify an article to be written.' },
-    { q: 'What happens when I place an order?', a: 'Checkout opens Stripe or PayPal. The order is saved only after the payment provider confirms payment. Publisher listings currently use sample data, so replace them with real inventory before accepting live payments.' },
+    { q: 'What happens when I place an order?', a: 'First choose whether you need an article written, then pay with the available payment method. After payment, add your contact details, target URL and article requirements. The order is submitted when you finish that final step.' },
   ];
 
   const anchorSummary = articleChoice === 'need'
@@ -1157,7 +1157,7 @@ export default function App() {
                   Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span>
                 </h1>
                 <p className="mt-5 max-w-[620px] text-[18px] leading-relaxed text-[#59624D]">
-                  Filter by DA, DR, traffic, price and turnaround. Pick sites that fit your budget and niche — without the noise.
+                  Compare DA and DR scores separately, plus estimated monthly traffic, turnaround and per-link price. Choose sites that fit your niche and budget.
                 </p>
                 <form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
                   <label className="sr-only" htmlFor="hero-search">Search websites</label>
@@ -1169,18 +1169,19 @@ export default function App() {
                   <button type="submit" className={primaryBtn}>Browse Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
                 </form>
                 <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#6D775F]">
-                  {['DA / DR shown', 'Traffic estimates', 'Delivery ranges', 'Prices up front'].map((t) => (
+                  {['DA & DR shown separately', 'Estimated traffic', 'Delivery ranges', 'Price per link'].map((t) => (
                     <li key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4F7D32]" />{t}</li>
                   ))}
                 </ul>
-                <dl className="mt-10 grid grid-cols-2 gap-y-8 lg:grid-cols-4">
+                <dl className="mt-10 grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                   {[
                     [String(sites.length), 'Sample publisher listings'],
                     [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
+                    [sites.length ? `DR ${Math.max(...sites.map((site) => site.dr))}` : '—', 'Highest listed DR'],
                     [String(CATEGORIES.length - 1), 'Marketplace categories'],
-                    [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest listed price'],
+                    [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest price per link'],
                   ].map(([v, l], i) => (
-                    <div key={l} className={`pr-6 ${i !== 0 ? 'lg:border-l lg:border-[#E7E8D9] lg:pl-8' : ''}`}>
+                    <div key={l} className={`pr-6 ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
                       <dt className="sr-only">{l}</dt>
                       <dd className="text-[26px] font-semibold tracking-[-0.02em] text-[#26351F] tabular-nums">{v}</dd>
                       <dd className="mt-1 text-[13px] text-[#6D775F]">{l}</dd>
@@ -1195,10 +1196,11 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">Browse guest posting sites</h2>
-                  <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Compare authority, real traffic, turnaround and price in one place.</p>
+                  <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Compare the listed DA and DR scores, estimated monthly traffic, turnaround and price per link.</p>
                 </div>
                 <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
               </div>
+              <p className="mt-4 rounded-xl border border-[#F0E4BE] bg-[#FFF8E8] px-4 py-3 text-sm leading-relaxed text-[#59624D]"><strong className="text-[#26351F]">Preview catalog:</strong> Publisher names, scores, traffic and prices are sample data, not confirmed live offers.</p>
               <article className={`mt-6 rounded-3xl border p-4 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-3">
@@ -1208,7 +1210,7 @@ export default function App() {
                         <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · {packageAuthorityTier})</span></h3>
                         <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">{packageAuthorityTier}</span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Editorial guest posts with verified authority and selected monthly traffic. Each DA/DR or traffic tier adds 20%.</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Choose your niche, DA/DR tier, estimated traffic tier and link quantity. Each tier step adds 20% to the per-link price.</p>
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
@@ -1348,9 +1350,9 @@ export default function App() {
                 <div className="relative grid gap-6 sm:grid-cols-3">
                   <div className="absolute left-0 right-0 top-5 hidden border-t border-[#E7E8D9] sm:block" aria-hidden="true" />
                   {[
-                    { icon: Filter, n: '01', t: 'Compare listings', d: 'Use the displayed category, metrics, price and turnaround to build a shortlist.' },
-                    { icon: PenLine, n: '02', t: 'Add your requirements', d: 'Choose your publishers and provide your contact, target URL and article details.' },
-                    { icon: Link2, n: '03', t: 'Pay securely', d: 'Complete payment through Stripe or PayPal. The order is submitted after confirmation.' },
+                    { icon: Filter, n: '01', t: 'Choose publisher sites', d: 'Compare DA, DR, estimated traffic, delivery and price, then add placements to your order.' },
+                    { icon: PenLine, n: '02', t: 'Choose article service & pay', d: 'Select article writing or your own article, review the total and pay securely.' },
+                    { icon: Link2, n: '03', t: 'Send your brief', d: 'After payment, enter your contact details, target URL and article requirements to submit the order.' },
                   ].map((s) => (
                     <article key={s.t} className="relative border-t border-[#E7E8D9] pt-6 sm:border-t-0"><span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#4F7D32] ring-4 ring-white">{s.n}</span><span className="mt-5 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#6D775F]"><s.icon size={17} /></span><h3 className="mt-3 text-[16px] font-semibold text-[#26351F]">{s.t}</h3><p className="mt-2 text-sm leading-relaxed text-[#59624D]">{s.d}</p></article>
                   ))}
