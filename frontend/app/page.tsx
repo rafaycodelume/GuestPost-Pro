@@ -1226,7 +1226,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                         <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · {packageAuthorityTier})</span></h3>
                         <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">{packageAuthorityTier}</span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Price starts at $70/link and adjusts for niche, target country and traffic. Each DA/DR tier adds 20%.</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Base rate is $70/link before niche, country and traffic adjustments. Each DA/DR tier adds 20%.</p>
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
