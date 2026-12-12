@@ -230,8 +230,7 @@ export default function App() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All Categories');
-  const [da, setDa] = useState('Any DA');
-  const [dr, setDr] = useState('Any DR');
+  const [authority, setAuthority] = useState('Any DA/DR');
   const [traffic, setTraffic] = useState('Any Traffic');
   const [price, setPrice] = useState('Any Price');
   const [tat, setTat] = useState('Any Time');
@@ -443,14 +442,12 @@ export default function App() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const daMin = da === 'Any DA' ? 0 : parseInt(da, 10);
-    const drMin = dr === 'Any DR' ? 0 : parseInt(dr, 10);
+    const authorityMin = authority === 'Any DA/DR' ? 0 : parseInt(authority, 10);
     const trafficMin = traffic === 'Any Traffic' ? 0 : parseInt(traffic.replace('K+', '000').replace('K', '000'), 10) || 0;
     const list = sites.filter((s) => {
       if (q && !s.domain.toLowerCase().includes(q)) return false;
       if (category !== 'All Categories' && s.category !== category) return false;
-      if (s.da < daMin) return false;
-      if (s.dr < drMin) return false;
+      if (s.da < authorityMin || s.dr < authorityMin) return false;
       if (s.traffic < trafficMin) return false;
       if (price === 'Under $50' && s.price >= 50) return false;
       if (price === '$50-$100' && (s.price < 50 || s.price > 100)) return false;
@@ -472,7 +469,7 @@ export default function App() {
     if (sort === 'Highest Traffic') sorted.sort((a, b) => (sortDir === 'asc' ? a.traffic - b.traffic : b.traffic - a.traffic));
     if (sort === 'Featured') sorted.sort((a, b) => a.featured - b.featured);
     return sorted;
-  }, [sites, search, category, da, dr, traffic, price, tat, sort, sortDir, quick]);
+  }, [sites, search, category, authority, traffic, price, tat, sort, sortDir, quick]);
 
   const shown = filtered.slice(0, visible);
   const selectedIds = new Set(selected.map((s) => s.domain));
@@ -493,7 +490,7 @@ export default function App() {
   const orderDraftLocked = Boolean(activeOrderId && !paidReceipt);
 
   function resetFilters() {
-    setSearch(''); setCategory('All Categories'); setDa('Any DA'); setDr('Any DR');
+    setSearch(''); setCategory('All Categories'); setAuthority('Any DA/DR');
     setTraffic('Any Traffic'); setPrice('Any Price'); setTat('Any Time'); setSort('Featured'); setSortDir('desc'); setVisible(12); setQuick([]); setBulkResult(null);
   }
   function applyFilter(fn: () => void) { fn(); setVisible(12); }
@@ -523,8 +520,7 @@ export default function App() {
   const activePills: Array<{ id: string; label: string; clear: () => void }> = [];
   if (search.trim()) activePills.push({ id: 'search', label: `“${search.trim()}”`, clear: () => setSearch('') });
   if (category !== 'All Categories') activePills.push({ id: 'cat', label: category, clear: () => setCategory('All Categories') });
-  if (da !== 'Any DA') activePills.push({ id: 'da', label: `DA ${da}`, clear: () => setDa('Any DA') });
-  if (dr !== 'Any DR') activePills.push({ id: 'dr', label: `DR ${dr}`, clear: () => setDr('Any DR') });
+  if (authority !== 'Any DA/DR') activePills.push({ id: 'authority', label: `DA & DR ${authority}`, clear: () => setAuthority('Any DA/DR') });
   if (traffic !== 'Any Traffic') activePills.push({ id: 'traffic', label: `Traffic ${traffic}`, clear: () => setTraffic('Any Traffic') });
   if (price !== 'Any Price') activePills.push({ id: 'price', label: price, clear: () => setPrice('Any Price') });
   if (tat !== 'Any Time') activePills.push({ id: 'tat', label: tat, clear: () => setTat('Any Time') });
@@ -811,8 +807,7 @@ export default function App() {
             <SearchField id={`${prefix}-search`} />
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-da`}>Domain Authority</label><select id={`${prefix}-da`} value={da} onChange={(e) => applyFilter(() => setDa(e.target.value))} className={selectClass}>{['Any DA', '20+', '30+', '40+', '50+', '60+', '70+'].map((v) => <option key={v}>{v}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-dr`}>Domain Rating</label><select id={`${prefix}-dr`} value={dr} onChange={(e) => applyFilter(() => setDr(e.target.value))} className={selectClass}>{['Any DR', '20+', '30+', '40+', '50+', '60+', '70+'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-tat`}>Turnaround</label><select id={`${prefix}-tat`} value={tat} onChange={(e) => applyFilter(() => setTat(e.target.value))} className={selectClass}>{['Any Time', '24 Hours', '2-3 Days', '3-5 Days', '5-7 Days'].map((v) => <option key={v}>{v}</option>)}</select></div>
