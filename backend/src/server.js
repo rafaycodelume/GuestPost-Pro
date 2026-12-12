@@ -102,10 +102,17 @@ const packageCountries = new Set(["Any Country", ...SITES.map((site) => site.cou
 const authorityTiers = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const trafficTiers = ["100 to 1K", "1K to 5K", "5K to 10K", "10K to 50K", "50K to 100K", "100K to 500K", "500K to 1M"];
 const legacyTrafficTierMap = { "1K+": "1K to 5K", "5K+": "5K to 10K", "10K+": "10K to 50K", "50K+": "50K to 100K" };
-function packageUnitPrice(authorityTier, trafficTier) {
+const trafficMultipliers = [1, 0.9, 1.2, 1.44, 1.728, 2.0736, 2.48832];
+const categoryMultipliers = { Technology: 1.1, Business: 1.15, Finance: 1.25, Lifestyle: 1.05, Education: 1.05, Sports: 1.15, Travel: 1.15, CBD: 1.25, Casino: 1.25, iGaming: 1.35 };
+const countryMultipliers = { "United Kingdom": 1.15, Canada: 1.25, Germany: 1.15, Australia: 1.05, Pakistan: 0.85, India: 0.9 };
+function packageUnitPrice(niche, country, authorityTier, trafficTier) {
   const normalizedTrafficTier = legacyTrafficTierMap[trafficTier] ?? trafficTier;
-  const steps = authorityTiers.indexOf(authorityTier) + Math.max(0, trafficTiers.indexOf(normalizedTrafficTier));
-  return Math.round(70 * (1.2 ** steps) * 100) / 100;
+  const authoritySteps = Math.max(0, authorityTiers.indexOf(authorityTier));
+  const trafficIndex = Math.max(0, trafficTiers.indexOf(normalizedTrafficTier));
+  const trafficMultiplier = trafficMultipliers[trafficIndex] ?? 1;
+  const categoryMultiplier = categoryMultipliers[niche] ?? 1;
+  const countryMultiplier = countryMultipliers[country] ?? 1;
+  return Math.round(70 * (1.2 ** authoritySteps) * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
 }
 
 function getSession(req, res) {
@@ -490,14 +497,14 @@ function validateOrder(order, requireRequirements = true) {
     if (order.articleMethod === "link" && !order.articleLink.trim()) return { error: "An article link is required." };
     if (!order.articleMethod) return { error: "Choose how to provide your article." };
   }
-  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0) + order.packages.reduce((sum, item) => sum + packageUnitPrice(item.authorityTier, item.trafficTier) * item.quantity, 0);
+  const subtotal = canonicalSites.reduce((sum, site) => sum + site.price, 0) + order.packages.reduce((sum, item) => sum + packageUnitPrice(item.niche, item.country, item.authorityTier, item.trafficTier) * item.quantity, 0);
   const count = canonicalSites.length + order.packages.reduce((sum, item) => sum + item.quantity, 0);
   const articleWriting = order.articleChoice === "Need writing" ? 29 * count : 0;
   const wordExtra = order.articleChoice === "Need writing" && order.wordCount === "1500 words (+$15/site)" ? 15 * count : 0;
   if (Math.round(subtotal * 100) !== Math.round(order.subtotal * 100) || Math.round(articleWriting * 100) !== Math.round(order.articleWriting * 100) || Math.round(wordExtra * 100) !== Math.round(order.wordExtra * 100) || Math.round((subtotal + articleWriting + wordExtra) * 100) !== Math.round(order.total * 100)) {
     return { error: "The order totals do not match the selected services." };
   }
-  return { domains, canonicalSites, packages: order.packages.map((item) => ({ ...item, unitPrice: packageUnitPrice(item.authorityTier, item.trafficTier) })) };
+  return { domains, canonicalSites, packages: order.packages.map((item) => ({ ...item, unitPrice: packageUnitPrice(item.niche, item.country, item.authorityTier, item.trafficTier) })) };
 }
 
 function receiptFor(record) {

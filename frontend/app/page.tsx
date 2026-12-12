@@ -48,10 +48,17 @@ function countryFlag(countryCode?: string) {
 }
 const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K', '50K to 100K', '100K to 500K', '500K to 1M'];
+const PACKAGE_TRAFFIC_MULTIPLIERS = [1, 0.9, 1.2, 1.44, 1.728, 2.0736, 2.48832];
+const PACKAGE_CATEGORY_MULTIPLIERS: Record<string, number> = { Technology: 1.1, Business: 1.15, Finance: 1.25, Lifestyle: 1.05, Education: 1.05, Sports: 1.15, Travel: 1.15, CBD: 1.25, Casino: 1.25, iGaming: 1.35 };
+const PACKAGE_COUNTRY_MULTIPLIERS: Record<string, number> = { 'United Kingdom': 1.15, Canada: 1.25, Germany: 1.15, Australia: 1.05, Pakistan: 0.85, India: 0.9 };
 const LEGACY_PACKAGE_TRAFFIC_TIER_MAP: Record<string, string> = { '1K+': '1K to 5K', '5K+': '5K to 10K', '10K+': '10K to 50K', '50K+': '50K to 100K' };
-function packageLinkPrice(authorityTier: string, trafficTier: string) {
-  const tierSteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier)) + Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(trafficTier));
-  return Math.round(70 * 1.2 ** tierSteps * 100) / 100;
+function packageLinkPrice(niche: string, country: string, authorityTier: string, trafficTier: string) {
+  const authoritySteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier));
+  const trafficIndex = Math.max(0, PACKAGE_TRAFFIC_TIERS.indexOf(trafficTier));
+  const trafficMultiplier = PACKAGE_TRAFFIC_MULTIPLIERS[trafficIndex] ?? 1;
+  const categoryMultiplier = PACKAGE_CATEGORY_MULTIPLIERS[niche] ?? 1;
+  const countryMultiplier = PACKAGE_COUNTRY_MULTIPLIERS[country] ?? 1;
+  return Math.round(70 * 1.2 ** authoritySteps * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
 }
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
@@ -486,7 +493,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const availableCountries = [...new Set(sites.map((site) => site.country).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b));
   const selectedIds = new Set(selected.map((s) => s.domain));
   const total = selected.reduce((sum, s) => sum + s.price, 0);
-  const packagePrice = packageLinkPrice(packageAuthorityTier, packageTrafficTier);
+  const packagePrice = packageLinkPrice(packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier);
   const packageSubtotal = Math.round(packageQuantity * packagePrice * 100) / 100;
   const orderUnits = selected.length + packageQuantity;
   const cartItemCount = orderUnits;
@@ -1219,7 +1226,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                         <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · {packageAuthorityTier})</span></h3>
                         <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">{packageAuthorityTier}</span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Choose your niche, target country, DA/DR tier, estimated traffic tier and link quantity. Each tier step adds 20% to the per-link price.</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Price starts at $70/link and adjusts for niche, target country and traffic. Each DA/DR tier adds 20%.</p>
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
