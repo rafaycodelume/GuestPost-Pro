@@ -7,7 +7,7 @@ import {
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
   ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2, Download,
-  MessageCircle, Send,
+  MessageCircle,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -53,9 +53,18 @@ function countryFlag(countryCode?: string) {
 }
 function WhatsAppIcon({ className = '' }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M20.5 11.8a8.7 8.7 0 0 1-12.9 7.6L4 20.5l1.1-3.5a8.7 8.7 0 1 1 15.4-5.2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.3.2.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.3.6-.1.6-.4 1.2-.9 1.5-.5.4-1.2.5-1.8.3-1.1-.3-2.2-.9-3.4-1.9-1-.9-1.8-2-2.4-3.2-.5-1.1-.4-2.1.3-2.9Z" fill="currentColor" />
+    <svg aria-hidden="true" viewBox="0 0 720 720" className={className}>
+      <path fill="#25d366" d="M360 0C161.18 0 0 161.18 0 360c0 65.41 17.45 126.75 47.94 179.61L0 720l187.02-44.21C238.36 703.97 297.3 720 360 720c198.82 0 360-161.18 360-360S558.82 0 360 0m0 655.52c-60.17 0-116.13-17.98-162.82-48.87L86.69 634.79l30.99-105.61c-33.53-47.93-53.2-106.26-53.2-169.19C64.48 196.78 196.79 64.47 360 64.47s295.52 132.31 295.52 295.52S523.21 655.51 360 655.51Z" />
+      <path d="m444.35 407.52 87.1 41.06c4 1.88 6.56 5.94 6.2 10.34-.94 11.46-5.54 34.43-26.13 55.02-58.12 58.12-162.49-7.64-166.74-10.18-25.67-13.79-50.06-32.24-73.19-55.36-23.12-23.12-41.58-47.52-55.37-73.19-2.55-4.24-68.31-108.61-10.18-166.74 20.59-20.59 43.56-25.19 55.02-26.13 4.41-.36 8.46 2.2 10.34 6.2l41.07 87.1c1.94 4.12 1.09 9.02-2.13 12.24l-30.61 30.61c-6.62 6.62-8.56 16.93-4 25.11 11.17 20.03 26.19 39.32 43.59 57.07 17.75 17.4 37.04 32.43 57.07 43.59 8.18 4.56 18.48 2.62 25.11-4l30.61-30.61c3.22-3.22 8.12-4.08 12.24-2.13" />
+    </svg>
+  );
+}
+function TelegramIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid" className={className}>
+      <defs><linearGradient id="telegram-gradient" x1="50%" x2="50%" y1="0%" y2="100%"><stop offset="0%" stopColor="#2AABEE" /><stop offset="100%" stopColor="#229ED9" /></linearGradient></defs>
+      <path fill="url(#telegram-gradient)" d="M128 0C94.06 0 61.48 13.494 37.5 37.49A128.038 128.038 0 0 0 0 128c0 33.934 13.5 66.514 37.5 90.51C61.48 242.506 94.06 256 128 256s66.52-13.494 90.5-37.49c24-23.996 37.5-56.576 37.5-90.51 0-33.934-13.5-66.514-37.5-90.51C194.52 13.494 161.94 0 128 0Z" />
+      <path fill="#FFF" d="M57.94 126.648c37.32-16.256 62.2-26.974 74.64-32.152 35.56-14.786 42.94-17.354 47.76-17.441 1.06-.017 3.42.245 4.96 1.49 1.28 1.05 1.64 2.47 1.82 3.467.16.996.38 3.266.2 5.038-1.92 20.24-10.26 69.356-14.5 92.026-1.78 9.592-5.32 12.808-8.74 13.122-7.44.684-13.08-4.912-20.28-9.63-11.26-7.386-17.62-11.982-28.56-19.188-12.64-8.328-4.44-12.906 2.76-20.386 1.88-1.958 34.64-31.748 35.26-34.45.08-.338.16-1.598-.6-2.262-.74-.666-1.84-.438-2.64-.258-1.14.256-19.12 12.152-54 35.686-5.1 3.508-9.72 5.218-13.88 5.128-4.56-.098-13.36-2.584-19.9-4.708-8-2.606-14.38-3.984-13.82-8.41.28-2.304 3.46-4.662 9.52-7.072Z" />
     </svg>
   );
 }
@@ -1545,9 +1554,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
               )}
               {TELEGRAM_SUPPORT_USERNAME ? (
-                <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><Send size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#229ED9] hover:bg-[#F3FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
               ) : (
-                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><Send size={18} className="shrink-0" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
+                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
               )}
             </div>
             {!WHATSAPP_SUPPORT_NUMBER && !TELEGRAM_SUPPORT_USERNAME && <p className="mt-3 text-xs leading-relaxed text-[#6D775F]">Support contact details will appear here once configured.</p>}
