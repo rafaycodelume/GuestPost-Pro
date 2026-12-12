@@ -22,7 +22,7 @@ type SelectedSite = {
 
 
 
-const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports'];
+const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming'];
 const QUICK_FILTERS = [
   { id: 'high-da', label: 'High DA 60+', icon: TrendingUp },
   { id: 'under-100', label: 'Under $100', icon: Sparkles },

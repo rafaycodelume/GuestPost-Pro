@@ -97,7 +97,7 @@ const sessionSchema = z.string().uuid();
 const emailSchema = z.string().trim().email().max(254);
 const optionalEmail = z.union([emailSchema, z.literal("")]).optional().default("");
 const optionalText = z.string().max(100_000).optional().default("");
-const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports"]);
+const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports", "CBD", "Casino", "iGaming"]);
 const authorityTiers = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const trafficTiers = ["1K+", "5K+", "10K+", "50K+"];
 function packageUnitPrice(authorityTier, trafficTier) {
