@@ -1281,20 +1281,20 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                   <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
                 </div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <label className="block text-xs font-medium text-[#59624D]">Niche
-                    <select value={packageNiche} onChange={(event) => setPackageNiche(event.target.value)} className={`${selectClass} mt-1.5`}>
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                  <label className="block min-w-0 text-xs font-medium text-[#59624D]">Niche
+                    <select value={packageNiche} onChange={(event) => setPackageNiche(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>
                       {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </label>
-                  <label className="block text-xs font-medium text-[#59624D]">Country (demo)
-                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
+                  <label className="block min-w-0 text-xs font-medium text-[#59624D]">Country (demo)
+                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
                   </label>
-                  <label className="block text-xs font-medium text-[#59624D]">DA / DR
-                    <select value={packageAuthorityTier} onChange={(event) => setPackageAuthorityTier(event.target.value)} className={`${selectClass} mt-1.5`}>{PACKAGE_AUTHORITY_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
+                  <label className="block min-w-0 text-xs font-medium text-[#59624D]">DA / DR
+                    <select value={packageAuthorityTier} onChange={(event) => setPackageAuthorityTier(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>{PACKAGE_AUTHORITY_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
                   </label>
-                  <label className="block text-xs font-medium text-[#59624D]">Monthly traffic
-                    <select value={packageTrafficTier} onChange={(event) => setPackageTrafficTier(event.target.value)} className={`${selectClass} mt-1.5`}>{PACKAGE_TRAFFIC_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
+                  <label className="block min-w-0 text-xs font-medium text-[#59624D]">Monthly traffic
+                    <select value={packageTrafficTier} onChange={(event) => setPackageTrafficTier(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>{PACKAGE_TRAFFIC_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
                   </label>
                 </div>
                 <div className="mt-4 rounded-2xl bg-[#FFFDF7] px-4 py-3 text-[13px] text-[#59624D]" aria-live="polite">
