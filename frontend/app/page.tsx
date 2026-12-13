@@ -928,8 +928,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   return (
     <div data-safe-area-inset-root className="min-h-screen bg-white text-[#26351F]" style={{ boxSizing: 'border-box', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       {toast && (
-        <div key={toast.id} role="status" className="animate-fade-in fixed right-4 z-[60] flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-sm font-medium text-[#26351F] shadow-[0_8px_30px_rgba(38,53,31,0.08)]" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 80px)' }}>
-          <CheckCircle2 size={16} className="shrink-0 text-[#4F7D32]" /> <span className="[overflow-wrap:anywhere]">{toast.text}</span>
+        <div key={toast.id} role="status" className="animate-fade-in fixed right-4 z-[60] flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-xs font-medium text-[#26351F] shadow-[0_8px_30px_rgba(38,53,31,0.08)] sm:text-sm" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 80px)' }}>
+          <CheckCircle2 size={16} className="shrink-0 text-[#4F7D32]" /> <span className={toast.text.startsWith('Cart empty') ? 'whitespace-nowrap' : '[overflow-wrap:anywhere]'}>{toast.text}</span>
         </div>
       )}
 
@@ -1188,7 +1188,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a>
               </nav>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => { if (hasOrderItems) openCheckout(); else { showToast('Your cart is empty. Browse sites to add a placement.'); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); } }} className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E7E8D9] bg-white text-[#26351F] transition duration-200 ease-out hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`View cart, ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`} title={`Cart · ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}>
+                <button type="button" onClick={() => { if (hasOrderItems) openCheckout(); else { showToast('Cart empty · Browse sites'); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); } }} className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E7E8D9] bg-white text-[#26351F] transition duration-200 ease-out hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`View cart, ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`} title={`Cart · ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}>
                   <ShoppingCart size={18} />
                   {cartItemCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#4F7D32] px-1 text-[10px] font-semibold leading-none text-white tabular-nums">{cartItemCount > 99 ? '99+' : cartItemCount}</span>}
                 </button>
