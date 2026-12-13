@@ -1214,9 +1214,13 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             {lastPaidOrder && <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
             <section className="bg-white">
               <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-1.5 text-[13px] font-medium text-[#26351F]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F5B52E]" aria-hidden="true" />
-                  {sites.length} sample publisher listings <span className="text-[#6D775F]">•</span> compare before ordering
+                <p className="inline-flex max-w-full items-start gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-xs font-medium text-[#26351F] sm:items-center sm:py-1.5 sm:text-[13px]">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5B52E] sm:mt-0" aria-hidden="true" />
+                  <span className="flex min-w-0 flex-col gap-0.5 leading-snug sm:flex-row sm:items-center sm:gap-2">
+                    <span className="whitespace-nowrap">{sites.length} sample publisher listings</span>
+                    <span className="hidden text-[#6D775F] sm:inline">•</span>
+                    <span className="text-[#59624D]">Compare before ordering</span>
+                  </span>
                 </p>
                 <h1 className="mt-6 max-w-[820px] text-[clamp(2.4rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#26351F]">
                   Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span>
