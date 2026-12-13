@@ -1235,12 +1235,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <button type="submit" className={primaryBtn}>Browse Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
                 </form>
                 <p className="mt-2 max-w-[620px] pl-3 text-xs text-[#6D775F]">Search matches website domains. Use marketplace filters for country, category, DA/DR and traffic.</p>
-                <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#6D775F]">
+                <ul className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
                   {['DA & DR shown separately', 'Estimated traffic', 'Delivery ranges', 'Price per link'].map((t) => (
-                    <li key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4F7D32]" />{t}</li>
+                    <li key={t} className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[#E7E8D9] bg-white px-2 py-2 text-[11px] leading-tight text-[#59624D] sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13px] sm:leading-normal"><Check size={13} className="shrink-0 text-[#4F7D32]" /><span>{t}</span></li>
                   ))}
                 </ul>
-                <dl className="mt-10 grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+                <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-5 lg:gap-x-0">
                   {[
                     [String(sites.length), 'Sample publisher listings'],
                     [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
@@ -1248,10 +1248,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     [String(CATEGORIES.length - 1), 'Marketplace categories'],
                     [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest price per link'],
                   ].map(([v, l], i) => (
-                    <div key={l} className={`pr-6 ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
+                    <div key={l} className={`min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 ${i === 4 ? 'col-span-2 flex items-center gap-3 sm:col-span-1 sm:block' : ''} ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
                       <dt className="sr-only">{l}</dt>
-                      <dd className="text-[26px] font-semibold tracking-[-0.02em] text-[#26351F] tabular-nums">{v}</dd>
-                      <dd className="mt-1 text-[13px] text-[#6D775F]">{l}</dd>
+                      <dd className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] tabular-nums sm:text-[26px]">{v}</dd>
+                      <dd className={`text-[11px] leading-snug text-[#6D775F] sm:mt-1 sm:text-[13px] sm:leading-normal ${i === 4 ? 'min-w-0 sm:mt-1' : 'mt-1'}`}>{l}</dd>
                     </div>
                   ))}
                 </dl>
