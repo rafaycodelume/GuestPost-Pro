@@ -111,13 +111,25 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    setLoadingInquiries(true);
-    adminListContactInquiries(token).then(({ inquiries }) => {
-      if (!cancelled) setContactInquiries(inquiries);
-    }).catch((reason: unknown) => {
-      if (!cancelled) setError(reason instanceof Error ? reason.message : "Contact inquiries could not be loaded.");
-    }).finally(() => { if (!cancelled) setLoadingInquiries(false); });
-    return () => { cancelled = true; };
+    const refreshInquiries = () => {
+      setLoadingInquiries(true);
+      adminListContactInquiries(token).then(({ inquiries }) => {
+        if (!cancelled) setContactInquiries(inquiries);
+      }).catch((reason: unknown) => {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : "Contact inquiries could not be loaded.");
+      }).finally(() => { if (!cancelled) setLoadingInquiries(false); });
+    };
+    const refreshWhenVisible = () => { if (document.visibilityState === "visible") refreshInquiries(); };
+    refreshInquiries();
+    const interval = window.setInterval(refreshInquiries, 20_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [token]);
 
   useEffect(() => {
@@ -322,7 +334,7 @@ export default function AdminOrdersPage() {
         </section>
         <section aria-label="Contact inquiries" className="mb-8 overflow-hidden rounded-2xl border border-[#E7E8D9] bg-white shadow-[0_4px_18px_rgba(38,53,31,0.035)]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0E8] px-4 py-4 sm:px-5">
-            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF1FF] text-[#315CA8]"><MessageSquareText size={18} /></span><div><h2 className="font-semibold">Contact inbox</h2><p className="mt-0.5 text-xs text-[#6D775F]">Messages submitted from the website contact widget</p></div></div>
+            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF1FF] text-[#315CA8]"><MessageSquareText size={18} /></span><div><h2 className="font-semibold">Contact inbox</h2><p className="mt-0.5 text-xs text-[#6D775F]">Messages submitted from the website contact widget · auto-refreshes</p></div></div>
             <span className="rounded-full bg-[#F7F8F3] px-3 py-1.5 text-xs font-semibold tabular-nums text-[#59624D]">{contactInquiries.length} {contactInquiries.length === 1 ? "message" : "messages"}</span>
           </div>
           <div className="max-h-[520px] space-y-2 overflow-y-auto p-3 sm:p-4">
