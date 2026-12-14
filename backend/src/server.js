@@ -348,6 +348,7 @@ const customerRegisterSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
   email: z.string().trim().email().max(254),
   password: z.string().min(10).max(128),
+  returnTo: z.enum(["checkout"]).optional(),
 });
 const customerLoginSchema = z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(128) });
 const accountEmailSchema = z.object({ email: z.string().trim().email().max(254) });
@@ -376,7 +377,7 @@ app.post("/api/auth/register", async (req, res) => {
       verificationTokenHash: verification.tokenHash, verificationExpiresAt: verification.expiresAt,
     });
     try {
-      await sendAccountVerificationEmail(user, verification.token);
+      await sendAccountVerificationEmail(user, verification.token, parsed.data.returnTo);
     } catch (error) {
       console.error("Customer verification email failed:", error?.message ?? "unknown error");
       return res.status(502).json({ error: "Account was created but the verification email could not be sent. Check SMTP and request a new verification email." });
@@ -625,8 +626,10 @@ app.post("/api/payments/checkout", async (req, res) => {
       res.set("Retry-After", "900");
       return res.status(429).json({ error: "Too many checkout attempts. Please wait and try again." });
     }
-    const ownerId = getSession(req, res);
+    const ownerId = getAuthenticatedUserId(req, res);
     if (!ownerId) return;
+    const customer = await getCustomerAccountById(ownerId);
+    if (!customer?.emailVerifiedAt) return res.status(401).json({ error: "Verify your email and sign in before checkout." });
     const order = orderInput.parse(req.body);
     const idempotencyKey = req.get("idempotency-key");
     if (!idempotencyKey || idempotencyKey.length > 120) {
@@ -643,7 +646,7 @@ app.post("/api/payments/checkout", async (req, res) => {
       ownerId,
       idempotencyKey,
       domains: validation.domains,
-      value: { ...order, sites: validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category })), packages: validation.packages },
+      value: { ...order, email: customer.email, fullName: customer.fullName, sites: validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category })), packages: validation.packages },
     });
     if (!record) return res.status(409).json({ error: "Please refresh your saved sites before checkout." });
     if (record.payment?.status === "paid") return res.status(409).json({ error: "This order has already been paid." });
@@ -673,7 +676,7 @@ app.post("/api/payments/checkout", async (req, res) => {
 
 app.get("/api/orders/:orderId", async (req, res) => {
   try {
-    const ownerId = getSession(req, res);
+    const ownerId = getAuthenticatedUserId(req, res);
     if (!ownerId) return;
     const orderId = z.string().regex(/^GP-\d{5}$/).safeParse(req.params.orderId);
     if (!orderId.success) return res.status(400).json({ error: "That order ID is invalid." });
@@ -685,7 +688,7 @@ app.get("/api/orders/:orderId", async (req, res) => {
 
 app.post("/api/orders/:orderId/requirements", rateLimit("order-requirements", 20, 15 * 60 * 1000), async (req, res) => {
   try {
-    const ownerId = getSession(req, res);
+    const ownerId = getAuthenticatedUserId(req, res);
     if (!ownerId) return;
     const orderId = z.string().regex(/^GP-\d{5}$/).safeParse(req.params.orderId);
     if (!orderId.success) return res.status(400).json({ error: "That order ID is invalid." });
@@ -693,7 +696,9 @@ app.post("/api/orders/:orderId/requirements", rateLimit("order-requirements", 20
     if (!record || record.payment?.status !== "paid") return res.status(402).json({ error: "Payment must be confirmed before submitting requirements." });
     const parsed = orderRequirementsInput.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "Please check the submitted requirements." });
-    const next = { ...record.value, ...parsed.data, orderId: orderId.data, payment: record.payment.provider, requirementsComplete: true };
+    const customer = await getCustomerAccountById(ownerId);
+    if (!customer?.emailVerifiedAt) return res.status(401).json({ error: "Verify your email and sign in before submitting order details." });
+    const next = { ...record.value, ...parsed.data, email: customer.email, orderId: orderId.data, payment: record.payment.provider, requirementsComplete: true };
     const validation = validateOrder(next, true);
     if (validation.error) return res.status(400).json({ error: validation.error });
     next.sites = validation.canonicalSites.map(({ domain, price, category }) => ({ domain, price, category }));
@@ -714,7 +719,7 @@ app.post("/api/orders/:orderId/requirements", rateLimit("order-requirements", 20
 
 app.get("/api/payments/stripe/:sessionId", rateLimit("stripe-verification", 60, 15 * 60 * 1000), async (req, res) => {
   try {
-    const ownerId = getSession(req, res);
+    const ownerId = getAuthenticatedUserId(req, res);
     if (!ownerId) return;
     const record = await getOwnerOrderByPayment(ownerId, "Stripe", req.params.sessionId);
     if (!record) return res.status(404).json({ error: "That Stripe checkout session was not found." });
@@ -731,7 +736,7 @@ app.get("/api/payments/stripe/:sessionId", rateLimit("stripe-verification", 60, 
 
 app.get("/api/payments/stripe-intent/:intentId", rateLimit("stripe-verification", 60, 15 * 60 * 1000), async (req, res) => {
   try {
-    const ownerId = getSession(req, res);
+    const ownerId = getAuthenticatedUserId(req, res);
     if (!ownerId) return;
     const record = await getOwnerOrderByPayment(ownerId, "Stripe", req.params.intentId);
     if (!record) return res.status(404).json({ error: "That Stripe payment was not found." });
@@ -746,7 +751,7 @@ app.get("/api/payments/stripe-intent/:intentId", rateLimit("stripe-verification"
 
 app.post("/api/payments/paypal/capture", rateLimit("paypal-capture", 30, 15 * 60 * 1000), async (req, res) => {
   try {
-    const ownerId = getSession(req, res);
+    const ownerId = getAuthenticatedUserId(req, res);
     if (!ownerId) return;
     const paypalOrderId = z.string().min(1).max(128).parse(req.body?.orderId);
     const record = await getOwnerOrderByPayment(ownerId, "PayPal", paypalOrderId);

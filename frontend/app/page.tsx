@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getOrder, getPaymentConfig, listSelections, listSites, submitRequirements, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
+import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, listSelections, listSites, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
@@ -308,6 +308,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [view, setView] = useState<CheckoutView>('marketplace');
   const [step, setStep] = useState(1);
   const [details, setDetails] = useState<Details>({ fullName: '', email: '', contact: '', website: '', brand: '' });
+  const [checkoutAccount, setCheckoutAccount] = useState<CustomerAccount | null>(null);
   const [detailsErrors, setDetailsErrors] = useState<Partial<Details>>({});
   const [articleChoice, setArticleChoice] = useState<'have' | 'need' | null>(null);
   const [articleMethod, setArticleMethod] = useState<'text' | 'link'>('text');
@@ -345,6 +346,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [draftLoaded, setDraftLoaded] = useState(false);
 
   useEffect(() => {
+    const checkoutRequested = new URLSearchParams(window.location.search).get('checkout') === '1';
     try {
       const lastPaid = localStorage.getItem('guestpost-pro.last-paid');
       if (lastPaid) setLastPaidOrder(JSON.parse(lastPaid));
@@ -367,11 +369,15 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         if (typeof draft.haveUnique === 'boolean') setHaveUnique(draft.haveUnique);
         if (draft.payment === 'Stripe' || draft.payment === 'PayPal') setPayment(draft.payment);
         if (typeof draft.agree === 'boolean') setAgree(draft.agree);
-        if (draft.view === 'checkout' && [1, 2, 3].includes(draft.step)) { setView('checkout'); setStep(draft.step); }
+        if (draft.view === 'checkout' && [1, 2, 3].includes(draft.step)) {
+          if (sessionStorage.getItem('guestpost-pro.user-token')) { setView('checkout'); setStep(draft.step); }
+          else window.location.replace('/account?returnTo=checkout');
+        }
         if (draft.activeOrderId) setActiveOrderId(draft.activeOrderId);
         if (draft.paidReceipt) setPaidReceipt(draft.paidReceipt);
       }
     } catch { localStorage.removeItem('guestpost-pro.checkout-draft'); }
+    if (checkoutRequested && sessionStorage.getItem('guestpost-pro.user-token')) { setView('checkout'); setStep(1); }
     setDraftLoaded(true);
   }, []);
 
@@ -379,6 +385,17 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     if (!draftLoaded) return;
     localStorage.setItem('guestpost-pro.checkout-draft', JSON.stringify({ details, packageQuantity, packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view: view === 'thankyou' ? 'checkout' : view, step: view === 'thankyou' ? 3 : step, activeOrderId, paidReceipt }));
   }, [draftLoaded, details, packageQuantity, packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view, step, activeOrderId, paidReceipt]);
+
+  useEffect(() => {
+    if (!draftLoaded || !sessionStorage.getItem('guestpost-pro.user-token')) return;
+    getCustomerAccount().then(({ user }) => {
+      setCheckoutAccount(user);
+      setDetails((current) => ({ ...current, fullName: current.fullName || user.fullName, email: user.email }));
+    }).catch(() => {
+      sessionStorage.removeItem('guestpost-pro.user-token');
+      window.location.replace('/account?returnTo=checkout');
+    });
+  }, [draftLoaded]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -674,6 +691,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   function openCheckout() {
     if (!hasOrderItems) return;
     setDrawerOpen(false);
+    if (!sessionStorage.getItem('guestpost-pro.user-token')) {
+      window.location.assign('/account?returnTo=checkout');
+      return;
+    }
     setView('checkout');
     setStep(1);
     setPlaceError('');
@@ -750,6 +771,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }
 
   async function placeOrder() {
+    if (!sessionStorage.getItem('guestpost-pro.user-token')) { window.location.assign('/account?returnTo=checkout'); return; }
     if (!articleChoice) { setArticleErrors({ choice: 'Choose article writing or provide your own article before payment.' }); return; }
     if (articleChoice === 'need' && !needWriting) { setArticleErrors({ writing: 'Choose the article writing option before payment.' }); return; }
     if (!agree) { setAgreeError('Please agree to the terms to place your order.'); return; }
@@ -1075,7 +1097,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     <p className="mt-1 text-[13px] text-[#59624D]">We need these details to send your receipt and manage the placement.</p>
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div><label className={labelClass} htmlFor="co-name">Full Name *</label><input id="co-name" autoComplete="name" value={details.fullName} onChange={(e) => setDetails({ ...details, fullName: e.target.value })} placeholder="Your full name" className={detailsErrors.fullName ? inputErrorClass : inputClass} />{detailsErrors.fullName && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.fullName}</p>}</div>
-                      <div><label className={labelClass} htmlFor="co-email">Email *</label><input id="co-email" type="email" autoComplete="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.email}</p>}</div>
+                      <div><label className={labelClass} htmlFor="co-email">Account email *</label><input id="co-email" type="email" autoComplete="email" readOnly={Boolean(checkoutAccount)} value={checkoutAccount?.email ?? details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" className={detailsErrors.email ? inputErrorClass : inputClass} />{checkoutAccount && <p className="mt-1.5 text-[12px] text-[#6D775F]">Order updates will go to your verified account email.</p>}{detailsErrors.email && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.email}</p>}</div>
                       <div><label className={labelClass} htmlFor="co-contact">WhatsApp Number or Telegram Username *</label><input id="co-contact" required autoComplete="off" value={details.contact} onChange={(e) => setDetails({ ...details, contact: e.target.value })} placeholder="+92 300 1234567 or @username" className={detailsErrors.contact ? inputErrorClass : inputClass} />{detailsErrors.contact && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.contact}</p>}</div>
                       <div><label className={labelClass} htmlFor="co-website">Website to Promote *</label><input id="co-website" value={details.website} onChange={(e) => setDetails({ ...details, website: e.target.value })} placeholder="yoursite.com" className={detailsErrors.website ? inputErrorClass : inputClass} />{detailsErrors.website && <p className="mt-1.5 text-[13px] text-[#D9361E]">{detailsErrors.website}</p>}</div>
                       <div className="sm:col-span-2"><label className={labelClass} htmlFor="co-brand">Brand / Business Name</label><input id="co-brand" value={details.brand} onChange={(e) => setDetails({ ...details, brand: e.target.value })} placeholder="Your brand or business" className={inputClass} /></div>

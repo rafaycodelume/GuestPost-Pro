@@ -60,8 +60,9 @@ export function isAccountVerificationEmailConfigured() {
   return isEmailConfigured() && Boolean(siteUrl("/verify-email"));
 }
 
-export async function sendAccountVerificationEmail(user, token) {
-  const verificationUrl = siteUrl(`/verify-email?token=${encodeURIComponent(token)}`);
+export async function sendAccountVerificationEmail(user, token, returnTo) {
+  const next = returnTo === "checkout" ? "&returnTo=checkout" : "";
+  const verificationUrl = siteUrl(`/verify-email?token=${encodeURIComponent(token)}${next}`);
   if (!verificationUrl) throw new Error("FRONTEND_URL must be a valid URL to send account verification.");
   const transporter = createTransporter();
   const displayName = user.fullName?.trim() || "there";

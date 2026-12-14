@@ -49,6 +49,8 @@ export default function CustomerAccountPage() {
   const [orderSearch, setOrderSearch] = useState("");
 
   useEffect(() => {
+    const returnToCheckout = new URLSearchParams(window.location.search).get("returnTo") === "checkout";
+    if (returnToCheckout) setNotice("Sign in or create an account to continue checkout. Verify your email first; you’ll return to your saved cart afterward.");
     if (!sessionStorage.getItem(TOKEN_KEY)) { setLoading(false); return; }
     let cancelled = false;
     Promise.all([getCustomerAccount(), listCustomerOrders()]).then(([profile, result]) => {
@@ -92,11 +94,16 @@ export default function CustomerAccountPage() {
     event.preventDefault(); setBusy(true); setError(""); setNotice(""); setVerificationSent(false);
     try {
       if (mode === "register") {
-        const result = await registerCustomer(fullName, email, password);
+        const returnTo = new URLSearchParams(window.location.search).get("returnTo") === "checkout" ? "checkout" : undefined;
+        const result = await registerCustomer(fullName, email, password, returnTo);
         setNotice(result.message); setVerificationSent(true);
       } else {
         const result = await loginCustomer(email, password);
         sessionStorage.setItem(TOKEN_KEY, result.token);
+        if (new URLSearchParams(window.location.search).get("returnTo") === "checkout") {
+          window.location.assign("/?checkout=1");
+          return;
+        }
         const [profile, list] = await Promise.all([getCustomerAccount(), listCustomerOrders()]);
         setAccount(profile.user); setOrders(list.orders); setSelectedId(list.orders[0]?.id ?? ""); setPassword("");
       }

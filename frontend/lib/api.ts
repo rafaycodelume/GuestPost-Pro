@@ -40,8 +40,8 @@ export function listSites() {
 
 export type CustomerAccount = { id: string; email: string; fullName: string; emailVerified: boolean };
 
-export function registerCustomer(fullName: string, email: string, password: string) {
-  return request<{ message: string }>("/auth/register", { method: "POST", body: JSON.stringify({ fullName, email, password }) });
+export function registerCustomer(fullName: string, email: string, password: string, returnTo?: "checkout") {
+  return request<{ message: string }>("/auth/register", { method: "POST", body: JSON.stringify({ fullName, email, password, returnTo }) });
 }
 
 export function loginCustomer(email: string, password: string) {
