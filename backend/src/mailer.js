@@ -201,7 +201,7 @@ export async function sendAdminOrderNotificationEmail(order) {
   ];
   const anchors = Object.entries(value.anchors ?? {}).map(([site, anchor]) => `${site === "single" ? "Order" : site}: ${anchor}`);
   const anchorHtml = anchors.length ? `<p style="margin:12px 0 4px;color:${MUTED};font-size:12px;font-weight:bold">Anchor text</p>${detailsTableHtml(anchors.map((anchor, index) => [`Link ${index + 1}`, anchor]))}` : "";
-  const dashboardUrl = siteUrl("/orders");
+  const dashboardUrl = siteUrl("/dashboard");
   const html = renderEmail({
     title: "A new order is ready",
     preheader: `Paid order ${summary.orderId} · ${value.fullName || value.email}`,

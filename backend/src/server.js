@@ -13,6 +13,7 @@ import {
   getOwnerOrderByPayment,
   getOwnerOrderByOrderId,
   getAdminOrderById,
+  getAdminDashboardAnalytics,
   getCustomerAccountByEmail,
   getCustomerAccountById,
   initializeStore,
@@ -462,6 +463,16 @@ app.get("/api/admin/orders", async (req, res) => {
   try {
     const records = await listAdminOrders(requestedStatus);
     return res.json({ data: { orders: records.map(adminOrderResponse), emailConfigured: isEmailConfigured(), orderNotificationConfigured: isAdminNotificationConfigured() } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.get("/api/admin/dashboard", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const period = typeof req.query.period === "string" ? req.query.period : "month";
+  if (!["day", "month", "year"].includes(period)) return res.status(400).json({ error: "Choose day, month or year for the analytics period." });
+  try {
+    const analytics = await getAdminDashboardAnalytics(period);
+    return res.json({ data: { ...analytics, period } });
   } catch (error) { return sendError(res, error); }
 });
 

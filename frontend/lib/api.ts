@@ -130,6 +130,34 @@ export function capturePayPalPayment(orderId: string) {
 }
 
 export type AdminStatus = "pending" | "in_progress" | "completed" | "cancelled";
+export type AdminDashboardPeriod = "day" | "month" | "year";
+export type AdminDashboardData = {
+  period: AdminDashboardPeriod;
+  summary: {
+    usersTotal: number;
+    verifiedUsers: number;
+    pendingVerifications: number;
+    ordersTotal: number;
+    paidOrders: number;
+    totalRevenue: number;
+    pendingOrders: number;
+    inProgressOrders: number;
+    completedOrders: number;
+    cancelledOrders: number;
+  };
+  periods: Array<{
+    bucket: string;
+    signups: number;
+    verifiedSignups: number;
+    orders: number;
+    paidOrders: number;
+    revenue: number;
+    pendingOrders: number;
+    inProgressOrders: number;
+    completedOrders: number;
+    cancelledOrders: number;
+  }>;
+};
 export type AdminOrderDetails = {
   orderId: string;
   fullName: string;
@@ -190,6 +218,10 @@ export function adminLogin(password: string) {
 
 export function adminListOrders(token: string, status: AdminStatus | "all" = "all") {
   return adminRequest<{ orders: AdminOrder[]; emailConfigured: boolean; orderNotificationConfigured: boolean }>(`/admin/orders?status=${status}`, token);
+}
+
+export function adminDashboard(token: string, period: AdminDashboardPeriod) {
+  return adminRequest<AdminDashboardData>(`/admin/dashboard?period=${period}`, token);
 }
 
 export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string, links: string[]) {

@@ -675,6 +675,118 @@ export async function listAdminOrders(status = null) {
   return result.rows.map(mapOrderRow);
 }
 
+export async function getAdminDashboardAnalytics(period = "month") {
+  const unit = ["day", "month", "year"].includes(period) ? period : "month";
+  if (!pool) {
+    const store = await getStore();
+    const users = store.users ?? [];
+    const orders = store.orders ?? [];
+    const grouped = new Map();
+    const bucketFor = (value) => {
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return null;
+      if (unit === "year") return `${date.getUTCFullYear()}`;
+      if (unit === "month") return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+      return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+    };
+    const getBucket = (key) => {
+      if (!grouped.has(key)) grouped.set(key, { bucket: key, signups: 0, verifiedSignups: 0, orders: 0, paidOrders: 0, revenue: 0, pendingOrders: 0, inProgressOrders: 0, completedOrders: 0, cancelledOrders: 0 });
+      return grouped.get(key);
+    };
+    for (const user of users) {
+      const key = bucketFor(user.createdAt);
+      if (!key) continue;
+      const item = getBucket(key);
+      item.signups += 1;
+      if (user.emailVerifiedAt) item.verifiedSignups += 1;
+    }
+    for (const order of orders) {
+      const key = bucketFor(order.createdAt);
+      if (!key) continue;
+      const item = getBucket(key);
+      const status = order.fulfillmentStatus ?? "pending";
+      item.orders += 1;
+      if (order.payment?.status === "paid") {
+        item.paidOrders += 1;
+        item.revenue += Number(order.value?.total) || 0;
+      }
+      if (status === "pending") item.pendingOrders += 1;
+      if (status === "in_progress") item.inProgressOrders += 1;
+      if (status === "completed") item.completedOrders += 1;
+      if (status === "cancelled") item.cancelledOrders += 1;
+    }
+    return {
+      summary: {
+        usersTotal: users.length,
+        verifiedUsers: users.filter((user) => user.emailVerifiedAt).length,
+        pendingVerifications: users.filter((user) => !user.emailVerifiedAt).length,
+        ordersTotal: orders.length,
+        paidOrders: orders.filter((order) => order.payment?.status === "paid").length,
+        totalRevenue: orders.reduce((sum, order) => sum + (order.payment?.status === "paid" ? Number(order.value?.total) || 0 : 0), 0),
+        pendingOrders: orders.filter((order) => (order.fulfillmentStatus ?? "pending") === "pending").length,
+        inProgressOrders: orders.filter((order) => order.fulfillmentStatus === "in_progress").length,
+        completedOrders: orders.filter((order) => order.fulfillmentStatus === "completed").length,
+        cancelledOrders: orders.filter((order) => order.fulfillmentStatus === "cancelled").length,
+      },
+      periods: [...grouped.values()].sort((a, b) => b.bucket.localeCompare(a.bucket)),
+    };
+  }
+
+  const [users, orderSummary, userPeriods, orderPeriods] = await Promise.all([
+    pool.query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE email_verified_at IS NOT NULL)::int AS verified FROM customer_accounts`),
+    pool.query(`
+      SELECT count(*)::int AS total,
+        count(*) FILTER (WHERE payment->>'status' = 'paid')::int AS paid,
+        COALESCE(sum((value->>'total')::numeric) FILTER (WHERE payment->>'status' = 'paid'), 0)::numeric AS revenue,
+        count(*) FILTER (WHERE fulfillment_status = 'pending')::int AS pending,
+        count(*) FILTER (WHERE fulfillment_status = 'in_progress')::int AS in_progress,
+        count(*) FILTER (WHERE fulfillment_status = 'completed')::int AS completed,
+        count(*) FILTER (WHERE fulfillment_status = 'cancelled')::int AS cancelled
+      FROM marketplace_orders
+    `),
+    pool.query(`SELECT date_trunc('${unit}', created_at) AS bucket, count(*)::int AS signups, count(*) FILTER (WHERE email_verified_at IS NOT NULL)::int AS verified_signups FROM customer_accounts GROUP BY 1`),
+    pool.query(`
+      SELECT date_trunc('${unit}', created_at) AS bucket, count(*)::int AS orders,
+        count(*) FILTER (WHERE payment->>'status' = 'paid')::int AS paid_orders,
+        COALESCE(sum((value->>'total')::numeric) FILTER (WHERE payment->>'status' = 'paid'), 0)::numeric AS revenue,
+        count(*) FILTER (WHERE fulfillment_status = 'pending')::int AS pending,
+        count(*) FILTER (WHERE fulfillment_status = 'in_progress')::int AS in_progress,
+        count(*) FILTER (WHERE fulfillment_status = 'completed')::int AS completed,
+        count(*) FILTER (WHERE fulfillment_status = 'cancelled')::int AS cancelled
+      FROM marketplace_orders GROUP BY 1
+    `),
+  ]);
+  const periods = new Map();
+  const bucketText = (date) => {
+    const iso = date.toISOString();
+    return unit === "year" ? iso.slice(0, 4) : unit === "month" ? iso.slice(0, 7) : iso.slice(0, 10);
+  };
+  for (const row of userPeriods.rows) periods.set(bucketText(row.bucket), { bucket: bucketText(row.bucket), signups: row.signups, verifiedSignups: row.verified_signups, orders: 0, paidOrders: 0, revenue: 0, pendingOrders: 0, inProgressOrders: 0, completedOrders: 0, cancelledOrders: 0 });
+  for (const row of orderPeriods.rows) {
+    const bucket = bucketText(row.bucket);
+    const item = periods.get(bucket) ?? { bucket, signups: 0, verifiedSignups: 0, orders: 0, paidOrders: 0, revenue: 0, pendingOrders: 0, inProgressOrders: 0, completedOrders: 0, cancelledOrders: 0 };
+    Object.assign(item, { orders: row.orders, paidOrders: row.paid_orders, revenue: Number(row.revenue), pendingOrders: row.pending, inProgressOrders: row.in_progress, completedOrders: row.completed, cancelledOrders: row.cancelled });
+    periods.set(bucket, item);
+  }
+  const userSummary = users.rows[0];
+  const orders = orderSummary.rows[0];
+  return {
+    summary: {
+      usersTotal: userSummary.total,
+      verifiedUsers: userSummary.verified,
+      pendingVerifications: userSummary.total - userSummary.verified,
+      ordersTotal: orders.total,
+      paidOrders: orders.paid,
+      totalRevenue: Number(orders.revenue),
+      pendingOrders: orders.pending,
+      inProgressOrders: orders.in_progress,
+      completedOrders: orders.completed,
+      cancelledOrders: orders.cancelled,
+    },
+    periods: [...periods.values()].sort((a, b) => b.bucket.localeCompare(a.bucket)),
+  };
+}
+
 export async function getAdminOrderById(id) {
   if (!pool) return (await getStore()).orders.find((record) => record.id === id && record.payment?.status === "paid") ?? null;
   const result = await pool.query(`
