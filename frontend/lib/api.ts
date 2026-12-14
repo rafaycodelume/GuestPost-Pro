@@ -9,9 +9,10 @@ function getSessionId() {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const userToken = typeof window === "undefined" ? null : window.sessionStorage.getItem("guestpost-pro.user-token");
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
-    headers: { "content-type": "application/json", "x-session-id": getSessionId(), ...init?.headers },
+    headers: { "content-type": "application/json", "x-session-id": getSessionId(), ...(userToken ? { authorization: `Bearer ${userToken}` } : {}), ...init?.headers },
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -35,6 +36,32 @@ export type Site = {
 
 export function listSites() {
   return request<Site[]>("/sites");
+}
+
+export type CustomerAccount = { id: string; email: string; fullName: string; emailVerified: boolean };
+
+export function registerCustomer(fullName: string, email: string, password: string) {
+  return request<{ message: string }>("/auth/register", { method: "POST", body: JSON.stringify({ fullName, email, password }) });
+}
+
+export function loginCustomer(email: string, password: string) {
+  return request<{ token: string; expiresIn: number; user: CustomerAccount }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+}
+
+export function resendCustomerVerification(email: string) {
+  return request<{ message: string }>("/auth/resend-verification", { method: "POST", body: JSON.stringify({ email }) });
+}
+
+export function verifyCustomerEmail(token: string) {
+  return request<{ user: CustomerAccount; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
+}
+
+export function getCustomerAccount() {
+  return request<{ user: CustomerAccount }>("/auth/me");
+}
+
+export function listCustomerOrders() {
+  return request<{ orders: AdminOrder[] }>("/account/orders");
 }
 
 export function listSelections() {

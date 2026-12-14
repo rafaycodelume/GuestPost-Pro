@@ -19,10 +19,11 @@ async function readJsonStore() {
     return {
       selections: Array.isArray(parsed.selections) ? parsed.selections : [],
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      users: Array.isArray(parsed.users) ? parsed.users : [],
     };
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return { selections: [], orders: [] };
+    return { selections: [], orders: [], users: [] };
   }
 }
 
@@ -68,6 +69,17 @@ export async function initializeStore() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         UNIQUE (owner_id, idempotency_key)
       );
+      CREATE TABLE IF NOT EXISTS customer_accounts (
+        id UUID PRIMARY KEY,
+        email TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        email_verified_at TIMESTAMPTZ,
+        verification_token_hash TEXT,
+        verification_expires_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_uidx ON customer_accounts (lower(email));
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'pending';
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completion_message TEXT NOT NULL DEFAULT '';
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
@@ -266,6 +278,161 @@ export async function getStore() {
   } finally {
     client.release();
   }
+}
+
+function mapCustomerRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    email: row.email,
+    fullName: row.full_name ?? row.fullName,
+    passwordHash: row.password_hash ?? row.passwordHash,
+    emailVerifiedAt: row.email_verified_at?.toISOString?.() ?? row.emailVerifiedAt ?? null,
+    verificationTokenHash: row.verification_token_hash ?? row.verificationTokenHash ?? null,
+    verificationExpiresAt: row.verification_expires_at?.toISOString?.() ?? row.verificationExpiresAt ?? null,
+    createdAt: row.created_at?.toISOString?.() ?? row.createdAt ?? null,
+  };
+}
+
+export async function createCustomerAccount({ id, email, fullName, passwordHash, verificationTokenHash, verificationExpiresAt }) {
+  if (!pool) {
+    return updateStore((store) => {
+      if (store.users.some((user) => user.email.toLowerCase() === email.toLowerCase())) {
+        const error = new Error("Customer account already exists.");
+        error.code = "23505";
+        throw error;
+      }
+      const user = { id, email, fullName, passwordHash, emailVerifiedAt: null, verificationTokenHash, verificationExpiresAt, createdAt: new Date().toISOString() };
+      store.users.push(user);
+      return user;
+    });
+  }
+  const result = await pool.query(`
+    INSERT INTO customer_accounts (id, email, full_name, password_hash, verification_token_hash, verification_expires_at)
+    VALUES ($1, $2, $3, $4, $5, $6)
+    RETURNING id, email, full_name, password_hash, email_verified_at, verification_token_hash, verification_expires_at, created_at
+  `, [id, email, fullName, passwordHash, verificationTokenHash, verificationExpiresAt]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function getCustomerAccountByEmail(email) {
+  if (!pool) return mapCustomerRow((await getStore()).users.find((user) => user.email.toLowerCase() === email.toLowerCase()));
+  const result = await pool.query("SELECT * FROM customer_accounts WHERE lower(email) = lower($1) LIMIT 1", [email]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function getCustomerAccountById(id) {
+  if (!pool) return mapCustomerRow((await getStore()).users.find((user) => user.id === id));
+  const result = await pool.query("SELECT * FROM customer_accounts WHERE id = $1 LIMIT 1", [id]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function replaceCustomerVerification(email, verificationTokenHash, verificationExpiresAt) {
+  if (!pool) {
+    return updateStore((store) => {
+      const user = store.users.find((item) => item.email.toLowerCase() === email.toLowerCase() && !item.emailVerifiedAt);
+      if (!user) return null;
+      user.verificationTokenHash = verificationTokenHash;
+      user.verificationExpiresAt = verificationExpiresAt;
+      return user;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE customer_accounts SET verification_token_hash = $2, verification_expires_at = $3
+    WHERE lower(email) = lower($1) AND email_verified_at IS NULL
+    RETURNING *
+  `, [email, verificationTokenHash, verificationExpiresAt]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function verifyCustomerAccountEmail(tokenHash) {
+  if (!pool) {
+    return updateStore((store) => {
+      const user = store.users.find((item) => item.verificationTokenHash === tokenHash && item.verificationExpiresAt && new Date(item.verificationExpiresAt) > new Date());
+      if (!user) return null;
+      user.emailVerifiedAt = new Date().toISOString();
+      user.verificationTokenHash = null;
+      user.verificationExpiresAt = null;
+      return user;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE customer_accounts
+    SET email_verified_at = now(), verification_token_hash = NULL, verification_expires_at = NULL
+    WHERE verification_token_hash = $1 AND verification_expires_at > now() AND email_verified_at IS NULL
+    RETURNING *
+  `, [tokenHash]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function linkVerifiedGuestOrders(userId, email) {
+  if (!pool) {
+    return updateStore((store) => {
+      let linked = 0;
+      for (const order of store.orders) {
+        if (order.payment?.status === "paid" && order.value.email?.toLowerCase() === email.toLowerCase() && order.ownerId !== userId) {
+          order.ownerId = userId;
+          linked += 1;
+        }
+      }
+      return linked;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE marketplace_orders SET owner_id = $1
+    WHERE lower(value->>'email') = lower($2) AND payment->>'status' = 'paid' AND owner_id <> $1
+    RETURNING id
+  `, [userId, email]);
+  return result.rowCount ?? 0;
+}
+
+export async function moveGuestSelectionsToAccount(guestOwnerId, userId) {
+  if (guestOwnerId === userId) return 0;
+  if (!pool) {
+    return updateStore((store) => {
+      const guests = store.selections.filter((item) => item.ownerId === guestOwnerId);
+      const accountDomains = new Set(store.selections.filter((item) => item.ownerId === userId).map((item) => item.value.domain.toLowerCase()));
+      let moved = 0;
+      for (const item of guests) {
+        if (accountDomains.has(item.value.domain.toLowerCase())) {
+          store.selections = store.selections.filter((current) => current.id !== item.id);
+        } else {
+          item.ownerId = userId;
+          accountDomains.add(item.value.domain.toLowerCase());
+          moved += 1;
+        }
+      }
+      return moved;
+    });
+  }
+  return transaction(async (client) => {
+    const guests = await client.query("SELECT id, value FROM marketplace_selections WHERE owner_id = $1 FOR UPDATE", [guestOwnerId]);
+    let moved = 0;
+    for (const selection of guests.rows) {
+      const exists = await client.query("SELECT id FROM marketplace_selections WHERE owner_id = $1 AND lower(value->>'domain') = lower($2) LIMIT 1", [userId, selection.value.domain]);
+      if (exists.rowCount) {
+        await client.query("DELETE FROM marketplace_selections WHERE id = $1", [selection.id]);
+      } else {
+        await client.query("UPDATE marketplace_selections SET owner_id = $1 WHERE id = $2", [userId, selection.id]);
+        moved += 1;
+      }
+    }
+    return moved;
+  });
+}
+
+export async function listCustomerOrders(userId) {
+  if (!pool) {
+    return (await getStore()).orders
+      .filter((order) => order.ownerId === userId && order.payment?.status === "paid")
+      .sort((left, right) => new Date(right.createdAt) - new Date(left.createdAt));
+  }
+  const result = await pool.query(`
+    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
+    FROM marketplace_orders WHERE owner_id = $1 AND payment->>'status' = 'paid'
+    ORDER BY created_at DESC
+  `, [userId]);
+  return result.rows.map(mapOrderRow);
 }
 
 export async function listOwnerSelections(ownerId) {

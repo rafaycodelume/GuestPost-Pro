@@ -46,13 +46,37 @@ function siteUrl(path) {
   try {
     const url = new URL(process.env.FRONTEND_URL);
     if (!['http:', 'https:'].includes(url.protocol)) return "";
-    url.pathname = `${url.pathname.replace(/\/$/, "")}${path}`;
-    url.search = "";
+    const [pathname, search = ""] = path.split("?", 2);
+    url.pathname = `${url.pathname.replace(/\/$/, "")}${pathname}`;
+    url.search = search ? `?${search}` : "";
     url.hash = "";
     return url.toString();
   } catch {
     return "";
   }
+}
+
+export function isAccountVerificationEmailConfigured() {
+  return isEmailConfigured() && Boolean(siteUrl("/verify-email"));
+}
+
+export async function sendAccountVerificationEmail(user, token) {
+  const verificationUrl = siteUrl(`/verify-email?token=${encodeURIComponent(token)}`);
+  if (!verificationUrl) throw new Error("FRONTEND_URL must be a valid URL to send account verification.");
+  const transporter = createTransporter();
+  const displayName = user.fullName?.trim() || "there";
+  const html = renderEmail({
+    title: "Verify your email address",
+    preheader: "Confirm your email to access your GuestPost Pro account",
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(displayName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">Verify your email address to finish creating your GuestPost Pro account. This link expires in 30 minutes.</p>${buttonHtml("Verify email address", verificationUrl)}<p style="margin:18px 0 0;color:${MUTED};font-size:12px;line-height:19px">If you did not request an account, you can ignore this email.</p>`,
+  });
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM,
+    to: user.email,
+    subject: "Verify your GuestPost Pro account",
+    text: `Hi ${displayName},\n\nVerify your email address to finish creating your GuestPost Pro account. This link expires in 30 minutes.\n\n${verificationUrl}\n\nIf you did not request an account, you can ignore this email.`,
+    html,
+  });
 }
 
 function getOrderSummary(order) {

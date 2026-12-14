@@ -49,6 +49,8 @@ The root `render.yaml` is a Render Blueprint for the Express API and a PostgreSQ
 
 Open `/orders` on the deployed frontend. The API only returns paid orders after admin authentication; new paid orders start with fulfillment status `pending`. Set `ADMIN_PASSWORD` (at least 12 characters) and a unique random `ADMIN_TOKEN_SECRET` (at least 32 characters) in the backend environment. The dashboard uses a short-lived bearer token held in the current browser session; it is not stored in frontend source or a public environment variable.
 
+Customer accounts are available from **My account** in the marketplace header. Set a unique random `USER_AUTH_SECRET` (at least 32 characters) on the backend and configure SMTP plus `FRONTEND_URL` to enable signup email verification. Customer passwords are stored as scrypt hashes; signed account tokens expire after 24 hours. After email verification, paid guest orders with the same email are linked to the account. The `/account` dashboard only returns paid orders owned by the signed-in customer. For local development, add the same settings to `backend/.env`; PostgreSQL is recommended when keeping account data.
+
 Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` on Render to send mail. Set `ADMIN_NOTIFICATION_EMAIL` to the inbox that should receive new paid order alerts. After a customer pays and submits the campaign brief, the backend sends the customer an order confirmation and the configured admin inbox a detailed new-order email. The dashboard displays whether each order email was sent.
 
 In the order detail, set the status to **Completed**, add a short note, and use **Add URL** to include each Google Sheet or shared file link. The live email preview highlights those links in a separate **Your files & links** block. **Mark complete & email customer** sends the template with the customer name, order ID, placements, total, note and links filled in. The dashboard records the sent time and allows an admin to send it again. Make sure each file's sharing permissions allow the customer to open it. SMTP credentials and the admin password must remain backend-only.
@@ -65,6 +67,11 @@ All API responses use `{ "data": ... }`; errors use `{ "error": "..." }`.
 | --- | --- | --- |
 | `GET` | `/api/health` | Service health |
 | `GET` | `/api/sites` | Public marketplace catalog |
+| `POST` | `/api/auth/register` | Create customer account and send email verification |
+| `POST` | `/api/auth/verify-email` | Verify email and link matching paid guest orders |
+| `POST` | `/api/auth/login` | Sign in and receive a 24-hour customer token |
+| `GET` | `/api/auth/me` | Get the signed-in customer profile |
+| `GET` | `/api/account/orders` | List the signed-in customer's paid orders |
 | `GET` | `/api/selections` | Current browser's saved sites |
 | `POST` | `/api/selections` | Save a site from the catalog |
 | `DELETE` | `/api/selections/:id` | Remove one saved site |

@@ -1,29 +1,39 @@
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { z } from "zod";
 import {
   closeStore,
+  createCustomerAccount,
   createOwnerSelection,
   createPendingOrder,
   deleteOwnerSelection,
   getOwnerOrderByPayment,
   getOwnerOrderByOrderId,
   getAdminOrderById,
+  getCustomerAccountByEmail,
+  getCustomerAccountById,
   initializeStore,
   listAdminOrders,
+  listCustomerOrders,
   listOwnerSelections,
+  linkVerifiedGuestOrders,
   markOwnerOrderEmailSent,
   markOrderPaid,
   markOrderPaymentFailed,
   recordOrderCompletionEmail,
+  replaceCustomerVerification,
+  moveGuestSelectionsToAccount,
   updateAdminOrderStatus,
   updateOrderPaymentReference,
   updateOwnerOrderRequirements,
+  verifyCustomerAccountEmail,
 } from "./store.js";
-import { isAdminNotificationConfigured, isEmailConfigured, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
+import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
 import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
+import { createEmailVerificationToken, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
 import { SITES } from "./sites.js";
 import {
   amountMinor,
@@ -117,12 +127,31 @@ function packageUnitPrice(niche, country, authorityTier, trafficTier) {
 }
 
 function getSession(req, res) {
+  const authorization = req.get("authorization") ?? "";
+  if (authorization.startsWith("Bearer ")) {
+    const ownerId = verifyUserToken(authorization.slice(7));
+    if (!ownerId) {
+      res.status(401).json({ error: "Your account session has expired. Please sign in again." });
+      return null;
+    }
+    return ownerId;
+  }
   const parsed = sessionSchema.safeParse(req.get("x-session-id"));
   if (!parsed.success) {
     res.status(400).json({ error: "A valid browser session is required." });
     return null;
   }
   return parsed.data;
+}
+
+function getAuthenticatedUserId(req, res) {
+  const authorization = req.get("authorization") ?? "";
+  const userId = authorization.startsWith("Bearer ") ? verifyUserToken(authorization.slice(7)) : null;
+  if (!userId) {
+    res.status(401).json({ error: "Sign in to view your account." });
+    return null;
+  }
+  return userId;
 }
 
 function sendError(res, error) {
@@ -247,6 +276,134 @@ function adminOrderResponse(record) {
     completionLinks: record.completionLinks ?? [],
   };
 }
+
+const customerRegisterSchema = z.object({
+  fullName: z.string().trim().min(2).max(160),
+  email: z.string().trim().email().max(254),
+  password: z.string().min(10).max(128),
+});
+const customerLoginSchema = z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(128) });
+const accountEmailSchema = z.object({ email: z.string().trim().email().max(254) });
+const verificationSchema = z.object({ token: z.string().min(32).max(256) });
+const customerAuthAttempts = new Map();
+
+function customerAuthAllowed(ip, action, limit = 12) {
+  const key = `${action}:${ip}`;
+  const now = Date.now();
+  const current = customerAuthAttempts.get(key);
+  if (!current || current.expiresAt <= now) {
+    customerAuthAttempts.set(key, { count: 1, expiresAt: now + 15 * 60 * 1000 });
+    return true;
+  }
+  current.count += 1;
+  return current.count <= limit;
+}
+
+function publicCustomer(user) {
+  return { id: user.id, email: user.email, fullName: user.fullName, emailVerified: Boolean(user.emailVerifiedAt) };
+}
+
+app.post("/api/auth/register", async (req, res) => {
+  const parsed = customerRegisterSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter your name, a valid email, and a password with at least 10 characters." });
+  if (!isUserAuthConfigured()) return res.status(503).json({ error: "Customer accounts are not configured. Add USER_AUTH_SECRET on the backend." });
+  if (!isAccountVerificationEmailConfigured()) return res.status(503).json({ error: "Email verification is not configured. Add SMTP settings and FRONTEND_URL on the backend." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!customerAuthAllowed(ip, "register", 6)) return res.status(429).json({ error: "Too many account requests. Try again in 15 minutes." });
+  const email = parsed.data.email.toLowerCase();
+  const verification = createEmailVerificationToken();
+  try {
+    const user = await createCustomerAccount({
+      id: randomUUID(), email, fullName: parsed.data.fullName,
+      passwordHash: await hashUserPassword(parsed.data.password),
+      verificationTokenHash: verification.tokenHash, verificationExpiresAt: verification.expiresAt,
+    });
+    try {
+      await sendAccountVerificationEmail(user, verification.token);
+    } catch (error) {
+      console.error("Customer verification email failed:", error?.message ?? "unknown error");
+      return res.status(502).json({ error: "Account was created but the verification email could not be sent. Check SMTP and request a new verification email." });
+    }
+    return res.status(202).json({ data: { message: "Check your inbox for the email verification link. It expires in 30 minutes." } });
+  } catch (error) {
+    if (error?.code === "23505") return res.status(202).json({ data: { message: "If this email can register, a verification email has been sent. Check your inbox or request another link." } });
+    return sendError(res, error);
+  }
+});
+
+app.post("/api/auth/resend-verification", async (req, res) => {
+  const parsed = accountEmailSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter a valid email address." });
+  if (!isAccountVerificationEmailConfigured()) return res.status(503).json({ error: "Email verification is not configured on the backend." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!customerAuthAllowed(ip, "verify-email", 5)) return res.status(429).json({ error: "Too many requests. Try again in 15 minutes." });
+  try {
+    const user = await getCustomerAccountByEmail(parsed.data.email.toLowerCase());
+    if (user && !user.emailVerifiedAt) {
+      const verification = createEmailVerificationToken();
+      const updated = await replaceCustomerVerification(user.email, verification.tokenHash, verification.expiresAt);
+      if (updated) await sendAccountVerificationEmail(updated, verification.token);
+    }
+    return res.json({ data: { message: "If an unverified account exists for that email, a fresh verification link has been sent." } });
+  } catch (error) {
+    console.error("Verification email resend failed:", error?.message ?? "unknown error");
+    return res.json({ data: { message: "If an unverified account exists for that email, a fresh verification link has been sent." } });
+  }
+});
+
+app.post("/api/auth/verify-email", async (req, res) => {
+  const parsed = verificationSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "That verification link is invalid or expired. Request a new one." });
+  try {
+    const user = await verifyCustomerAccountEmail(hashOpaqueToken(parsed.data.token));
+    if (!user) return res.status(400).json({ error: "That verification link is invalid or expired. Request a new one." });
+    await linkVerifiedGuestOrders(user.id, user.email);
+    const guestSession = sessionSchema.safeParse(req.get("x-session-id"));
+    if (guestSession.success) await moveGuestSelectionsToAccount(guestSession.data, user.id);
+    return res.json({ data: { user: publicCustomer(user), message: "Email verified. Sign in to view your orders." } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.post("/api/auth/login", async (req, res) => {
+  const parsed = customerLoginSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter a valid email and password." });
+  if (!isUserAuthConfigured()) return res.status(503).json({ error: "Customer accounts are not configured on the backend." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!customerAuthAllowed(ip, "login", 10)) return res.status(429).json({ error: "Too many sign-in attempts. Try again in 15 minutes." });
+  try {
+    const user = await getCustomerAccountByEmail(parsed.data.email.toLowerCase());
+    if (!user || !await verifyUserPassword(parsed.data.password, user.passwordHash)) return res.status(401).json({ error: "Email or password is incorrect." });
+    if (!user.emailVerifiedAt) return res.status(403).json({ error: "Verify your email before signing in. You can request a new verification link here." });
+    const guestSession = sessionSchema.safeParse(req.get("x-session-id"));
+    if (guestSession.success) await moveGuestSelectionsToAccount(guestSession.data, user.id);
+    await linkVerifiedGuestOrders(user.id, user.email);
+    return res.json({ data: { token: issueUserToken(user.id), expiresIn: 60 * 60 * 24, user: publicCustomer(user) } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.get("/api/auth/me", async (req, res) => {
+  const userId = getAuthenticatedUserId(req, res);
+  if (!userId) return;
+  try {
+    const user = await getCustomerAccountById(userId);
+    if (!user?.emailVerifiedAt) return res.status(401).json({ error: "Your account session is no longer valid. Please sign in again." });
+    return res.json({ data: { user: publicCustomer(user) } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.get("/api/account/orders", async (req, res) => {
+  const userId = getAuthenticatedUserId(req, res);
+  if (!userId) return;
+  try {
+    const records = await listCustomerOrders(userId);
+    return res.json({ data: { orders: records.map((record) => ({
+      id: record.id, order: record.value, payment: record.payment,
+      status: record.fulfillmentStatus ?? "pending", message: record.completionMessage ?? "",
+      createdAt: record.createdAt, completedAt: record.completedAt ?? null,
+      completionLinks: record.completionLinks ?? [],
+    })) } });
+  } catch (error) { return sendError(res, error); }
+});
 
 app.post("/api/admin/login", (req, res) => {
   const parsed = adminLoginSchema.safeParse(req.body);
