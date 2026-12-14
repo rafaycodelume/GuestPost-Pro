@@ -49,12 +49,19 @@ import {
 } from "./payments.js";
 
 const app = express();
-app.set("trust proxy", 1);
+app.set("trust proxy", process.env.TRUST_PROXY_HOPS ? Number(process.env.TRUST_PROXY_HOPS) : process.env.NODE_ENV === "production" ? 1 : false);
 const port = Number(process.env.PORT) || 4000;
 const allowedOrigins = new Set(
-  (process.env.FRONTEND_ORIGIN ?? "http://localhost:3000,http://localhost:3001")
+  (process.env.FRONTEND_ORIGIN ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:3000,http://localhost:3001"))
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => {
+      try {
+        const parsed = new URL(origin.trim());
+        if (!(["http:", "https:"].includes(parsed.protocol))) return "";
+        if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") return "";
+        return parsed.origin;
+      } catch { return ""; }
+    })
     .filter(Boolean),
 );
 
@@ -85,6 +92,38 @@ app.use(
     allowedHeaders: ["Content-Type", "Idempotency-Key", "X-Session-Id", "Authorization"],
   }),
 );
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+const rateLimitBuckets = new Map();
+function rateLimitAllowed(action, ip, limit, windowMs = 15 * 60 * 1000) {
+  const now = Date.now();
+  const key = `${action}:${ip || "unknown"}`;
+  const bucket = rateLimitBuckets.get(key);
+  if (!bucket || bucket.expiresAt <= now) {
+    rateLimitBuckets.set(key, { count: 1, expiresAt: now + windowMs });
+    return true;
+  }
+  bucket.count += 1;
+  return bucket.count <= limit;
+}
+function clearRateLimit(action, ip) {
+  rateLimitBuckets.delete(`${action}:${ip || "unknown"}`);
+}
+function rateLimit(action, limit, windowMs) {
+  return (req, res, next) => {
+    if (rateLimitAllowed(action, req.ip ?? req.socket.remoteAddress, limit, windowMs)) return next();
+    res.set("Retry-After", String(Math.ceil(windowMs / 1000)));
+    return res.status(429).json({ error: "Too many requests. Please try again later." });
+  };
+}
+const rateLimitCleanup = setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of rateLimitBuckets) if (bucket.expiresAt <= now) rateLimitBuckets.delete(key);
+}, 5 * 60 * 1000);
+rateLimitCleanup.unref();
+app.use("/api", rateLimit("api", 600, 15 * 60 * 1000));
 app.post("/api/webhooks/stripe", express.raw({ type: "application/json", limit: "1mb" }), async (req, res) => {
   const event = verifyStripeWebhook(req.get("stripe-signature"), req.body);
   if (!event) return res.status(400).json({ error: "Invalid Stripe webhook signature." });
@@ -200,7 +239,7 @@ const orderInput = z.object({
   tone: z.string().max(80).nullable().optional(),
   instructions: optionalText,
   articleText: optionalText,
-  articleLink: z.string().max(2048).optional().default(""),
+  articleLink: z.string().max(2048).optional().default("").refine((value) => !value || isHttpUrl(value), "Article links must use http or https."),
 });
 const orderRequirementsInput = z.object({
   fullName: z.string().trim().min(1).max(160),
@@ -217,7 +256,7 @@ const orderRequirementsInput = z.object({
   tone: z.string().max(80).nullable().optional(),
   instructions: optionalText,
   articleText: optionalText,
-  articleLink: z.string().max(2048).optional().default(""),
+  articleLink: z.string().max(2048).optional().default("").refine((value) => !value || isHttpUrl(value), "Article links must use http or https."),
 });
 
 const sitesByDomain = new Map(SITES.map((site) => [site.domain.toLowerCase(), site]));
@@ -240,18 +279,8 @@ const adminStatusSchema = z.object({
   links: completionLinksInput,
 });
 const adminEmailSchema = z.object({ message: z.string().max(10_000).optional().default(""), links: completionLinksInput });
-const adminLoginAttempts = new Map();
-
 function adminLoginAllowed(ip) {
-  const now = Date.now();
-  const windowMs = 15 * 60 * 1000;
-  const current = adminLoginAttempts.get(ip);
-  if (!current || current.expiresAt <= now) {
-    adminLoginAttempts.set(ip, { count: 1, expiresAt: now + windowMs });
-    return true;
-  }
-  current.count += 1;
-  return current.count <= 8;
+  return rateLimitAllowed("admin-login", ip, 8);
 }
 
 function requireAdmin(req, res) {
@@ -323,18 +352,8 @@ const customerRegisterSchema = z.object({
 const customerLoginSchema = z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(128) });
 const accountEmailSchema = z.object({ email: z.string().trim().email().max(254) });
 const verificationSchema = z.object({ token: z.string().min(32).max(256) });
-const customerAuthAttempts = new Map();
-
 function customerAuthAllowed(ip, action, limit = 12) {
-  const key = `${action}:${ip}`;
-  const now = Date.now();
-  const current = customerAuthAttempts.get(key);
-  if (!current || current.expiresAt <= now) {
-    customerAuthAttempts.set(key, { count: 1, expiresAt: now + 15 * 60 * 1000 });
-    return true;
-  }
-  current.count += 1;
-  return current.count <= limit;
+  return rateLimitAllowed(`auth-${action}`, ip, limit);
 }
 
 function publicCustomer(user) {
@@ -450,7 +469,7 @@ app.post("/api/admin/login", (req, res) => {
   const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
   if (!adminLoginAllowed(ip)) return res.status(429).json({ error: "Too many sign-in attempts. Try again in 15 minutes." });
   if (!verifyAdminPassword(parsed.data.password)) return res.status(401).json({ error: "The admin password is incorrect." });
-  adminLoginAttempts.delete(ip);
+  clearRateLimit("admin-login", ip);
   return res.json({ data: { token: issueAdminToken(), expiresIn: 8 * 60 * 60 } });
 });
 
@@ -488,7 +507,7 @@ app.patch("/api/admin/orders/:id", async (req, res) => {
   } catch (error) { return sendError(res, error); }
 });
 
-app.post("/api/admin/orders/:id/email", async (req, res) => {
+app.post("/api/admin/orders/:id/email", rateLimit("admin-completion-email", 20, 60 * 60 * 1000), async (req, res) => {
   if (!requireAdmin(req, res)) return;
   const id = z.string().uuid().safeParse(req.params.id);
   const parsed = adminEmailSchema.safeParse(req.body);
@@ -522,7 +541,7 @@ app.post("/api/admin/orders/:id/email", async (req, res) => {
   } catch (error) { return sendError(res, error); }
 });
 
-app.post("/api/admin/orders/:id/notification-email", async (req, res) => {
+app.post("/api/admin/orders/:id/notification-email", rateLimit("admin-notification-email", 20, 60 * 60 * 1000), async (req, res) => {
   if (!requireAdmin(req, res)) return;
   const id = z.string().uuid().safeParse(req.params.id);
   if (!id.success) return res.status(400).json({ error: "That order ID is invalid." });
@@ -601,6 +620,11 @@ app.delete("/api/selections/:id", async (req, res) => {
 
 app.post("/api/payments/checkout", async (req, res) => {
   try {
+    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    if (!rateLimitAllowed("checkout", ip, 20)) {
+      res.set("Retry-After", "900");
+      return res.status(429).json({ error: "Too many checkout attempts. Please wait and try again." });
+    }
     const ownerId = getSession(req, res);
     if (!ownerId) return;
     const order = orderInput.parse(req.body);
@@ -659,7 +683,7 @@ app.get("/api/orders/:orderId", async (req, res) => {
   } catch (error) { return sendError(res, error); }
 });
 
-app.post("/api/orders/:orderId/requirements", async (req, res) => {
+app.post("/api/orders/:orderId/requirements", rateLimit("order-requirements", 20, 15 * 60 * 1000), async (req, res) => {
   try {
     const ownerId = getSession(req, res);
     if (!ownerId) return;
@@ -688,7 +712,7 @@ app.post("/api/orders/:orderId/requirements", async (req, res) => {
   } catch (error) { return sendError(res, error); }
 });
 
-app.get("/api/payments/stripe/:sessionId", async (req, res) => {
+app.get("/api/payments/stripe/:sessionId", rateLimit("stripe-verification", 60, 15 * 60 * 1000), async (req, res) => {
   try {
     const ownerId = getSession(req, res);
     if (!ownerId) return;
@@ -705,7 +729,7 @@ app.get("/api/payments/stripe/:sessionId", async (req, res) => {
   } catch (error) { return sendError(res, error); }
 });
 
-app.get("/api/payments/stripe-intent/:intentId", async (req, res) => {
+app.get("/api/payments/stripe-intent/:intentId", rateLimit("stripe-verification", 60, 15 * 60 * 1000), async (req, res) => {
   try {
     const ownerId = getSession(req, res);
     if (!ownerId) return;
@@ -720,7 +744,7 @@ app.get("/api/payments/stripe-intent/:intentId", async (req, res) => {
   } catch (error) { return sendError(res, error); }
 });
 
-app.post("/api/payments/paypal/capture", async (req, res) => {
+app.post("/api/payments/paypal/capture", rateLimit("paypal-capture", 30, 15 * 60 * 1000), async (req, res) => {
   try {
     const ownerId = getSession(req, res);
     if (!ownerId) return;
@@ -791,6 +815,9 @@ app.use((error, _req, res, _next) => {
   if (error?.type === "entity.too.large") {
     return res.status(413).json({ error: "The request is too large." });
   }
+  if (error?.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "The request body must contain valid JSON." });
+  }
   return sendError(res, error);
 });
 
@@ -798,6 +825,9 @@ await initializeStore();
 const httpServer = app.listen(port, "0.0.0.0", () => {
   console.log(`GuestPost Pro API listening on http://localhost:${port}`);
 });
+httpServer.headersTimeout = 15_000;
+httpServer.requestTimeout = 60_000;
+httpServer.keepAliveTimeout = 5_000;
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {

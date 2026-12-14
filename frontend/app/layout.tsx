@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Request headers carry a fresh CSP nonce from proxy.ts; reading them keeps
+  // the document dynamic so the nonce matches each response's inline scripts.
+  await headers();
   return (
     <html lang="en">
       <body>{children}</body>
