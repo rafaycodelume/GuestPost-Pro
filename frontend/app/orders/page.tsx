@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { adminListOrders, adminLogin, adminSendCompletionEmail, adminUpdateOrder, type AdminOrder, type AdminStatus } from "@/lib/api";
+import { adminListOrders, adminLogin, adminSendCompletionEmail, adminSendOrderNotificationEmail, adminUpdateOrder, type AdminOrder, type AdminStatus } from "@/lib/api";
 import { ArrowUpRight, Check, ClipboardList, Loader2, LogOut, Mail, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
@@ -59,6 +59,7 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [sendingAdminNotification, setSendingAdminNotification] = useState(false);
   const [emailConfigured, setEmailConfigured] = useState(false);
   const [orderNotificationConfigured, setOrderNotificationConfigured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>("pending");
@@ -201,6 +202,21 @@ export default function AdminOrdersPage() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Completion email could not be sent.");
     } finally { setSendingEmail(false); }
+  }
+
+  async function sendAdminNotificationEmail() {
+    if (!selected || !token) return;
+    setSendingAdminNotification(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await adminSendOrderNotificationEmail(token, selected.id);
+      setOrders((current) => current.map((order) => order.id === selected.id ? result.order : order));
+      setOrderNotificationConfigured(result.orderNotificationConfigured);
+      setNotice("Admin order alert sent.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Admin order alert could not be sent.");
+    } finally { setSendingAdminNotification(false); }
   }
 
   if (!token) {
@@ -389,6 +405,9 @@ export default function AdminOrdersPage() {
                     <p className="mt-1"><span className="font-semibold text-[#26351F]">Completion email:</span> {selected.completionEmailSentAt ? dateLabel(selected.completionEmailSentAt) : "Not sent"}</p>
                     {selected.completedAt && <p className="mt-1"><span className="font-semibold text-[#26351F]">Completed:</span> {dateLabel(selected.completedAt)}</p>}
                   </div>
+                  {orderNotificationConfigured && selected.order.requirementsComplete && <button type="button" onClick={sendAdminNotificationEmail} disabled={sendingAdminNotification} className={`${secondaryClass} mt-2 w-full`}>
+                    {sendingAdminNotification ? <><Loader2 size={15} className="animate-spin" /> Sending admin alert…</> : <><Mail size={15} /> {selected.order.adminOrderNotificationSentAt ? "Resend admin order alert" : "Send admin order alert"}</>}
+                  </button>}
                 </aside>
               </div>
             </>

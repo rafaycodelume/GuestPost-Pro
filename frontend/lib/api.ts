@@ -160,6 +160,7 @@ export type AdminOrderDetails = {
   articleLink?: string;
   customerOrderEmailSentAt?: string;
   adminOrderNotificationSentAt?: string;
+  requirementsComplete?: boolean;
 };
 export type AdminOrder = {
   id: string;
@@ -202,5 +203,11 @@ export function adminSendCompletionEmail(token: string, id: string, message: str
   return adminRequest<{ order: AdminOrder; emailConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}/email`, token, {
     method: "POST",
     body: JSON.stringify({ message, links }),
+  });
+}
+
+export function adminSendOrderNotificationEmail(token: string, id: string) {
+  return adminRequest<{ order: AdminOrder; orderNotificationConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}/notification-email`, token, {
+    method: "POST",
   });
 }

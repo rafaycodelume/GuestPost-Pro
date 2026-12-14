@@ -274,6 +274,7 @@ function adminOrderResponse(record) {
     completedAt: record.completedAt ?? null,
     completionEmailSentAt: record.completionEmailSentAt ?? null,
     completionLinks: record.completionLinks ?? [],
+    requirementsComplete: Boolean(record.value.requirementsComplete),
   };
 }
 
@@ -507,6 +508,32 @@ app.post("/api/admin/orders/:id/email", async (req, res) => {
     }
     if (!updated) return res.status(409).json({ error: "Email was sent, but the order changed before the sent status was saved. Refresh this page." });
     return res.json({ data: { order: adminOrderResponse(updated), emailConfigured: true } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.post("/api/admin/orders/:id/notification-email", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const id = z.string().uuid().safeParse(req.params.id);
+  if (!id.success) return res.status(400).json({ error: "That order ID is invalid." });
+  if (!isAdminNotificationConfigured()) return res.status(503).json({ error: "Admin order alerts are not configured. Set SMTP settings and ADMIN_NOTIFICATION_EMAIL on the backend." });
+  try {
+    const order = await getAdminOrderById(id.data);
+    if (!order) return res.status(404).json({ error: "Paid order not found." });
+    if (!order.value.requirementsComplete) return res.status(409).json({ error: "The customer has not submitted the order requirements yet." });
+    if (pendingOrderEmailJobs.has(order.value.orderId)) return res.status(409).json({ error: "Order notifications are still processing. Refresh and try again shortly." });
+    try {
+      await sendAdminOrderNotificationEmail(order);
+    } catch (error) {
+      const code = typeof error?.code === "string" ? error.code : "";
+      const responseCode = Number.isInteger(error?.responseCode) ? error.responseCode : null;
+      console.error("Admin order notification email failed:", error?.message ?? "unknown error");
+      const diagnostic = [code, responseCode ? `SMTP ${responseCode}` : ""].filter(Boolean).join(" · ");
+      return res.status(502).json({ error: `The admin order alert could not be sent${diagnostic ? ` (${diagnostic})` : ""}. Check Render logs and SMTP settings.` });
+    }
+    const sentAt = await markOwnerOrderEmailSent(order.ownerId, order.value.orderId, "admin");
+    if (!sentAt) return res.status(500).json({ error: "The alert was sent, but its sent status could not be saved. Check the inbox before retrying." });
+    order.value.adminOrderNotificationSentAt = sentAt;
+    return res.json({ data: { order: adminOrderResponse(order), orderNotificationConfigured: true } });
   } catch (error) { return sendError(res, error); }
 });
 
