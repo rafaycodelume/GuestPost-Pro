@@ -675,6 +675,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     setPlaceError('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  function goToMarketplace() {
+    setMobileNav(false);
+    if (window.location.hash !== '#marketplace') window.history.pushState(null, '', '#marketplace');
+    // Let the mobile menu collapse first so its height change cannot move the target mid-scroll.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
   function goToStep(n: number) { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function backToSitesBeforePayment() {
     if (paidReceipt) return;
@@ -1195,7 +1203,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <ShoppingCart size={18} />
                   {cartItemCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#4F7D32] px-1 text-[10px] font-semibold leading-none text-white tabular-nums">{cartItemCount > 99 ? '99+' : cartItemCount}</span>}
                 </button>
-                <a href="#marketplace" className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
+                <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
                 <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
               </div>
             </div>
@@ -1207,7 +1215,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
                   <a href="#faq" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">FAQ</a>
-                  <a href="#marketplace" onClick={() => setMobileNav(false)} className={`${primaryBtn} mt-1`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
+                  <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} mt-1`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
                 </div>
               </nav>
             )}
