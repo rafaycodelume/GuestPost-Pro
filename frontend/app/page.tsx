@@ -468,20 +468,23 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const [catalog, data] = await Promise.all([listSites(), listSelections()]);
-        if (cancelled) return;
-        setSites(catalog);
-        const rows = data.records as Array<{ id: string; value: SelectedSite }>;
-        const mapped = rows.filter((r) => r.value && typeof r.value.domain === 'string').map((r) => ({ ...r.value, recordId: r.id }));
-        if (!recoveredPaidOrder.current || mapped.length > 0) setSelected(mapped);
-      } catch {
-        if (!cancelled) setSyncError('The marketplace API could not be reached. Check that the backend is running and try again.');
-      } finally {
-        if (!cancelled) setCatalogLoading(false);
-      }
-    })();
+    listSites().then((catalog) => {
+      if (!cancelled) setSites(catalog);
+    }).catch(() => {
+      if (!cancelled) setSyncError('The marketplace API could not be reached. Check that the backend is running and try again.');
+    }).finally(() => {
+      if (!cancelled) setCatalogLoading(false);
+    });
+
+    listSelections().then((data) => {
+      if (cancelled) return;
+      const rows = data.records as Array<{ id: string; value: SelectedSite }>;
+      const mapped = rows.filter((r) => r.value && typeof r.value.domain === 'string').map((r) => ({ ...r.value, recordId: r.id }));
+      if (!recoveredPaidOrder.current || mapped.length > 0) setSelected(mapped);
+    }).catch(() => {
+      if (!cancelled) setSyncError((current) => current || 'Your saved selection could not be loaded. You can still browse the site catalog.');
+    });
+
     return () => { cancelled = true; };
   }, []);
 
