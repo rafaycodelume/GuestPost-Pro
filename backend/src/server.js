@@ -80,7 +80,7 @@ app.use(
       if (!origin || allowedOrigins.has(origin) || isLocalFrontendOrigin(origin)) return callback(null, true);
       callback(new Error("This origin is not allowed to access the API."));
     },
-    methods: ["GET", "POST", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Idempotency-Key", "X-Session-Id", "Authorization"],
   }),
 );
