@@ -40,10 +40,10 @@ export function listSites() {
 
 export type CustomerAccount = { id: string; email: string; fullName: string; emailVerified: boolean };
 
-export type ContactInquiry = { id: string; name: string; subject: string; email: string; message: string; createdAt: string };
+export type ContactInquiry = { id: string; name: string; subject: string; email: string; message: string; notificationEmailSentAt?: string | null; notificationEmailError?: string; createdAt: string };
 
 export function submitContactInquiry(value: { name: string; subject: string; email: string; message: string; company?: string }) {
-  return request<{ submitted: boolean }>("/contact/inquiries", { method: "POST", body: JSON.stringify(value) });
+  return request<{ submitted: boolean; inquiryId: string; adminEmailConfigured: boolean; adminEmailSent: boolean; adminEmailError: string }>("/contact/inquiries", { method: "POST", body: JSON.stringify(value) });
 }
 
 export function registerCustomer(fullName: string, email: string, password: string, returnTo?: "checkout") {

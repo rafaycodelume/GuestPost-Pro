@@ -30,11 +30,12 @@ import {
   replaceCustomerVerification,
   moveGuestSelectionsToAccount,
   updateAdminOrderStatus,
+  updateContactInquiryNotification,
   updateOrderPaymentReference,
   updateOwnerOrderRequirements,
   verifyCustomerAccountEmail,
 } from "./store.js";
-import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
+import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendAdminContactInquiryEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
 import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
 import { createEmailVerificationToken, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
 import { SITES } from "./sites.js";
@@ -286,8 +287,34 @@ app.post("/api/contact/inquiries", async (req, res) => {
   }
   if (parsed.data.company) return res.status(202).json({ data: { submitted: true } });
   try {
-    await createContactInquiry(parsed.data);
-    return res.status(201).json({ data: { submitted: true } });
+    const inquiry = await createContactInquiry(parsed.data);
+    const adminEmailConfigured = isAdminNotificationConfigured();
+    let notificationEmailSentAt = null;
+    let notificationEmailError = "";
+    if (!adminEmailConfigured) {
+      notificationEmailError = "Set ADMIN_NOTIFICATION_EMAIL and SMTP settings to enable contact alerts.";
+    } else {
+      try {
+        await sendAdminContactInquiryEmail(inquiry);
+        notificationEmailSentAt = new Date().toISOString();
+      } catch (emailError) {
+        const diagnostic = [emailError?.code, Number.isInteger(emailError?.responseCode) ? `SMTP ${emailError.responseCode}` : "", emailError?.command].filter(Boolean).join(" · ");
+        notificationEmailError = diagnostic || "Email delivery failed. Check Render API logs.";
+        console.error("Contact inquiry notification email failed:", JSON.stringify({ diagnostic, message: emailError?.message ?? "unknown error" }));
+      }
+    }
+    try {
+      await updateContactInquiryNotification(inquiry.id, { sentAt: notificationEmailSentAt, error: notificationEmailError });
+    } catch (statusError) {
+      console.error("Contact inquiry email status could not be saved:", statusError?.message ?? "unknown error");
+    }
+    return res.status(201).json({ data: {
+      submitted: true,
+      inquiryId: inquiry.id,
+      adminEmailConfigured,
+      adminEmailSent: Boolean(notificationEmailSentAt),
+      adminEmailError: notificationEmailError,
+    } });
   } catch (error) { return sendError(res, error); }
 });
 

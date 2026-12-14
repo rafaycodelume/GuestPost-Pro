@@ -86,8 +86,12 @@ export async function initializeStore() {
         subject TEXT NOT NULL,
         email TEXT NOT NULL,
         message TEXT NOT NULL,
+        notification_email_sent_at TIMESTAMPTZ,
+        notification_email_error TEXT NOT NULL DEFAULT '',
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      ALTER TABLE contact_inquiries ADD COLUMN IF NOT EXISTS notification_email_sent_at TIMESTAMPTZ;
+      ALTER TABLE contact_inquiries ADD COLUMN IF NOT EXISTS notification_email_error TEXT NOT NULL DEFAULT '';
       CREATE INDEX IF NOT EXISTS contact_inquiries_created_idx ON contact_inquiries (created_at DESC);
       CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_uidx ON customer_accounts (lower(email));
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'pending';
@@ -686,7 +690,7 @@ export async function listAdminOrders(status = null) {
 }
 
 export async function createContactInquiry({ name, subject, email, message }) {
-  const inquiry = { id: randomUUID(), name, subject, email, message, createdAt: new Date().toISOString() };
+  const inquiry = { id: randomUUID(), name, subject, email, message, notificationEmailSentAt: null, notificationEmailError: "", createdAt: new Date().toISOString() };
   if (!pool) {
     return updateStore((store) => {
       store.inquiries ??= [];
@@ -697,10 +701,26 @@ export async function createContactInquiry({ name, subject, email, message }) {
   const result = await pool.query(`
     INSERT INTO contact_inquiries (id, name, subject, email, message)
     VALUES ($1, $2, $3, $4, $5)
-    RETURNING id, name, subject, email, message, created_at
+    RETURNING id, name, subject, email, message, notification_email_sent_at, notification_email_error, created_at
   `, [inquiry.id, name, subject, email, message]);
   const row = result.rows[0];
-  return { id: row.id, name: row.name, subject: row.subject, email: row.email, message: row.message, createdAt: row.created_at.toISOString() };
+  return { id: row.id, name: row.name, subject: row.subject, email: row.email, message: row.message, notificationEmailSentAt: row.notification_email_sent_at?.toISOString() ?? null, notificationEmailError: row.notification_email_error ?? "", createdAt: row.created_at.toISOString() };
+}
+
+export async function updateContactInquiryNotification(id, { sentAt = null, error = "" }) {
+  if (!pool) {
+    return updateStore((store) => {
+      const inquiry = (store.inquiries ?? []).find((item) => item.id === id);
+      if (!inquiry) return false;
+      inquiry.notificationEmailSentAt = sentAt;
+      inquiry.notificationEmailError = error;
+      return true;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE contact_inquiries SET notification_email_sent_at = $2, notification_email_error = $3 WHERE id = $1
+  `, [id, sentAt, error]);
+  return result.rowCount > 0;
 }
 
 export async function listContactInquiries(limit = 200) {
@@ -710,10 +730,10 @@ export async function listContactInquiries(limit = 200) {
       .slice(0, limit);
   }
   const result = await pool.query(`
-    SELECT id, name, subject, email, message, created_at
+    SELECT id, name, subject, email, message, notification_email_sent_at, notification_email_error, created_at
     FROM contact_inquiries ORDER BY created_at DESC LIMIT $1
   `, [limit]);
-  return result.rows.map((row) => ({ id: row.id, name: row.name, subject: row.subject, email: row.email, message: row.message, createdAt: row.created_at.toISOString() }));
+  return result.rows.map((row) => ({ id: row.id, name: row.name, subject: row.subject, email: row.email, message: row.message, notificationEmailSentAt: row.notification_email_sent_at?.toISOString() ?? null, notificationEmailError: row.notification_email_error ?? "", createdAt: row.created_at.toISOString() }));
 }
 
 export async function getAdminDashboardAnalytics(period = "month") {

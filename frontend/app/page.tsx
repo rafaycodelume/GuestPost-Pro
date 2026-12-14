@@ -700,9 +700,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     setContactSubmitting(true);
     setContactFeedback(null);
     try {
-      await submitContactInquiry(contactForm);
+      const result = await submitContactInquiry(contactForm);
       setContactForm({ name: '', subject: '', email: '', message: '', company: '' });
-      setContactFeedback({ text: "Thanks, your message has been sent. We'll reply to your email.", error: false });
+      const confirmation = result.adminEmailSent
+        ? `Message saved and the admin email alert was sent (Ref ${result.inquiryId.slice(0, 8)}).`
+        : result.adminEmailConfigured
+          ? `Message saved (Ref ${result.inquiryId.slice(0, 8)}), but the admin email alert failed. It is still available in the admin inbox. ${result.adminEmailError}`
+          : `Message saved (Ref ${result.inquiryId.slice(0, 8)}), but admin email notifications are not configured. It is still available in the admin inbox.`;
+      setContactFeedback({ text: confirmation, error: false });
     } catch (reason) {
       setContactFeedback({ text: reason instanceof Error ? reason.message : "Your message couldn't be sent. Please try again.", error: true });
     } finally { setContactSubmitting(false); }

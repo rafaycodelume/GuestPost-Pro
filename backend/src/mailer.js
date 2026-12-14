@@ -219,6 +219,31 @@ export async function sendAdminOrderNotificationEmail(order) {
   });
 }
 
+export async function sendAdminContactInquiryEmail(inquiry) {
+  if (!isAdminNotificationConfigured()) {
+    throw new Error("Set ADMIN_NOTIFICATION_EMAIL and SMTP settings to enable contact inquiry alerts.");
+  }
+  const transporter = createTransporter();
+  const dashboardUrl = siteUrl("/dashboard");
+  const htmlMessage = escapeHtml(inquiry.message).replace(/\r?\n/g, "<br>");
+  const html = renderEmail({
+    title: "New website contact message",
+    preheader: `${inquiry.subject} · from ${inquiry.name}`,
+    label: "CONTACT INQUIRY",
+    footerTitle: "GuestPost Pro · Contact inbox",
+    footerText: "A visitor sent this message through the GuestPost Pro website contact widget.",
+    content: `<p style="margin:0 0 14px;color:${MUTED};font-size:14px;line-height:22px">A new message is waiting in your contact inbox.</p>${sectionHtml("Contact details", detailsTableHtml([["Name", inquiry.name], ["Email", inquiry.email], ["Subject", inquiry.subject], ["Received", inquiry.createdAt]]))}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;border:1px solid ${BORDER};border-radius:12px;background:#ffffff"><tr><td style="padding:16px 18px"><h2 style="margin:0 0 8px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:21px">Message</h2><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px;white-space:pre-wrap">${htmlMessage}</p></td></tr></table>${buttonHtml("Open contact inbox", dashboardUrl)}`,
+  });
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM,
+    to: process.env.ADMIN_NOTIFICATION_EMAIL.trim(),
+    replyTo: inquiry.email,
+    subject: `Website contact · ${inquiry.subject}`,
+    text: `A new website contact message was submitted.\n\nName: ${inquiry.name}\nEmail: ${inquiry.email}\nSubject: ${inquiry.subject}\nReceived: ${inquiry.createdAt}\n\nMessage:\n${inquiry.message}\n\nOpen the contact inbox${dashboardUrl ? `: ${dashboardUrl}` : " in your admin dashboard."}`,
+    html,
+  });
+}
+
 export async function sendOrderCompletionEmail(order, adminMessage) {
   const transporter = createTransporter();
   const summary = getOrderSummary(order);
