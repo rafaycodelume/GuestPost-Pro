@@ -294,6 +294,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [syncError, setSyncError] = useState('');
   const [checkoutNote, setCheckoutNote] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
+  const [customerSignedIn, setCustomerSignedIn] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
@@ -387,11 +388,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }, [draftLoaded, details, packageQuantity, packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier, packageAnchor, articleChoice, articleMethod, needWriting, reqTopic, reqPrimaryKeyword, reqSecondaryKeywords, reqTargetUrl, reqAnchor, reqPerSiteAnchor, reqWordCount, reqTone, reqInstructions, haveText, haveLink, haveTargetUrl, haveAnchor, havePerSiteAnchor, haveUnique, payment, agree, view, step, activeOrderId, paidReceipt]);
 
   useEffect(() => {
-    if (!draftLoaded || !sessionStorage.getItem('guestpost-pro.user-token')) return;
+    if (!draftLoaded) return;
+    if (!sessionStorage.getItem('guestpost-pro.user-token')) { setCustomerSignedIn(false); return; }
     getCustomerAccount().then(({ user }) => {
+      setCustomerSignedIn(true);
       setCheckoutAccount(user);
       setDetails((current) => ({ ...current, fullName: current.fullName || user.fullName, email: user.email }));
     }).catch(() => {
+      setCustomerSignedIn(false);
       sessionStorage.removeItem('guestpost-pro.user-token');
       window.location.replace('/account?returnTo=checkout');
     });
@@ -1231,7 +1235,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <ShoppingCart size={18} />
                   {cartItemCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#4F7D32] px-1 text-[10px] font-semibold leading-none text-white tabular-nums">{cartItemCount > 99 ? '99+' : cartItemCount}</span>}
                 </button>
-                <Link href="/account" aria-label="My Account" title="My Account" className={`${secondaryBtn} !inline-flex !h-10 !w-10 !shrink-0 !px-0 !py-0 !text-[13px] min-[360px]:!w-auto min-[360px]:!px-3 sm:!h-auto sm:!w-auto sm:!px-4 sm:!py-2.5`}><UserRound size={15} /><span className="hidden min-[360px]:inline sm:hidden">Account</span><span className="hidden sm:inline">Account</span></Link>
+                <Link href="/account" aria-label={customerSignedIn ? "My Account" : "Sign in"} title={customerSignedIn ? "My Account" : "Sign in"} className={`${secondaryBtn} !inline-flex !h-10 !w-10 !shrink-0 !px-0 !py-0 !text-[13px] min-[360px]:!w-auto min-[360px]:!px-3 sm:!h-auto sm:!w-auto sm:!px-4 sm:!py-2.5`}><UserRound size={15} /><span className="hidden min-[360px]:inline sm:hidden">{customerSignedIn ? "My Account" : "Sign in"}</span><span className="hidden sm:inline">{customerSignedIn ? "My Account" : "Sign in"}</span></Link>
                 <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
                 <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
               </div>
@@ -1244,7 +1248,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
                   <a href="#faq" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">FAQ</a>
-                  <Link href="/account" onClick={() => setMobileNav(false)} className={`${secondaryBtn} mt-1 w-full`}>My account <UserRound size={15} /></Link>
+                  <Link href="/account" onClick={() => setMobileNav(false)} className={`${secondaryBtn} mt-1 w-full`}>{customerSignedIn ? "My Account" : "Sign in"} <UserRound size={15} /></Link>
                   <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} mt-1`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
                 </div>
               </nav>
