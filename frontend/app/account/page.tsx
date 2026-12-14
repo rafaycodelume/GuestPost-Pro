@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ClipboardList, Clock3, Loader2, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, CheckCircle2, ChevronRight, CircleCheck, CircleX, ClipboardList, Clock3, Loader2, LogOut, RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
 import { getCustomerAccount, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, type AdminOrder, type CustomerAccount } from "@/lib/api";
 
 const TOKEN_KEY = "guestpost-pro.user-token";
@@ -15,6 +15,10 @@ function badgeClass(status: string) {
   if (status === "in_progress") return "bg-[#EAF1FF] text-[#315B9B]";
   if (status === "cancelled") return "bg-[#FCEBE7] text-[#9E2717]";
   return "bg-[#FFF1CB] text-[#70551B]";
+}
+
+function statusLabel(status: string) {
+  return status.replace("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 function formatDate(value: string) {
@@ -41,6 +45,8 @@ export default function CustomerAccountPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [verificationSent, setVerificationSent] = useState(false);
+  const [orderFilter, setOrderFilter] = useState<"all" | "pending" | "in_progress" | "completed" | "cancelled">("all");
+  const [orderSearch, setOrderSearch] = useState("");
 
   useEffect(() => {
     if (!sessionStorage.getItem(TOKEN_KEY)) { setLoading(false); return; }
@@ -59,7 +65,28 @@ export default function CustomerAccountPage() {
   const counts = useMemo(() => ({
     active: orders.filter((order) => order.status === "pending" || order.status === "in_progress").length,
     completed: orders.filter((order) => order.status === "completed").length,
+    cancelled: orders.filter((order) => order.status === "cancelled").length,
+    spent: orders.filter((order) => order.payment.status === "paid").reduce((total, order) => total + order.order.total, 0),
   }), [orders]);
+  const filteredOrders = useMemo(() => {
+    const query = orderSearch.trim().toLowerCase();
+    return orders.filter((order) => {
+      const matchesStatus = orderFilter === "all" || order.status === orderFilter;
+      const placements = [...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => item.niche)];
+      const matchesQuery = !query || [order.order.orderId, ...placements].some((value) => value.toLowerCase().includes(query));
+      return matchesStatus && matchesQuery;
+    });
+  }, [orders, orderFilter, orderSearch]);
+
+  async function refreshAccount() {
+    setBusy(true); setError("");
+    try {
+      const [profile, result] = await Promise.all([getCustomerAccount(), listCustomerOrders()]);
+      setAccount(profile.user); setOrders(result.orders);
+      setSelectedId((current) => result.orders.some((order) => order.id === current) ? current : (result.orders[0]?.id ?? ""));
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Your account could not be refreshed."); }
+    finally { setBusy(false); }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice(""); setVerificationSent(false);
@@ -114,19 +141,122 @@ export default function CustomerAccountPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#F7F8F3] text-[#26351F]"><header className="border-b border-[#E7E8D9] bg-white"><div className="mx-auto flex max-w-[1180px] items-center justify-between px-4 py-4 sm:px-6"><div><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F7D32]">GuestPost Pro</p><h1 className="text-lg font-semibold">My account</h1></div><div className="flex gap-2"><Link href="/" className={secondaryClass}><ArrowLeft size={15} /><span className="hidden sm:inline">Marketplace</span></Link><button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button></div></div></header>
-      <div className="mx-auto max-w-[1180px] px-4 py-7 sm:px-6 sm:py-10"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-[#59624D]">Signed in as {account.email}</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Your orders</h2><p className="mt-2 text-sm text-[#59624D]">Track progress and find publication links when your work is complete.</p></div><button type="button" disabled={busy} onClick={() => { setBusy(true); Promise.all([getCustomerAccount(), listCustomerOrders()]).then(([profile, result]) => { setAccount(profile.user); setOrders(result.orders); }).catch((reason) => setError(reason instanceof Error ? reason.message : "Orders could not be refreshed.")).finally(() => setBusy(false)); }} className={secondaryClass}><RefreshCw size={15} className={busy ? "animate-spin" : ""} /> Refresh</button></div>
-        <div className="mt-6 grid grid-cols-3 gap-3"><div className="rounded-2xl border border-[#E7E8D9] bg-white p-4"><p className="text-xs font-medium text-[#6D775F]">Paid orders</p><p className="mt-1 text-2xl font-semibold">{orders.length}</p></div><div className="rounded-2xl border border-[#E7E8D9] bg-white p-4"><p className="text-xs font-medium text-[#6D775F]">In progress</p><p className="mt-1 text-2xl font-semibold">{counts.active}</p></div><div className="rounded-2xl border border-[#D9E8CE] bg-[#EDF6E7] p-4"><p className="text-xs font-medium text-[#527343]">Completed</p><p className="mt-1 text-2xl font-semibold text-[#315B20]">{counts.completed}</p></div></div>
-        {error && <p role="alert" className="mt-5 rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] px-4 py-3 text-sm text-[#9E2717]">{error}</p>}
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(310px,0.85fr)_minmax(0,1.35fr)]"><section className="rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-5"><div className="flex items-center justify-between"><h3 className="font-semibold">Order history</h3><span className="rounded-full bg-[#F7F8F3] px-2.5 py-1 text-xs font-semibold">{orders.length}</span></div>
-          {orders.length === 0 ? <div className="py-10 text-center"><ClipboardList size={25} className="mx-auto text-[#8A927F]" /><p className="mt-3 text-sm font-medium">No paid orders yet</p><p className="mt-1 text-xs text-[#6D775F]">Your orders appear here after checkout.</p><Link href="/" className={buttonClass + " mt-4"}>Browse sites <ArrowUpRight size={15} /></Link></div> : <div className="mt-3 space-y-2">{orders.map((order) => <button key={order.id} type="button" onClick={() => setSelectedId(order.id)} className={"w-full rounded-xl border p-3.5 text-left transition " + (selectedId === order.id ? "border-[#4F7D32] bg-[#F4F8F0]" : "border-[#E7E8D9] hover:border-[#A9C296]")}><div className="flex items-center justify-between gap-2"><span className="font-semibold">{order.order.orderId}</span><span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold " + badgeClass(order.status)}>{order.status.replace("_", " ")}</span></div><p className="mt-1 truncate text-xs text-[#59624D]">{[...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => "Guest Posting ×" + item.quantity)].join(", ") || "Guest posting order"}</p><div className="mt-2 flex justify-between gap-2 text-xs text-[#6D775F]"><span>{formatDate(order.createdAt)}</span><span className="font-semibold text-[#26351F]">${order.order.total} · Paid</span></div></button>)}</div>}
-        </section><section className="min-h-64 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6">{!selected ? <div className="flex min-h-56 flex-col items-center justify-center text-center text-[#6D775F]"><ClipboardList size={28} /><p className="mt-3 text-sm">Select an order to view details.</p></div> : <>
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E7E8D9] pb-4"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Order details</p><h3 className="mt-1 text-2xl font-semibold">{selected.order.orderId}</h3><p className="mt-1 text-sm text-[#59624D]">Placed {formatDate(selected.createdAt)} · {selected.payment.provider}</p></div><span className={"rounded-full px-3 py-1.5 text-xs font-semibold " + badgeClass(selected.status)}>{selected.status.replace("_", " ")}</span></div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2"><div className="rounded-xl bg-[#F7F8F3] p-4"><p className="text-xs font-medium uppercase tracking-wide text-[#6D775F]">Total paid</p><p className="mt-1 text-xl font-semibold">${selected.order.total} USD</p><p className="mt-1 text-xs text-[#59624D]">{selected.payment.provider} · {selected.payment.status}</p></div><div className="rounded-xl bg-[#F7F8F3] p-4"><p className="text-xs font-medium uppercase tracking-wide text-[#6D775F]">Fulfillment</p><p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold"><Clock3 size={15} className="text-[#4F7D32]" />{selected.status === "completed" ? "Completed" : selected.status === "in_progress" ? "In progress" : selected.status === "cancelled" ? "Cancelled" : "Waiting to begin"}</p></div></div>
-          <div className="mt-5"><h4 className="text-sm font-semibold">Placements</h4><div className="mt-2 divide-y divide-[#F0F1E9] rounded-xl border border-[#E7E8D9] px-3">{selected.order.sites.map((site) => <div key={site.domain} className="flex justify-between gap-3 py-3 text-sm"><span className="break-all">{site.domain}<span className="text-[#6D775F]"> · {site.category}</span></span><span className="shrink-0 font-medium">${site.price}</span></div>)}{(selected.order.packages ?? []).map((item) => <div key={item.id} className="flex justify-between gap-3 py-3 text-sm"><span>Guest Posting · {item.niche} · {item.country ?? "Any Country"} · {item.authorityTier} · {item.trafficTier} × {item.quantity}</span><span className="shrink-0 font-medium">${item.unitPrice * item.quantity}</span></div>)}</div></div>
-          <div className="mt-5 rounded-2xl border border-[#E7E8D9] p-4"><h4 className="text-sm font-semibold">Campaign brief</h4><dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">{[["Website to promote", selected.order.website], ["Brand", selected.order.brand], ["Article service", [selected.order.articleChoice, selected.order.articleMethod].filter(Boolean).join(" · ")], ["Topic", selected.order.topic], ["Primary keyword", selected.order.primaryKeyword], ["Secondary keywords", selected.order.secondaryKeywords], ["Target URL", selected.order.targetUrl], ["Length and tone", [selected.order.wordCount, selected.order.tone].filter(Boolean).join(" · ")], ["Special instructions", selected.order.instructions]].filter((item) => Boolean(item[1])).map(([label, value]) => <div key={String(label)} className="min-w-0"><dt className="text-xs font-medium text-[#6D775F]">{label}</dt><dd className="mt-0.5 whitespace-pre-wrap break-words">{value}</dd></div>)}</dl>{safeHttpLink(selected.order.articleLink) && <a href={safeHttpLink(selected.order.articleLink)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Open submitted article <ArrowUpRight size={14} className="shrink-0" /></a>}{selected.order.articleText && <details className="mt-3 rounded-xl bg-[#F7F8F3] p-3"><summary className="cursor-pointer text-sm font-medium">View submitted article text</summary><p className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap text-xs leading-relaxed text-[#59624D]">{selected.order.articleText}</p></details>}</div>
-          {selected.status === "completed" ? <div className="mt-5 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] p-4"><h4 className="text-sm font-semibold text-[#315B20]">Your publication details</h4>{selected.message && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{selected.message}</p>}{selected.completionLinks.map((url, index) => <a key={url + index} href={url} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 break-all text-sm font-semibold text-[#315B20] underline underline-offset-4">{url}<ArrowUpRight size={14} className="shrink-0" /></a>)}{!selected.message && !selected.completionLinks.length && <p className="mt-2 text-sm text-[#59624D]">Your publisher report will appear here when it is ready.</p>}</div> : <p className="mt-5 flex items-start gap-2 rounded-xl bg-[#FFF8E8] p-3.5 text-sm leading-relaxed text-[#70551B]"><Clock3 size={16} className="mt-0.5 shrink-0" />We’ll update this page as your order progresses and email you when it is complete.</p>}
-        </>}</section></div>
+    <main className="min-h-screen bg-[#F7F8F3] text-[#26351F]">
+      <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="GuestPost Pro home">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4F7D32] text-white shadow-sm"><ClipboardList size={19} /></span>
+            <span className="min-w-0"><span className="block text-[11px] font-semibold uppercase tracking-[0.13em] text-[#6D775F]">GuestPost Pro</span><span className="block truncate text-sm font-semibold">Customer dashboard</span></span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href="/" className={secondaryClass}><ArrowLeft size={15} /><span className="hidden sm:inline">Marketplace</span></Link>
+            <button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pt-9 lg:px-8">
+        <section className="relative overflow-hidden rounded-3xl border border-[#D9E8CE] bg-gradient-to-br from-white via-white to-[#EDF6E7] p-5 shadow-[0_8px_30px_rgba(38,53,31,0.04)] sm:p-7 lg:p-8">
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-xs font-semibold text-[#3D6428]"><BadgeCheck size={14} /> Verified customer account</p>
+              <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Welcome, {account.fullName.split(" ")[0]}</h1>
+              <p className="mt-2 break-all text-sm text-[#59624D]">{account.email}</p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#59624D]">Your orders, campaign details and published links are collected here.</p>
+            </div>
+            <button type="button" disabled={busy} onClick={refreshAccount} className={secondaryClass + " min-h-11 bg-white px-4"}>
+              <RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {busy ? "Refreshing…" : "Refresh orders"}
+            </button>
+          </div>
+        </section>
+
+        {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] px-4 py-3 text-sm leading-relaxed text-[#9E2717]"><CircleX size={17} className="mt-0.5 shrink-0" />{error}</p>}
+
+        <section aria-label="Account order summary" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            { label: "Paid orders", value: orders.length.toLocaleString(), icon: ShoppingBag, tone: "bg-[#EAF1FF] text-[#315CA8]" },
+            { label: "Open orders", value: counts.active.toLocaleString(), icon: Clock3, tone: "bg-[#FFF4D8] text-[#8A6115]" },
+            { label: "Completed", value: counts.completed.toLocaleString(), icon: CheckCircle2, tone: "bg-[#EDF6E7] text-[#3D6428]" },
+            { label: "Total spent", value: `$${counts.spent.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, icon: Wallet, tone: "bg-[#F4EDF9] text-[#70478D]" },
+          ].map(({ label, value, icon: Icon, tone }) => <article key={label} className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_3px_14px_rgba(38,53,31,0.025)] sm:p-5">
+            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-xs font-medium text-[#6D775F]">{label}</p><p className="mt-2 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{value}</p></div><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon size={17} /></span></div>
+          </article>)}
+        </section>
+
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(300px,0.82fr)_minmax(0,1.45fr)] xl:gap-6">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-[#E7E8D9] bg-white shadow-[0_4px_18px_rgba(38,53,31,0.035)]">
+            <div className="border-b border-[#EEF0E8] p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Order history</h2><p className="mt-0.5 text-xs text-[#6D775F]">Choose an order to view its progress</p></div><span className="rounded-full bg-[#F7F8F3] px-2.5 py-1 text-xs font-semibold tabular-nums">{filteredOrders.length}</span></div>
+              {orders.length > 0 && <div className="mt-4 space-y-2.5">
+                <label className="relative block"><span className="sr-only">Search orders</span><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7C8573]" /><input value={orderSearch} onChange={(event) => setOrderSearch(event.target.value)} placeholder="Search order or site" className={`${inputClass} py-2.5 pl-9`} /></label>
+                <label className="block"><span className="sr-only">Filter by status</span><select value={orderFilter} onChange={(event) => setOrderFilter(event.target.value as typeof orderFilter)} className={`${inputClass} py-2.5`}><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
+              </div>}
+            </div>
+            {orders.length === 0 ? <div className="px-5 py-10 text-center sm:px-7"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F8F0] text-[#4F7D32]"><ClipboardList size={23} /></span><h3 className="mt-4 text-base font-semibold">No orders yet</h3><p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-[#6D775F]">Paid orders linked to this email will appear here with their status and delivery details.</p><Link href="/" className={buttonClass + " mt-5"}>Browse marketplace <ArrowUpRight size={15} /></Link></div> : filteredOrders.length === 0 ? <div className="px-5 py-10 text-center text-sm text-[#6D775F]">No orders match your search.</div> : <div className="max-h-[720px] space-y-2 overflow-y-auto p-3 sm:p-4">
+              {filteredOrders.map((order) => {
+                const placements = [...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => `Guest Posting ×${item.quantity}`)];
+                const isSelected = selectedId === order.id;
+                return <button key={order.id} type="button" aria-pressed={isSelected} onClick={() => setSelectedId(order.id)} className={`group w-full rounded-xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] sm:p-4 ${isSelected ? "border-[#4F7D32] bg-[#F4F8F0] shadow-[inset_3px_0_0_#4F7D32]" : "border-[#E7E8D9] hover:border-[#A9C296] hover:bg-[#FCFDFB]"}`}>
+                  <div className="flex items-start justify-between gap-2"><span className="min-w-0 truncate text-sm font-semibold">{order.order.orderId}</span><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${badgeClass(order.status)}`}>{statusLabel(order.status)}</span></div>
+                  <p className="mt-2 line-clamp-2 break-words text-xs leading-relaxed text-[#59624D]">{placements.join(", ") || "Guest posting order"}</p>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E7E8D9]/80 pt-2.5 text-xs"><span className="text-[#6D775F]">{formatDate(order.createdAt)}</span><span className="font-semibold tabular-nums text-[#26351F]">${order.order.total.toFixed(2)}</span></div>
+                </button>;
+              })}
+            </div>}
+          </section>
+
+          <section aria-label="Selected order details" className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_4px_18px_rgba(38,53,31,0.035)] sm:p-6 lg:p-7">
+            {!selected ? <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-[#DDE2D5] bg-[#FCFDFB] px-5 text-center text-[#6D775F]"><ClipboardList size={28} /><p className="mt-3 text-sm font-medium text-[#26351F]">Your order details will show here</p><p className="mt-1 max-w-sm text-xs leading-relaxed">Place an order, or choose an order from the history panel.</p></div> : <>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E7E8D9] pb-5">
+                <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6D775F]">Selected order</p><h2 className="mt-1 break-all text-2xl font-semibold tracking-tight">{selected.order.orderId}</h2><p className="mt-1.5 text-sm text-[#59624D]">Placed {formatDate(selected.createdAt)} · {selected.payment.provider}</p></div>
+                <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${badgeClass(selected.status)}`}>{selected.status === "completed" ? <CircleCheck size={14} /> : selected.status === "cancelled" ? <CircleX size={14} /> : <Clock3 size={14} />}{statusLabel(selected.status)}</span>
+              </div>
+
+              {selected.status === "cancelled" ? <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] p-4 text-sm text-[#8F2A1D]"><CircleX size={18} className="mt-0.5 shrink-0" /><div><p className="font-semibold">This order was cancelled</p><p className="mt-1 leading-relaxed">If you have a question about the payment or cancellation, contact our support team.</p></div></div> : <div className="mt-5 rounded-2xl border border-[#E7E8D9] bg-[#FCFDFB] p-4 sm:p-5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                  {["Order received", "In progress", "Completed"].map((label, index) => {
+                    const currentStage = selected.status === "completed" ? 2 : selected.status === "in_progress" ? 1 : 0;
+                    const done = index < currentStage;
+                    const active = index === currentStage;
+                    return <div key={label} className="relative text-center">
+                      {index < 2 && <span className={`absolute left-[58%] top-4 h-0.5 w-[84%] sm:top-5 ${index < currentStage ? "bg-[#4F7D32]" : "bg-[#DDE2D5]"}`} />}
+                      <span className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold sm:h-10 sm:w-10 ${done || active ? "bg-[#4F7D32] text-white" : "border border-[#DDE2D5] bg-white text-[#8A927F]"}`}>{done ? <Check size={15} /> : index + 1}</span>
+                      <p className={`relative mt-2 text-[10px] leading-tight sm:text-xs ${active ? "font-semibold text-[#315B20]" : done ? "font-medium text-[#59624D]" : "text-[#8A927F]"}`}>{label}</p>
+                    </div>;
+                  })}
+                </div>
+                <p className="mt-4 border-t border-[#E7E8D9] pt-3 text-xs leading-relaxed text-[#59624D]">{selected.status === "completed" ? "Your order is complete. Publication files and links are below." : selected.status === "in_progress" ? "Our team is working on your order. We’ll email you when it’s complete." : "Payment is confirmed. Your order is waiting for fulfillment."}</p>
+              </div>}
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl bg-[#F7F8F3] p-4"><p className="text-xs font-medium uppercase tracking-wide text-[#6D775F]">Amount paid</p><p className="mt-1 text-xl font-semibold tabular-nums">${selected.order.total.toFixed(2)} <span className="text-xs font-medium text-[#59624D]">USD</span></p><p className="mt-1 text-xs text-[#59624D]">{selected.payment.provider} · {statusLabel(selected.payment.status)}</p></div>
+                <div className="rounded-xl bg-[#F7F8F3] p-4"><p className="text-xs font-medium uppercase tracking-wide text-[#6D775F]">Placements</p><p className="mt-1 text-xl font-semibold tabular-nums">{selected.order.sites.length + (selected.order.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)}</p><p className="mt-1 text-xs text-[#59624D]">Sites and guest post links</p></div>
+              </div>
+
+              <section className="mt-6"><div className="flex items-end justify-between gap-3"><div><h3 className="text-sm font-semibold">Order placements</h3><p className="mt-0.5 text-xs text-[#6D775F]">The services included in this order</p></div><span className="text-xs font-medium text-[#6D775F]">{selected.order.sites.length + (selected.order.packages ?? []).reduce((sum, item) => sum + item.quantity, 0)} total</span></div>
+                <div className="mt-3 divide-y divide-[#EEF0E8] rounded-xl border border-[#E7E8D9] px-3 sm:px-4">
+                  {selected.order.sites.map((site) => <div key={site.domain} className="flex min-w-0 items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="break-all text-sm font-semibold text-[#26351F]">{site.domain}</p><p className="mt-0.5 text-xs text-[#6D775F]">{site.category}</p></div><span className="shrink-0 text-sm font-semibold tabular-nums">${site.price.toFixed(2)}</span></div>)}
+                  {(selected.order.packages ?? []).map((item) => <div key={item.id} className="flex min-w-0 items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="break-words text-sm font-semibold text-[#26351F]">Guest posting · {item.niche}</p><p className="mt-0.5 break-words text-xs text-[#6D775F]">{item.country ?? "Any Country"} · {item.authorityTier} · {item.trafficTier} · {item.quantity} links</p></div><span className="shrink-0 text-sm font-semibold tabular-nums">${(item.unitPrice * item.quantity).toFixed(2)}</span></div>)}
+                </div>
+              </section>
+
+              <details className="mt-5 rounded-xl border border-[#E7E8D9] bg-white">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold"><span>Campaign requirements</span><ChevronRight size={16} className="text-[#6D775F] transition-transform open:rotate-90" /></summary>
+                <div className="border-t border-[#EEF0E8] px-4 py-4">
+                  <dl className="grid gap-x-5 gap-y-3 text-sm sm:grid-cols-2">{[["Website to promote", selected.order.website], ["Brand", selected.order.brand], ["Article service", [selected.order.articleChoice, selected.order.articleMethod].filter(Boolean).join(" · ")], ["Topic", selected.order.topic], ["Primary keyword", selected.order.primaryKeyword], ["Secondary keywords", selected.order.secondaryKeywords], ["Target URL", selected.order.targetUrl], ["Length and tone", [selected.order.wordCount, selected.order.tone].filter(Boolean).join(" · ")], ["Special instructions", selected.order.instructions]].filter((item) => Boolean(item[1])).map(([label, value]) => <div key={String(label)} className="min-w-0"><dt className="text-xs font-medium text-[#6D775F]">{label}</dt><dd className="mt-0.5 break-words whitespace-pre-wrap text-[#26351F]">{value}</dd></div>)}</dl>
+                  {safeHttpLink(selected.order.articleLink) && <a href={safeHttpLink(selected.order.articleLink)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Open submitted article <ArrowUpRight size={14} className="shrink-0" /></a>}
+                  {selected.order.articleText && <details className="mt-4 rounded-xl bg-[#F7F8F3] p-3"><summary className="cursor-pointer text-sm font-medium">View submitted article text</summary><p className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap text-xs leading-relaxed text-[#59624D]">{selected.order.articleText}</p></details>}
+                </div>
+              </details>
+
+              {selected.status === "completed" ? <section className="mt-5 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] p-4 sm:p-5"><div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#3D6428]"><CircleCheck size={19} /></span><div><h3 className="text-sm font-semibold text-[#315B20]">Your order is complete</h3><p className="mt-0.5 text-xs leading-relaxed text-[#527343]">Publication details and delivery files from our team.</p></div></div>
+                {selected.message && <p className="mt-4 whitespace-pre-wrap rounded-xl border border-[#D9E8CE] bg-white/80 p-3.5 text-sm leading-relaxed text-[#26351F]">{selected.message}</p>}
+                {selected.completionLinks.filter((url) => safeHttpLink(url)).length > 0 && <div className="mt-4 space-y-2">{selected.completionLinks.filter((url) => safeHttpLink(url)).map((url, index) => <a key={url + index} href={safeHttpLink(url)} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#D9E8CE] bg-white px-3.5 py-3 text-sm transition hover:border-[#4F7D32]"><span className="min-w-0 break-all font-medium text-[#315B20]">{url}</span><ArrowUpRight size={15} className="shrink-0" /></a>)}</div>}
+                {!selected.message && !selected.completionLinks.some((url) => safeHttpLink(url)) && <p className="mt-3 text-sm text-[#59624D]">Your publication report will appear here when it is ready.</p>}
+              </section> : selected.status !== "cancelled" && <p className="mt-5 flex items-start gap-2 rounded-xl bg-[#FFF8E8] p-3.5 text-xs leading-relaxed text-[#70551B]"><Clock3 size={16} className="mt-0.5 shrink-0" />We’ll keep this order updated here and email you when it is complete.</p>}
+            </>}
+          </section>
+        </div>
       </div>
     </main>
   );
