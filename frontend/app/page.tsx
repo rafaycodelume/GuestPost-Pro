@@ -590,6 +590,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       const existing = selected.find((s) => s.domain === site.domain);
       setSelected((prev) => prev.filter((s) => s.domain !== site.domain));
       setSyncError('');
+      showToast(`Removed ${site.domain}`);
       if (existing?.recordId) {
         try { await deleteSelection(existing.recordId); }
         catch { setSyncError('That site was removed here, but the saved copy could not be deleted. Please try again.'); }
