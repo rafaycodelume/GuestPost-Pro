@@ -64,6 +64,7 @@ export type PaymentReceipt = {
   sites: Array<Pick<Site, "domain" | "price" | "category"> & { recordId: null }>;
   packages?: Array<{ id: string; niche: string; country?: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
   requirementsComplete?: boolean;
+  emailNotifications?: { customerSent: boolean; adminSent: boolean; customerConfigured: boolean; adminConfigured: boolean };
 };
 
 export function getPaymentConfig() {
@@ -130,6 +131,8 @@ export type AdminOrderDetails = {
   instructions?: string;
   articleText?: string;
   articleLink?: string;
+  customerOrderEmailSentAt?: string;
+  adminOrderNotificationSentAt?: string;
 };
 export type AdminOrder = {
   id: string;
@@ -157,7 +160,7 @@ export function adminLogin(password: string) {
 }
 
 export function adminListOrders(token: string, status: AdminStatus | "all" = "all") {
-  return adminRequest<{ orders: AdminOrder[]; emailConfigured: boolean }>(`/admin/orders?status=${status}`, token);
+  return adminRequest<{ orders: AdminOrder[]; emailConfigured: boolean; orderNotificationConfigured: boolean }>(`/admin/orders?status=${status}`, token);
 }
 
 export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string) {

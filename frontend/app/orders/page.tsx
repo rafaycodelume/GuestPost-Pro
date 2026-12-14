@@ -16,7 +16,7 @@ const inputClass = "w-full rounded-xl border border-[#E7E8D9] bg-white px-3.5 py
 const buttonClass = "inline-flex items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#3D6428] disabled:cursor-not-allowed disabled:opacity-60";
 const secondaryClass = "inline-flex items-center justify-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2.5 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] disabled:cursor-not-allowed disabled:opacity-60";
 
-function dateLabel(value: string | null) {
+function dateLabel(value: string | null | undefined) {
   if (!value) return "—";
   return new Date(value).toLocaleString();
 }
@@ -38,6 +38,7 @@ export default function AdminOrdersPage() {
   const [saving, setSaving] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailConfigured, setEmailConfigured] = useState(false);
+  const [orderNotificationConfigured, setOrderNotificationConfigured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>("pending");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
@@ -57,6 +58,7 @@ export default function AdminOrdersPage() {
       if (cancelled) return;
       setOrders(result.orders);
       setEmailConfigured(result.emailConfigured);
+      setOrderNotificationConfigured(result.orderNotificationConfigured);
       setSelectedId((current) => result.orders.some((order) => order.id === current) ? current : (result.orders[0]?.id ?? ""));
     }).catch((reason: unknown) => {
       if (cancelled) return;
@@ -71,6 +73,11 @@ export default function AdminOrdersPage() {
   }, [token, statusFilter]);
 
   const selected = orders.find((order) => order.id === selectedId) ?? null;
+  const completionEmailPlacements = selected ? [
+    ...selected.order.sites.map((site) => `${site.domain}${site.category ? ` · ${site.category}` : ""} · $${site.price}`),
+    ...(selected.order.packages ?? []).map((item) => `Guest Posting · ${item.niche} · ${item.country ?? "Any Country"} · ${item.authorityTier} · ${item.trafficTier} · ${item.quantity} links · $${(item.unitPrice ?? 0) * item.quantity}`),
+  ] : [];
+  const completionPreviewMessage = message.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
 
   useEffect(() => {
     if (!selected) return;
@@ -120,6 +127,7 @@ export default function AdminOrdersPage() {
       const result = await adminListOrders(token, statusFilter);
       setOrders(result.orders);
       setEmailConfigured(result.emailConfigured);
+      setOrderNotificationConfigured(result.orderNotificationConfigured);
       setSelectedId((current) => result.orders.some((order) => order.id === current) ? current : (result.orders[0]?.id ?? ""));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Orders could not be loaded.");
@@ -288,8 +296,14 @@ export default function AdminOrdersPage() {
                   </select>
                   <label htmlFor="completion-message" className="mb-1.5 mt-4 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Customer completion email</label>
                   <textarea id="completion-message" rows={7} maxLength={10_000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Add the live publication URLs, report details, or a completion note. This message is sent to the customer's email." className={`${inputClass} resize-y`} />
+                  <section aria-label="Live completion email preview" className="mt-4 overflow-hidden rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7]">
+                    <div className="flex items-center justify-between gap-3 border-b border-[#E7E8D9] px-3.5 py-3"><div><h4 className="text-sm font-semibold text-[#26351F]">Live email preview</h4><p className="text-[11px] text-[#6D775F]">Order details fill in automatically</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#4F7D32]">Customer</span></div>
+                    <div className="space-y-1.5 px-3.5 py-3 text-xs text-[#59624D]"><p><span className="font-medium text-[#26351F]">To:</span> {selected.order.email}</p><p className="break-words"><span className="font-medium text-[#26351F]">Subject:</span> Your GuestPost Pro order {selected.order.orderId} is complete</p></div>
+                    <div className="mx-3.5 mb-3.5 rounded-xl border border-[#E7E8D9] bg-white p-3 text-xs leading-relaxed text-[#59624D]"><p>Hi {selected.order.fullName || "there"},</p><p className="mt-2 whitespace-pre-wrap">{completionPreviewMessage}</p><div className="my-3 space-y-1.5 border-y border-[#E7E8D9] py-3"><p><span className="font-medium text-[#26351F]">Order:</span> {selected.order.orderId}</p><p className="font-medium text-[#26351F]">Placements:</p><ul className="list-disc space-y-1 pl-4">{completionEmailPlacements.map((item) => <li key={item}>{item}</li>)}</ul><p><span className="font-medium text-[#26351F]">Paid total:</span> ${selected.order.total} USD</p><p><span className="font-medium text-[#26351F]">Payment:</span> {selected.payment.provider}</p></div><p>GuestPost Pro</p></div>
+                  </section>
                   {error && <p role="alert" className="mt-3 rounded-xl border border-[#D9361E]/20 bg-[#D9361E]/5 px-3 py-2.5 text-sm text-[#9E2717]">{error}</p>}
                   {!emailConfigured && <p className="mt-3 text-xs leading-relaxed text-[#70551B]">SMTP is not configured yet. Status updates work; customer email will be enabled after SMTP settings are added.</p>}
+                  {!orderNotificationConfigured && <p className="mt-2 text-xs leading-relaxed text-[#70551B]">New-order emails need SMTP settings and an ADMIN_NOTIFICATION_EMAIL inbox on the backend.</p>}
                   <div className="mt-4 grid gap-2">
                     <button type="button" onClick={saveOrderStatus} disabled={saving || status === selected.status && message === selected.message} className={buttonClass}>
                       {saving ? <><Loader2 size={15} className="animate-spin" /> Saving…</> : <><Check size={15} /> Save status</>}
@@ -300,6 +314,8 @@ export default function AdminOrdersPage() {
                   </div>
                   <div className="mt-4 rounded-xl bg-[#FFFDF7] px-3.5 py-3 text-xs leading-relaxed text-[#59624D]">
                     <p><span className="font-semibold text-[#26351F]">Payment:</span> {selected.payment.provider} · {selected.payment.status}</p>
+                    <p className="mt-1"><span className="font-semibold text-[#26351F]">Customer confirmation:</span> {selected.order.customerOrderEmailSentAt ? dateLabel(selected.order.customerOrderEmailSentAt) : "Not sent"}</p>
+                    <p className="mt-1"><span className="font-semibold text-[#26351F]">Admin order alert:</span> {selected.order.adminOrderNotificationSentAt ? dateLabel(selected.order.adminOrderNotificationSentAt) : "Not sent"}</p>
                     <p className="mt-1"><span className="font-semibold text-[#26351F]">Completion email:</span> {selected.completionEmailSentAt ? dateLabel(selected.completionEmailSentAt) : "Not sent"}</p>
                     {selected.completedAt && <p className="mt-1"><span className="font-semibold text-[#26351F]">Completed:</span> {dateLabel(selected.completedAt)}</p>}
                   </div>

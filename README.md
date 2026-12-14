@@ -49,7 +49,9 @@ The root `render.yaml` is a Render Blueprint for the Express API and a PostgreSQ
 
 Open `/orders` on the deployed frontend. The API only returns paid orders after admin authentication; new paid orders start with fulfillment status `pending`. Set `ADMIN_PASSWORD` (at least 12 characters) and a unique random `ADMIN_TOKEN_SECRET` (at least 32 characters) in the backend environment. The dashboard uses a short-lived bearer token held in the current browser session; it is not stored in frontend source or a public environment variable.
 
-To email a customer when an order is complete, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` on Render. In the order detail, change the status and use **Mark complete & email customer**; the message box can contain the publication URLs or report details. The dashboard records the email sent time and allows an admin to send it again if needed. SMTP credentials and the admin password must remain backend-only.
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` on Render to send mail. Set `ADMIN_NOTIFICATION_EMAIL` to the inbox that should receive new paid order alerts. After a customer pays and submits the campaign brief, the backend sends the customer an order confirmation and the configured admin inbox a detailed new-order email. The dashboard displays whether each order email was sent.
+
+In the order detail, set the status to **Completed**, add publication URLs or report details in the completion message, and review the live email preview. **Mark complete & email customer** sends the template with the customer name, order ID, placements, total and your message filled in. The dashboard records the sent time and allows an admin to send it again. SMTP credentials and the admin password must remain backend-only.
 
 Vercel's Root Directory isolation and the Render database's internal connection URL are documented in their official deployment guides: [Vercel monorepos](https://vercel.com/docs/monorepos/monorepo-faq) and [Render Postgres connections](https://render.com/docs/postgresql-creating-connecting).
 

@@ -429,6 +429,28 @@ export async function updateOwnerOrderRequirements(ownerId, orderId, value) {
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
 }
 
+export async function markOwnerOrderEmailSent(ownerId, orderId, kind) {
+  const field = kind === "customer" ? "customerOrderEmailSentAt" : kind === "admin" ? "adminOrderNotificationSentAt" : "";
+  if (!field) throw new Error("Invalid order email type.");
+  if (!pool) {
+    return updateStore((store) => {
+      const record = store.orders.find((item) => item.ownerId === ownerId && item.value.orderId === orderId && item.payment?.status === "paid");
+      if (!record) return null;
+      record.value[field] ??= new Date().toISOString();
+      return record.value[field];
+    });
+  }
+  const updated = await pool.query(`
+    UPDATE marketplace_orders
+    SET value = jsonb_set(value, ARRAY[$3]::text[], to_jsonb($4::text), true)
+    WHERE owner_id = $1 AND value->>'orderId' = $2 AND payment->>'status' = 'paid' AND NOT (value ? $3)
+    RETURNING value->>$3 AS sent_at
+  `, [ownerId, orderId, field, new Date().toISOString()]);
+  if (updated.rows[0]) return updated.rows[0].sent_at;
+  const existing = await pool.query("SELECT value->>$3 AS sent_at FROM marketplace_orders WHERE owner_id = $1 AND value->>'orderId' = $2 AND payment->>'status' = 'paid'", [ownerId, orderId, field]);
+  return existing.rows[0]?.sent_at ?? null;
+}
+
 export async function markOrderPaid(provider, reference, orderId, paidMinorAmount, paidCurrency, expectedMinorAmount, expectedCurrency) {
   if (!pool) {
     return updateStore((store) => {

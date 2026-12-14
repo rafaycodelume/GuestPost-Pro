@@ -14,6 +14,7 @@ import {
   initializeStore,
   listAdminOrders,
   listOwnerSelections,
+  markOwnerOrderEmailSent,
   markOrderPaid,
   markOrderPaymentFailed,
   recordOrderCompletionEmail,
@@ -21,7 +22,7 @@ import {
   updateOrderPaymentReference,
   updateOwnerOrderRequirements,
 } from "./store.js";
-import { isEmailConfigured, sendOrderCompletionEmail } from "./mailer.js";
+import { isAdminNotificationConfigured, isEmailConfigured, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
 import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
 import { SITES } from "./sites.js";
 import {
@@ -259,7 +260,7 @@ app.get("/api/admin/orders", async (req, res) => {
   }
   try {
     const records = await listAdminOrders(requestedStatus);
-    return res.json({ data: { orders: records.map(adminOrderResponse), emailConfigured: isEmailConfigured() } });
+    return res.json({ data: { orders: records.map(adminOrderResponse), emailConfigured: isEmailConfigured(), orderNotificationConfigured: isAdminNotificationConfigured() } });
   } catch (error) { return sendError(res, error); }
 });
 
@@ -424,7 +425,28 @@ app.post("/api/orders/:orderId/requirements", async (req, res) => {
     next.packages = validation.packages;
     const updated = await updateOwnerOrderRequirements(ownerId, orderId.data, next);
     if (!updated) return res.status(409).json({ error: "Order could not be updated. Refresh and try again." });
-    return res.json({ data: { ...receiptFor(updated), order: updated.value, requirementsComplete: true } });
+    const emailNotifications = { customerSent: Boolean(updated.value.customerOrderEmailSentAt), adminSent: Boolean(updated.value.adminOrderNotificationSentAt), customerConfigured: isEmailConfigured(), adminConfigured: isAdminNotificationConfigured() };
+    if (isEmailConfigured() && !emailNotifications.customerSent) {
+      try {
+        await sendOrderPlacedCustomerEmail(updated);
+        const sentAt = await markOwnerOrderEmailSent(ownerId, orderId.data, "customer");
+        if (sentAt) updated.value.customerOrderEmailSentAt = sentAt;
+        emailNotifications.customerSent = Boolean(sentAt);
+      } catch (error) {
+        console.error("Customer order confirmation email failed:", error?.message ?? "unknown error");
+      }
+    }
+    if (isAdminNotificationConfigured() && !emailNotifications.adminSent) {
+      try {
+        await sendAdminOrderNotificationEmail(updated);
+        const sentAt = await markOwnerOrderEmailSent(ownerId, orderId.data, "admin");
+        if (sentAt) updated.value.adminOrderNotificationSentAt = sentAt;
+        emailNotifications.adminSent = Boolean(sentAt);
+      } catch (error) {
+        console.error("Admin order notification email failed:", error?.message ?? "unknown error");
+      }
+    }
+    return res.json({ data: { ...receiptFor(updated), order: updated.value, requirementsComplete: true, emailNotifications } });
   } catch (error) { return sendError(res, error); }
 });
 
