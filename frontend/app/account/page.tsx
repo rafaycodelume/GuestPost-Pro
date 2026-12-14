@@ -141,7 +141,7 @@ export default function CustomerAccountPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#F7F8F3] text-[#26351F]">
+    <main className="min-h-screen overflow-x-clip bg-[#F7F8F3] text-[#26351F]">
       <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="GuestPost Pro home">
@@ -149,8 +149,8 @@ export default function CustomerAccountPage() {
             <span className="min-w-0"><span className="block text-[11px] font-semibold uppercase tracking-[0.13em] text-[#6D775F]">GuestPost Pro</span><span className="block truncate text-sm font-semibold">Customer dashboard</span></span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href="/" className={secondaryClass}><ArrowLeft size={15} /><span className="hidden sm:inline">Marketplace</span></Link>
-            <button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>
+            <Link href="/" aria-label="Back to marketplace" className={`${secondaryClass} min-h-10 px-3 sm:px-4`}><ArrowLeft size={15} /><span className="hidden sm:inline">Marketplace</span></Link>
+            <button type="button" onClick={signOut} aria-label="Sign out" className={`${secondaryClass} min-h-10 px-3 sm:px-4`}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>
           </div>
         </div>
       </header>
@@ -172,14 +172,14 @@ export default function CustomerAccountPage() {
 
         {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] px-4 py-3 text-sm leading-relaxed text-[#9E2717]"><CircleX size={17} className="mt-0.5 shrink-0" />{error}</p>}
 
-        <section aria-label="Account order summary" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <section aria-label="Account order summary" className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           {[
             { label: "Paid orders", value: orders.length.toLocaleString(), icon: ShoppingBag, tone: "bg-[#EAF1FF] text-[#315CA8]" },
             { label: "Open orders", value: counts.active.toLocaleString(), icon: Clock3, tone: "bg-[#FFF4D8] text-[#8A6115]" },
             { label: "Completed", value: counts.completed.toLocaleString(), icon: CheckCircle2, tone: "bg-[#EDF6E7] text-[#3D6428]" },
             { label: "Total spent", value: `$${counts.spent.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, icon: Wallet, tone: "bg-[#F4EDF9] text-[#70478D]" },
-          ].map(({ label, value, icon: Icon, tone }) => <article key={label} className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_3px_14px_rgba(38,53,31,0.025)] sm:p-5">
-            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-xs font-medium text-[#6D775F]">{label}</p><p className="mt-2 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{value}</p></div><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon size={17} /></span></div>
+          ].map(({ label, value, icon: Icon, tone }) => <article key={label} className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-3.5 shadow-[0_3px_14px_rgba(38,53,31,0.025)] sm:p-5">
+            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-[11px] font-medium leading-tight text-[#6D775F] sm:text-xs">{label}</p><p className="mt-2 break-all text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">{value}</p></div><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9 ${tone}`}><Icon size={16} /></span></div>
           </article>)}
         </section>
 
@@ -192,7 +192,7 @@ export default function CustomerAccountPage() {
                 <label className="block"><span className="sr-only">Filter by status</span><select value={orderFilter} onChange={(event) => setOrderFilter(event.target.value as typeof orderFilter)} className={`${inputClass} py-2.5`}><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
               </div>}
             </div>
-            {orders.length === 0 ? <div className="px-5 py-10 text-center sm:px-7"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F8F0] text-[#4F7D32]"><ClipboardList size={23} /></span><h3 className="mt-4 text-base font-semibold">No orders yet</h3><p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-[#6D775F]">Paid orders linked to this email will appear here with their status and delivery details.</p><Link href="/" className={buttonClass + " mt-5"}>Browse marketplace <ArrowUpRight size={15} /></Link></div> : filteredOrders.length === 0 ? <div className="px-5 py-10 text-center text-sm text-[#6D775F]">No orders match your search.</div> : <div className="max-h-[720px] space-y-2 overflow-y-auto p-3 sm:p-4">
+            {orders.length === 0 ? <div className="px-5 py-10 text-center sm:px-7"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F8F0] text-[#4F7D32]"><ClipboardList size={23} /></span><h3 className="mt-4 text-base font-semibold">No orders yet</h3><p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-[#6D775F]">Paid orders linked to this email will appear here with their status and delivery details.</p><Link href="/" className={buttonClass + " mt-5"}>Browse marketplace <ArrowUpRight size={15} /></Link></div> : filteredOrders.length === 0 ? <div className="px-5 py-10 text-center text-sm text-[#6D775F]">No orders match your search.</div> : <div className="max-h-[320px] overscroll-contain space-y-2 overflow-y-auto p-3 sm:max-h-[480px] sm:p-4 lg:max-h-[720px]">
               {filteredOrders.map((order) => {
                 const placements = [...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => `Guest Posting ×${item.quantity}`)];
                 const isSelected = selectedId === order.id;
