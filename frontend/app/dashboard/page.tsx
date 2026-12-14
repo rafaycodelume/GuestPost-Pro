@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { adminDashboard, adminListOrders, adminLogin, adminSendCompletionEmail, adminSendOrderNotificationEmail, adminUpdateOrder, type AdminDashboardData, type AdminDashboardPeriod, type AdminOrder, type AdminStatus } from "@/lib/api";
-import { ArrowUpRight, BarChart3, Check, ClipboardList, Loader2, LogOut, Mail, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
+import { adminDashboard, adminListContactInquiries, adminListOrders, adminLogin, adminSendCompletionEmail, adminSendOrderNotificationEmail, adminUpdateOrder, type AdminDashboardData, type AdminDashboardPeriod, type AdminOrder, type AdminStatus, type ContactInquiry } from "@/lib/api";
+import { ArrowUpRight, BarChart3, Check, ClipboardList, Loader2, LogOut, Mail, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
   { value: "pending", label: "Pending" },
@@ -60,6 +60,8 @@ export default function AdminOrdersPage() {
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [contactInquiries, setContactInquiries] = useState<ContactInquiry[]>([]);
+  const [loadingInquiries, setLoadingInquiries] = useState(false);
   const [analytics, setAnalytics] = useState<AdminDashboardData | null>(null);
   const [analyticsPeriod, setAnalyticsPeriod] = useState<AdminDashboardPeriod>("month");
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
@@ -105,6 +107,18 @@ export default function AdminOrdersPage() {
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [token, statusFilter]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    setLoadingInquiries(true);
+    adminListContactInquiries(token).then(({ inquiries }) => {
+      if (!cancelled) setContactInquiries(inquiries);
+    }).catch((reason: unknown) => {
+      if (!cancelled) setError(reason instanceof Error ? reason.message : "Contact inquiries could not be loaded.");
+    }).finally(() => { if (!cancelled) setLoadingInquiries(false); });
+    return () => { cancelled = true; };
+  }, [token]);
 
   useEffect(() => {
     if (!token) return;
@@ -164,6 +178,7 @@ export default function AdminOrdersPage() {
     sessionStorage.removeItem("guestpost-pro.admin-token");
     setToken("");
     setOrders([]);
+    setContactInquiries([]);
     setSelectedId("");
   }
 
@@ -172,9 +187,10 @@ export default function AdminOrdersPage() {
     setLoading(true);
     setError("");
     try {
-      const [result, analyticsResult] = await Promise.all([adminListOrders(token, statusFilter), adminDashboard(token, analyticsPeriod)]);
+      const [result, analyticsResult, inquiryResult] = await Promise.all([adminListOrders(token, statusFilter), adminDashboard(token, analyticsPeriod), adminListContactInquiries(token)]);
       setOrders(result.orders);
       setAnalytics(analyticsResult);
+      setContactInquiries(inquiryResult.inquiries);
       setEmailConfigured(result.emailConfigured);
       setOrderNotificationConfigured(result.orderNotificationConfigured);
       setSelectedId((current) => result.orders.some((order) => order.id === current) ? current : (result.orders[0]?.id ?? ""));
@@ -249,7 +265,7 @@ export default function AdminOrdersPage() {
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF8E8] text-[#4F7D32]"><ShieldCheck size={23} /></span>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#6D775F]">GuestPost Pro</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">Admin dashboard</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#59624D]">Sign in to review business analytics and manage customer orders.</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#59624D]">Sign in to review business analytics, customer orders and website contact messages.</p>
           <form onSubmit={signIn} className="mt-7 space-y-4">
             <div>
               <label htmlFor="admin-password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Admin password</label>
@@ -302,6 +318,18 @@ export default function AdminOrdersPage() {
             <div className="max-h-[420px] overflow-auto">
               {!analytics && loadingAnalytics ? <p className="p-6 text-center text-sm text-[#6D775F]">Loading analytics…</p> : analytics?.periods.length ? <table className="w-full min-w-[760px] text-left text-sm"><thead className="sticky top-0 bg-[#F7F8F3] text-xs uppercase tracking-wide text-[#6D775F]"><tr><th className="px-4 py-3 font-semibold">Period</th><th className="px-4 py-3 font-semibold">Signups</th><th className="px-4 py-3 font-semibold">Verified</th><th className="px-4 py-3 font-semibold">Orders</th><th className="px-4 py-3 font-semibold">Paid</th><th className="px-4 py-3 font-semibold">Revenue</th><th className="px-4 py-3 font-semibold">Fulfilled</th></tr></thead><tbody className="divide-y divide-[#EEF0E8]">{analytics.periods.map((row) => <tr key={row.bucket} className="hover:bg-[#FCFDFB]"><td className="whitespace-nowrap px-4 py-3 font-medium text-[#26351F]">{periodLabel(row.bucket, analyticsPeriod)}</td><td className="px-4 py-3 tabular-nums">{row.signups}</td><td className="px-4 py-3 tabular-nums">{row.verifiedSignups}</td><td className="px-4 py-3 tabular-nums">{row.orders}</td><td className="px-4 py-3 tabular-nums">{row.paidOrders}</td><td className="px-4 py-3 tabular-nums">${row.revenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td className="px-4 py-3 tabular-nums">{row.completedOrders}</td></tr>)}</tbody></table> : <p className="p-6 text-center text-sm text-[#6D775F]">No signup or order activity for this period yet.</p>}
             </div>
+          </div>
+        </section>
+        <section aria-label="Contact inquiries" className="mb-8 overflow-hidden rounded-2xl border border-[#E7E8D9] bg-white shadow-[0_4px_18px_rgba(38,53,31,0.035)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0E8] px-4 py-4 sm:px-5">
+            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF1FF] text-[#315CA8]"><MessageSquareText size={18} /></span><div><h2 className="font-semibold">Contact inbox</h2><p className="mt-0.5 text-xs text-[#6D775F]">Messages submitted from the website contact widget</p></div></div>
+            <span className="rounded-full bg-[#F7F8F3] px-3 py-1.5 text-xs font-semibold tabular-nums text-[#59624D]">{contactInquiries.length} {contactInquiries.length === 1 ? "message" : "messages"}</span>
+          </div>
+          <div className="max-h-[520px] space-y-2 overflow-y-auto p-3 sm:p-4">
+            {loadingInquiries && contactInquiries.length === 0 ? <p className="p-6 text-center text-sm text-[#6D775F]">Loading contact messages…</p> : contactInquiries.length === 0 ? <div className="rounded-xl border border-dashed border-[#E7E8D9] px-5 py-8 text-center"><Mail size={22} className="mx-auto text-[#8A927F]" /><p className="mt-2 text-sm font-medium text-[#26351F]">No contact messages yet</p><p className="mt-1 text-xs text-[#6D775F]">New website inquiries will appear here.</p></div> : contactInquiries.map((inquiry) => <details key={inquiry.id} className="group rounded-xl border border-[#E7E8D9] bg-[#FCFDFB]">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-3.5 py-3.5 sm:px-4"><div className="flex min-w-0 items-start gap-3"><span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#4F7D32]"><Mail size={15} /></span><div className="min-w-0"><p className="truncate text-sm font-semibold text-[#26351F]">{inquiry.subject}</p><p className="mt-1 truncate text-xs text-[#59624D]">{inquiry.name} · {inquiry.email}</p></div></div><time dateTime={inquiry.createdAt} className="shrink-0 pt-0.5 text-[11px] text-[#6D775F]">{dateLabel(inquiry.createdAt)}</time></summary>
+              <div className="border-t border-[#EEF0E8] px-4 py-4 sm:ml-11"><p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#26351F]">{inquiry.message}</p><a href={`mailto:${encodeURIComponent(inquiry.email)}?subject=${encodeURIComponent(`Re: ${inquiry.subject}`)}`} className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#3D6428] transition hover:border-[#4F7D32] hover:bg-[#F2F8ED]"><Mail size={14} /> Reply to {inquiry.name}</a></div>
+            </details>)}
           </div>
         </section>
         <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">

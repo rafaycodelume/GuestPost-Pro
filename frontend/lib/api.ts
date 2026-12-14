@@ -40,6 +40,12 @@ export function listSites() {
 
 export type CustomerAccount = { id: string; email: string; fullName: string; emailVerified: boolean };
 
+export type ContactInquiry = { id: string; name: string; subject: string; email: string; message: string; createdAt: string };
+
+export function submitContactInquiry(value: { name: string; subject: string; email: string; message: string; company?: string }) {
+  return request<{ submitted: boolean }>("/contact/inquiries", { method: "POST", body: JSON.stringify(value) });
+}
+
 export function registerCustomer(fullName: string, email: string, password: string, returnTo?: "checkout") {
   return request<{ message: string }>("/auth/register", { method: "POST", body: JSON.stringify({ fullName, email, password, returnTo }) });
 }
@@ -222,6 +228,10 @@ export function adminListOrders(token: string, status: AdminStatus | "all" = "al
 
 export function adminDashboard(token: string, period: AdminDashboardPeriod) {
   return adminRequest<AdminDashboardData>(`/admin/dashboard?period=${period}`, token);
+}
+
+export function adminListContactInquiries(token: string) {
+  return adminRequest<{ inquiries: ContactInquiry[] }>("/admin/contact-inquiries", token);
 }
 
 export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string, links: string[]) {

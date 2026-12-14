@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { z } from "zod";
 import {
   closeStore,
+  createContactInquiry,
   createCustomerAccount,
   createOwnerSelection,
   createPendingOrder,
@@ -18,6 +19,7 @@ import {
   getCustomerAccountById,
   initializeStore,
   listAdminOrders,
+  listContactInquiries,
   listCustomerOrders,
   listOwnerSelections,
   linkVerifiedGuestOrders,
@@ -267,6 +269,28 @@ app.get("/api/health", (_req, res) => {
 
 app.get("/api/payments/config", (_req, res) => res.json({ data: getPaymentConfig() }));
 
+const contactInquirySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  subject: z.string().trim().min(3).max(160),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  message: z.string().trim().min(10).max(5000),
+  company: z.string().max(200).optional().default(""),
+});
+app.post("/api/contact/inquiries", async (req, res) => {
+  const parsed = contactInquirySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter your name, a valid email, a subject, and a message of at least 10 characters." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!rateLimitAllowed("contact-inquiry", ip, 5)) {
+    res.set("Retry-After", "900");
+    return res.status(429).json({ error: "Too many messages. Please wait a little before sending another." });
+  }
+  if (parsed.data.company) return res.status(202).json({ data: { submitted: true } });
+  try {
+    await createContactInquiry(parsed.data);
+    return res.status(201).json({ data: { submitted: true } });
+  } catch (error) { return sendError(res, error); }
+});
+
 const adminLoginSchema = z.object({ password: z.string().min(1).max(256) });
 function isHttpUrl(value) {
   try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
@@ -493,6 +517,14 @@ app.get("/api/admin/dashboard", async (req, res) => {
   try {
     const analytics = await getAdminDashboardAnalytics(period);
     return res.json({ data: { ...analytics, period } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.get("/api/admin/contact-inquiries", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const inquiries = await listContactInquiries(200);
+    return res.json({ data: { inquiries } });
   } catch (error) { return sendError(res, error); }
 });
 

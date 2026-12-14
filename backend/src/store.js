@@ -20,10 +20,11 @@ async function readJsonStore() {
       selections: Array.isArray(parsed.selections) ? parsed.selections : [],
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       users: Array.isArray(parsed.users) ? parsed.users : [],
+      inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
     };
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return { selections: [], orders: [], users: [] };
+    return { selections: [], orders: [], users: [], inquiries: [] };
   }
 }
 
@@ -79,6 +80,15 @@ export async function initializeStore() {
         verification_expires_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      CREATE TABLE IF NOT EXISTS contact_inquiries (
+        id UUID PRIMARY KEY,
+        name TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        email TEXT NOT NULL,
+        message TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS contact_inquiries_created_idx ON contact_inquiries (created_at DESC);
       CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_uidx ON customer_accounts (lower(email));
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'pending';
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completion_message TEXT NOT NULL DEFAULT '';
@@ -673,6 +683,37 @@ export async function listAdminOrders(status = null) {
     LIMIT 300
   `, [status]);
   return result.rows.map(mapOrderRow);
+}
+
+export async function createContactInquiry({ name, subject, email, message }) {
+  const inquiry = { id: randomUUID(), name, subject, email, message, createdAt: new Date().toISOString() };
+  if (!pool) {
+    return updateStore((store) => {
+      store.inquiries ??= [];
+      store.inquiries.push(inquiry);
+      return inquiry;
+    });
+  }
+  const result = await pool.query(`
+    INSERT INTO contact_inquiries (id, name, subject, email, message)
+    VALUES ($1, $2, $3, $4, $5)
+    RETURNING id, name, subject, email, message, created_at
+  `, [inquiry.id, name, subject, email, message]);
+  const row = result.rows[0];
+  return { id: row.id, name: row.name, subject: row.subject, email: row.email, message: row.message, createdAt: row.created_at.toISOString() };
+}
+
+export async function listContactInquiries(limit = 200) {
+  if (!pool) {
+    return (await getStore()).inquiries
+      .sort((left, right) => new Date(right.createdAt) - new Date(left.createdAt))
+      .slice(0, limit);
+  }
+  const result = await pool.query(`
+    SELECT id, name, subject, email, message, created_at
+    FROM contact_inquiries ORDER BY created_at DESC LIMIT $1
+  `, [limit]);
+  return result.rows.map((row) => ({ id: row.id, name: row.name, subject: row.subject, email: row.email, message: row.message, createdAt: row.created_at.toISOString() }));
 }
 
 export async function getAdminDashboardAnalytics(period = "month") {

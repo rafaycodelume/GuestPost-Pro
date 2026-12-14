@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, listSelections, listSites, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
+import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
   ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2, Download,
-  MessageCircle, UserRound,
+  MessageCircle, UserRound, Mail,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -297,6 +297,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [customerSignedIn, setCustomerSignedIn] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [contactMode, setContactMode] = useState<'channels' | 'email'>('channels');
+  const [contactForm, setContactForm] = useState({ name: '', subject: '', email: '', message: '', company: '' });
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactFeedback, setContactFeedback] = useState<{ text: string; error: boolean } | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -690,6 +694,19 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   function openDetail(site: Site) { setDetailSite(site); setShowSample(false); }
   function closeDetail() { setDetailSite(null); setShowSample(false); }
+
+  async function sendContactMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setContactSubmitting(true);
+    setContactFeedback(null);
+    try {
+      await submitContactInquiry(contactForm);
+      setContactForm({ name: '', subject: '', email: '', message: '', company: '' });
+      setContactFeedback({ text: "Thanks, your message has been sent. We'll reply to your email.", error: false });
+    } catch (reason) {
+      setContactFeedback({ text: reason instanceof Error ? reason.message : "Your message couldn't be sent. Please try again.", error: true });
+    } finally { setContactSubmitting(false); }
+  }
 
   // ---- Checkout navigation ----
   function openCheckout() {
@@ -1594,22 +1611,35 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
       <div className={`fixed right-4 z-[45] sm:right-6 ${view === 'marketplace' && hasOrderItems ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'}`}>
         {contactOpen && (
-          <section id="support-contact-panel" className="animate-fade-in absolute bottom-14 right-0 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_12px_36px_rgba(38,53,31,0.16)]" aria-label="Contact support">
-            <h2 className="text-base font-semibold text-[#26351F]">Need a hand?</h2>
-            <p className="mt-1 text-sm text-[#59624D]">Choose a channel to reach our team.</p>
-            <div className="mt-4 space-y-2">
-              {WHATSAPP_SUPPORT_NUMBER ? (
-                <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#25D366] hover:bg-[#F4FFF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
-              ) : (
-                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
-              )}
-              {TELEGRAM_SUPPORT_USERNAME ? (
-                <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#229ED9] hover:bg-[#F3FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
-              ) : (
-                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
-              )}
-            </div>
-            {!WHATSAPP_SUPPORT_NUMBER && !TELEGRAM_SUPPORT_USERNAME && <p className="mt-3 text-xs leading-relaxed text-[#6D775F]">Support contact details will appear here once configured.</p>}
+          <section id="support-contact-panel" className="animate-fade-in absolute bottom-14 right-0 max-h-[min(38rem,calc(100dvh-6rem))] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_12px_36px_rgba(38,53,31,0.16)]" aria-label="Contact support">
+            {contactMode === 'email' ? <>
+              <div className="flex items-center gap-2"><button type="button" onClick={() => { setContactMode('channels'); setContactFeedback(null); }} className="rounded-full p-1.5 text-[#59624D] transition hover:bg-[#F7F8F3] hover:text-[#26351F]" aria-label="Back to contact options"><ArrowLeft size={17} /></button><div><h2 className="text-base font-semibold text-[#26351F]">Email our team</h2><p className="text-xs text-[#59624D]">We’ll reply to the email you provide.</p></div></div>
+              <form onSubmit={sendContactMessage} className="mt-4 space-y-3">
+                <div><label htmlFor="support-name" className="mb-1 block text-xs font-medium text-[#26351F]">Name <span className="text-[#D9361E]">*</span></label><input id="support-name" required minLength={2} maxLength={120} autoComplete="name" value={contactForm.name} onChange={(event) => { setContactFeedback(null); setContactForm({ ...contactForm, name: event.target.value }); }} className={`${inputClass} !py-2.5`} /></div>
+                <div><label htmlFor="support-subject" className="mb-1 block text-xs font-medium text-[#26351F]">Subject <span className="text-[#D9361E]">*</span></label><input id="support-subject" required minLength={3} maxLength={160} value={contactForm.subject} onChange={(event) => { setContactFeedback(null); setContactForm({ ...contactForm, subject: event.target.value }); }} className={`${inputClass} !py-2.5`} /></div>
+                <div><label htmlFor="support-email" className="mb-1 block text-xs font-medium text-[#26351F]">Email address <span className="text-[#D9361E]">*</span></label><input id="support-email" type="email" required maxLength={254} autoComplete="email" value={contactForm.email} onChange={(event) => { setContactFeedback(null); setContactForm({ ...contactForm, email: event.target.value }); }} placeholder="you@example.com" className={`${inputClass} !py-2.5`} /></div>
+                <div><label htmlFor="support-message" className="mb-1 block text-xs font-medium text-[#26351F]">How can we help? <span className="text-[#D9361E]">*</span></label><textarea id="support-message" required minLength={10} maxLength={5000} rows={4} value={contactForm.message} onChange={(event) => { setContactFeedback(null); setContactForm({ ...contactForm, message: event.target.value }); }} className={`${inputClass} resize-y !py-2.5`} /></div>
+                <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true"><label htmlFor="support-company">Company</label><input id="support-company" name="company" tabIndex={-1} autoComplete="off" value={contactForm.company} onChange={(event) => setContactForm({ ...contactForm, company: event.target.value })} /></div>
+                {contactFeedback && <p role={contactFeedback.error ? 'alert' : 'status'} className={`rounded-xl px-3 py-2.5 text-xs leading-relaxed ${contactFeedback.error ? 'border border-[#F4C2B7] bg-[#FCEBE7] text-[#9E2717]' : 'border border-[#CDE4BE] bg-[#F2F8ED] text-[#315B20]'}`}>{contactFeedback.text}</p>}
+                <button type="submit" disabled={contactSubmitting} className={`${primaryBtn} w-full !px-3 !py-3`}>{contactSubmitting ? <><Loader2 size={15} className="animate-spin" /> Sending…</> : <>Send a message <ArrowUpRight size={15} /></>}</button>
+              </form>
+            </> : <>
+              <h2 className="text-base font-semibold text-[#26351F]">Need a hand?</h2>
+              <p className="mt-1 text-sm text-[#59624D]">Choose a channel to reach our team.</p>
+              <div className="mt-4 space-y-2">
+                {WHATSAPP_SUPPORT_NUMBER ? (
+                  <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#25D366] hover:bg-[#F4FFF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                ) : (
+                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
+                )}
+                {TELEGRAM_SUPPORT_USERNAME ? (
+                  <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#229ED9] hover:bg-[#F3FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                ) : (
+                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
+                )}
+                <button type="button" onClick={() => { setContactMode('email'); setContactFeedback(null); }} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-left text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#F4F8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><Mail size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">Email support</span><ArrowUpRight size={15} className="text-[#6D775F]" /></button>
+              </div>
+            </>}
           </section>
         )}
         <button type="button" onClick={() => setContactOpen((open) => !open)} aria-label={contactOpen ? 'Close contact options' : 'Open contact options'} aria-expanded={contactOpen} aria-controls="support-contact-panel" className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(38,53,31,0.18)] transition hover:-translate-y-0.5 hover:bg-[#3E6428] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2">
