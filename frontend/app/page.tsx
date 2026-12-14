@@ -1209,7 +1209,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <ShoppingCart size={18} />
                   {cartItemCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#4F7D32] px-1 text-[10px] font-semibold leading-none text-white tabular-nums">{cartItemCount > 99 ? '99+' : cartItemCount}</span>}
                 </button>
-                <Link href="/account" className={`${secondaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}><UserRound size={15} /> Account</Link>
+                <Link href="/account" aria-label="My Account" title="My Account" className={`${secondaryBtn} !inline-flex !h-10 !w-10 !shrink-0 !px-0 !py-0 !text-[13px] min-[360px]:!w-auto min-[360px]:!px-3 sm:!h-auto sm:!w-auto sm:!px-4 sm:!py-2.5`}><UserRound size={15} /><span className="hidden min-[360px]:inline sm:hidden">Account</span><span className="hidden sm:inline">Account</span></Link>
                 <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
                 <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
               </div>
