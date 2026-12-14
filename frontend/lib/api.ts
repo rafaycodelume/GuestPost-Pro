@@ -91,7 +91,7 @@ export type PaymentReceipt = {
   sites: Array<Pick<Site, "domain" | "price" | "category"> & { recordId: null }>;
   packages?: Array<{ id: string; niche: string; country?: string; authorityTier: string; trafficTier: string; quantity: number; unitPrice: number }>;
   requirementsComplete?: boolean;
-  emailNotifications?: { customerSent: boolean; adminSent: boolean; customerConfigured: boolean; adminConfigured: boolean };
+  emailNotifications?: { customerSent: boolean; adminSent: boolean; customerPending?: boolean; adminPending?: boolean; customerConfigured: boolean; adminConfigured: boolean };
 };
 
 export function getPaymentConfig() {

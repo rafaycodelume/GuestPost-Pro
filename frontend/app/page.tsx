@@ -819,9 +819,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       localStorage.setItem('guestpost-pro.last-paid', JSON.stringify(lastPaid)); setLastPaidOrder(lastPaid);
       setTrackNote(saved.emailNotifications?.customerSent
         ? 'Order placed. Your confirmation email has been sent.'
-        : saved.emailNotifications?.customerConfigured
-          ? 'Order placed and saved. The confirmation email could not be sent; please contact support if you need help.'
-          : 'Order placed and saved. Email confirmation is not configured yet.');
+        : saved.emailNotifications?.customerPending
+          ? 'Order placed and saved. Your confirmation email is being sent and should arrive shortly.'
+          : saved.emailNotifications?.customerConfigured
+            ? 'Order placed and saved. The confirmation email could not be sent; please contact support if you need help.'
+            : 'Order placed and saved. Email confirmation is not configured yet.');
     } catch (error) {
       setPlaceError(error instanceof Error ? error.message : 'Your order requirements could not be saved. Your payment remains recorded; retry when ready.');
     } finally { setSavingRequirements(false); }

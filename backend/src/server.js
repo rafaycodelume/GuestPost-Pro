@@ -277,6 +277,42 @@ function adminOrderResponse(record) {
   };
 }
 
+const pendingOrderEmailJobs = new Set();
+
+function queueOrderEmails(order, ownerId) {
+  const orderId = order.value.orderId;
+  if (pendingOrderEmailJobs.has(orderId)) return;
+  pendingOrderEmailJobs.add(orderId);
+  setImmediate(async () => {
+    try {
+      const tasks = [];
+      if (isEmailConfigured() && !order.value.customerOrderEmailSentAt) {
+        tasks.push((async () => {
+          try {
+            await sendOrderPlacedCustomerEmail(order);
+            await markOwnerOrderEmailSent(ownerId, orderId, "customer");
+          } catch (error) {
+            console.error("Customer order confirmation email failed:", error?.message ?? "unknown error");
+          }
+        })());
+      }
+      if (isAdminNotificationConfigured() && !order.value.adminOrderNotificationSentAt) {
+        tasks.push((async () => {
+          try {
+            await sendAdminOrderNotificationEmail(order);
+            await markOwnerOrderEmailSent(ownerId, orderId, "admin");
+          } catch (error) {
+            console.error("Admin order notification email failed:", error?.message ?? "unknown error");
+          }
+        })());
+      }
+      await Promise.all(tasks);
+    } finally {
+      pendingOrderEmailJobs.delete(orderId);
+    }
+  });
+}
+
 const customerRegisterSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
   email: z.string().trim().email().max(254),
@@ -602,27 +638,14 @@ app.post("/api/orders/:orderId/requirements", async (req, res) => {
     next.packages = validation.packages;
     const updated = await updateOwnerOrderRequirements(ownerId, orderId.data, next);
     if (!updated) return res.status(409).json({ error: "Order could not be updated. Refresh and try again." });
-    const emailNotifications = { customerSent: Boolean(updated.value.customerOrderEmailSentAt), adminSent: Boolean(updated.value.adminOrderNotificationSentAt), customerConfigured: isEmailConfigured(), adminConfigured: isAdminNotificationConfigured() };
-    if (isEmailConfigured() && !emailNotifications.customerSent) {
-      try {
-        await sendOrderPlacedCustomerEmail(updated);
-        const sentAt = await markOwnerOrderEmailSent(ownerId, orderId.data, "customer");
-        if (sentAt) updated.value.customerOrderEmailSentAt = sentAt;
-        emailNotifications.customerSent = Boolean(sentAt);
-      } catch (error) {
-        console.error("Customer order confirmation email failed:", error?.message ?? "unknown error");
-      }
-    }
-    if (isAdminNotificationConfigured() && !emailNotifications.adminSent) {
-      try {
-        await sendAdminOrderNotificationEmail(updated);
-        const sentAt = await markOwnerOrderEmailSent(ownerId, orderId.data, "admin");
-        if (sentAt) updated.value.adminOrderNotificationSentAt = sentAt;
-        emailNotifications.adminSent = Boolean(sentAt);
-      } catch (error) {
-        console.error("Admin order notification email failed:", error?.message ?? "unknown error");
-      }
-    }
+    const customerSent = Boolean(updated.value.customerOrderEmailSentAt);
+    const adminSent = Boolean(updated.value.adminOrderNotificationSentAt);
+    const customerConfigured = isEmailConfigured();
+    const adminConfigured = isAdminNotificationConfigured();
+    const customerPending = customerConfigured && !customerSent;
+    const adminPending = adminConfigured && !adminSent;
+    if (customerPending || adminPending) queueOrderEmails(updated, ownerId);
+    const emailNotifications = { customerSent, adminSent, customerPending, adminPending, customerConfigured, adminConfigured };
     return res.json({ data: { ...receiptFor(updated), order: updated.value, requirementsComplete: true, emailNotifications } });
   } catch (error) { return sendError(res, error); }
 });
