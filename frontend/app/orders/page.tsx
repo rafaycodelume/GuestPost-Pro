@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { adminListOrders, adminLogin, adminSendCompletionEmail, adminUpdateOrder, type AdminOrder, type AdminStatus } from "@/lib/api";
-import { Check, ClipboardList, Loader2, LogOut, Mail, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, ClipboardList, Loader2, LogOut, Mail, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
   { value: "pending", label: "Pending" },
@@ -227,25 +227,40 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFFDF7] text-[#26351F]">
+    <main className="min-h-screen bg-[#F7F8F3] text-[#26351F]">
       <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E8] text-[#4F7D32]"><ClipboardList size={19} /></span>
-            <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D775F]">GuestPost Pro</p><h1 className="text-lg font-semibold">Orders dashboard</h1></div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4F7D32] text-white shadow-sm"><ClipboardList size={19} /></span>
+            <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D775F]">GuestPost Pro · Admin</p><h1 className="text-base font-semibold sm:text-lg">Orders</h1></div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={refreshOrders} disabled={loading} className={secondaryClass}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /><span className="hidden sm:inline">Refresh</span></button>
+            <span className="mr-1 hidden items-center gap-1.5 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-xs font-medium text-[#3D6428] md:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#4F7D32]" /> Admin workspace</span>
+            <button type="button" onClick={refreshOrders} disabled={loading} aria-label="Refresh orders" className={secondaryClass}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /><span className="hidden sm:inline">Refresh</span></button>
             <button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(330px,430px)_minmax(0,1fr)]">
-        <section className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-5">
+      <div className="mx-auto max-w-[1480px] px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4F7D32]">Order management</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Fulfil customer orders</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#59624D]">Review paid orders, check the customer brief, and send publication details when work is complete.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <div className="min-w-32 rounded-2xl border border-[#E7E8D9] bg-white px-4 py-3 shadow-[0_2px_10px_rgba(38,53,31,0.03)]"><p className="text-[11px] font-medium uppercase tracking-wide text-[#6D775F]">Orders loaded</p><p className="mt-1 text-xl font-semibold">{orders.length}<span className="ml-1 text-xs font-medium text-[#6D775F]">/ 300</span></p></div>
+            <div className="min-w-32 rounded-2xl border border-[#E7E8D9] bg-white px-4 py-3 shadow-[0_2px_10px_rgba(38,53,31,0.03)]"><p className="text-[11px] font-medium uppercase tracking-wide text-[#6D775F]">Current queue</p><p className="mt-1 text-base font-semibold">{statuses.find((item) => item.value === statusFilter)?.label ?? "Orders"}</p></div>
+            {selected && <div className="min-w-32 rounded-2xl border border-[#D9E8CE] bg-[#EDF6E7] px-4 py-3"><p className="text-[11px] font-medium uppercase tracking-wide text-[#527343]">Selected total</p><p className="mt-1 text-xl font-semibold text-[#315B20]">${selected.order.total} <span className="text-xs font-medium">USD</span></p></div>}
+          </div>
+        </div>
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(320px,390px)_minmax(0,1fr)] xl:grid-cols-[minmax(340px,410px)_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_4px_18px_rgba(38,53,31,0.035)] sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 className="font-semibold">Paid orders</h2><p className="mt-0.5 text-xs text-[#6D775F]">Newest first · up to 300</p></div>
-            <span className="rounded-full bg-[#FFF8E8] px-3 py-1 text-xs font-semibold text-[#4F7D32]">{filteredOrders.length}</span>
+            <div><h3 className="font-semibold">Order queue</h3><p className="mt-0.5 text-xs text-[#6D775F]">Newest first · up to 300</p></div>
+            <span className="rounded-full bg-[#EDF6E7] px-3 py-1 text-xs font-semibold text-[#3D6428]">{filteredOrders.length} {filteredOrders.length === 1 ? "order" : "orders"}</span>
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_145px]">
             <label className="relative"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input aria-label="Search orders" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order, customer, site" className={`${inputClass} pl-9`} /></label>
@@ -256,7 +271,7 @@ export default function AdminOrdersPage() {
             {loading && orders.length === 0 && <p className="py-8 text-center text-sm text-[#6D775F]">Loading orders…</p>}
             {!loading && filteredOrders.length === 0 && <p className="rounded-xl bg-[#FFFDF7] px-4 py-8 text-center text-sm text-[#6D775F]">No paid orders match this filter yet.</p>}
             {filteredOrders.map((order) => (
-              <button key={order.id} type="button" onClick={() => setSelectedId(order.id)} className={`w-full rounded-xl border p-3.5 text-left transition ${selectedId === order.id ? "border-[#4F7D32] bg-[#FFF8E8]" : "border-[#E7E8D9] bg-white hover:border-[#A9C296]"}`}>
+              <button key={order.id} type="button" onClick={() => setSelectedId(order.id)} className={`w-full rounded-xl border p-3.5 text-left transition ${selectedId === order.id ? "border-[#4F7D32] bg-[#F4F8F0] shadow-[inset_3px_0_0_#4F7D32]" : "border-[#E7E8D9] bg-white hover:border-[#A9C296] hover:bg-[#FCFDFB]"}`}>
                 <div className="flex items-start justify-between gap-3"><span className="min-w-0 truncate text-sm font-semibold">{order.order.orderId}</span><span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${order.status === "completed" ? "bg-[#EAF3E5] text-[#3D6428]" : order.status === "cancelled" ? "bg-[#FCEBE7] text-[#9E2717]" : "bg-[#FFF1CB] text-[#70551B]"}`}>{statusLabel(order.status)}</span></div>
                 <p className="mt-1 truncate text-sm text-[#59624D]">{order.order.fullName} · {order.order.email}</p>
                 <div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#6D775F]"><span className="truncate">{[...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => `Guest Posting ×${item.quantity}`)].join(", ")}</span><span className="shrink-0 font-semibold text-[#26351F]">${order.order.total} USD</span></div>
@@ -265,12 +280,12 @@ export default function AdminOrdersPage() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6">
+        <section className="min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_4px_18px_rgba(38,53,31,0.035)] sm:p-6 lg:p-7">
           {!selected ? <div className="flex min-h-64 flex-col items-center justify-center text-center text-[#6D775F]"><ClipboardList size={28} /><p className="mt-3 text-sm">Select an order to view its full brief.</p></div> : (
             <>
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E7E8D9] pb-5">
-                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6D775F]">Order detail</p><h2 className="mt-1 text-2xl font-semibold">{selected.order.orderId}</h2><p className="mt-1 text-sm text-[#59624D]">Paid with {selected.payment.provider} · {dateLabel(selected.createdAt)}</p></div>
-                <span className="rounded-full bg-[#EAF3E5] px-3 py-1.5 text-xs font-semibold text-[#3D6428]">Payment {selected.payment.status}</span>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6D775F]">Order detail</p><h2 className="mt-1 text-2xl font-semibold tracking-tight">{selected.order.orderId}</h2><p className="mt-1 text-sm text-[#59624D]">Paid with {selected.payment.provider} · {dateLabel(selected.createdAt)}</p></div>
+                <div className="flex flex-wrap gap-2"><span className="rounded-full bg-[#EAF3E5] px-3 py-1.5 text-xs font-semibold text-[#3D6428]">Payment {selected.payment.status}</span><span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${selected.status === "completed" ? "bg-[#EAF3E5] text-[#3D6428]" : selected.status === "cancelled" ? "bg-[#FCEBE7] text-[#9E2717]" : "bg-[#FFF1CB] text-[#70551B]"}`}>{statusLabel(selected.status)}</span></div>
               </div>
 
               {notice && <p role="status" className="mt-4 rounded-xl border border-[#A9C296] bg-[#EAF3E5] px-3.5 py-2.5 text-sm text-[#3D6428]">{notice}</p>}
@@ -317,9 +332,10 @@ export default function AdminOrdersPage() {
                   </article>
                 </div>
 
-                <aside className="h-fit rounded-2xl border border-[#E7E8D9] p-4 sm:p-5 xl:sticky xl:top-24">
-                  <h3 className="font-semibold">Fulfillment</h3>
+                <aside className="h-fit rounded-2xl border border-[#D9E1CC] bg-[#FCFDFB] p-4 sm:p-5 xl:sticky xl:top-24">
+                  <div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDF6E7] text-[#4F7D32]"><ArrowUpRight size={18} /></span><div><h3 className="font-semibold">Fulfillment</h3>
                   <p className="mt-1 text-sm text-[#59624D]">Change the internal status, then email the customer when complete.</p>
+                  </div></div>
                   <label htmlFor="order-status" className="mb-1.5 mt-5 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Order status</label>
                   <select id="order-status" value={status} onChange={(event) => setStatus(event.target.value as AdminStatus)} className={inputClass}>
                     {statuses.filter((option) => option.value !== "all").map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -378,6 +394,7 @@ export default function AdminOrdersPage() {
             </>
           )}
         </section>
+        </div>
       </div>
     </main>
   );
