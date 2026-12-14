@@ -199,11 +199,17 @@ app.get("/api/health", (_req, res) => {
 app.get("/api/payments/config", (_req, res) => res.json({ data: getPaymentConfig() }));
 
 const adminLoginSchema = z.object({ password: z.string().min(1).max(256) });
+function isHttpUrl(value) {
+  try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
+}
+const completionLinksInput = z.array(z.string().trim().max(2048)).max(20).optional().default([])
+  .refine((links) => links.every((link) => !link || isHttpUrl(link)), "File links must use a valid http or https URL.");
 const adminStatusSchema = z.object({
   status: z.enum(["pending", "in_progress", "completed", "cancelled"]),
   message: z.string().max(10_000).optional().default(""),
+  links: completionLinksInput,
 });
-const adminEmailSchema = z.object({ message: z.string().max(10_000).optional().default("") });
+const adminEmailSchema = z.object({ message: z.string().max(10_000).optional().default(""), links: completionLinksInput });
 const adminLoginAttempts = new Map();
 
 function adminLoginAllowed(ip) {
@@ -238,6 +244,7 @@ function adminOrderResponse(record) {
     createdAt: record.createdAt,
     completedAt: record.completedAt ?? null,
     completionEmailSentAt: record.completionEmailSentAt ?? null,
+    completionLinks: record.completionLinks ?? [],
   };
 }
 
@@ -268,9 +275,9 @@ app.patch("/api/admin/orders/:id", async (req, res) => {
   if (!requireAdmin(req, res)) return;
   const id = z.string().uuid().safeParse(req.params.id);
   const parsed = adminStatusSchema.safeParse(req.body);
-  if (!id.success || !parsed.success) return res.status(400).json({ error: "Check the order status and message." });
+  if (!id.success || !parsed.success) return res.status(400).json({ error: "Check the order status, message and file URLs." });
   try {
-    const record = await updateAdminOrderStatus(id.data, parsed.data.status, parsed.data.message.trim());
+    const record = await updateAdminOrderStatus(id.data, parsed.data.status, parsed.data.message.trim(), parsed.data.links.filter(Boolean));
     if (!record) return res.status(404).json({ error: "Paid order not found." });
     return res.json({ data: { order: adminOrderResponse(record), emailConfigured: isEmailConfigured() } });
   } catch (error) { return sendError(res, error); }
@@ -280,15 +287,16 @@ app.post("/api/admin/orders/:id/email", async (req, res) => {
   if (!requireAdmin(req, res)) return;
   const id = z.string().uuid().safeParse(req.params.id);
   const parsed = adminEmailSchema.safeParse(req.body);
-  if (!id.success || !parsed.success) return res.status(400).json({ error: "Check the completion message." });
+  if (!id.success || !parsed.success) return res.status(400).json({ error: "Check the completion message and file URLs." });
   if (!isEmailConfigured()) return res.status(503).json({ error: "Customer email is not configured. Add SMTP settings to Render first." });
   try {
     const order = await getAdminOrderById(id.data);
     if (!order) return res.status(404).json({ error: "Paid order not found." });
     if (order.fulfillmentStatus !== "completed") return res.status(409).json({ error: "Mark the order completed before emailing the customer." });
     const message = parsed.data.message.trim();
-    await sendOrderCompletionEmail(order, message);
-    const updated = await recordOrderCompletionEmail(id.data, message);
+    const links = parsed.data.links.filter(Boolean);
+    await sendOrderCompletionEmail({ ...order, completionLinks: links }, message);
+    const updated = await recordOrderCompletionEmail(id.data, message, links);
     if (!updated) return res.status(409).json({ error: "Email was sent, but the order changed before the sent status was saved. Refresh this page." });
     return res.json({ data: { order: adminOrderResponse(updated), emailConfigured: true } });
   } catch (error) {

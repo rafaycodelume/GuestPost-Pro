@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { adminListOrders, adminLogin, adminSendCompletionEmail, adminUpdateOrder, type AdminOrder, type AdminStatus } from "@/lib/api";
-import { Check, ClipboardList, Loader2, LogOut, Mail, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { Check, ClipboardList, Loader2, LogOut, Mail, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
   { value: "pending", label: "Pending" },
@@ -25,6 +25,28 @@ function statusLabel(status: AdminStatus) {
   return status.replace("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+function isHttpUrl(value: string) {
+  try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
+}
+
+function fileLinkTitle(value: string, index: number) {
+  try {
+    const url = new URL(value);
+    if (url.hostname === "docs.google.com" && url.pathname.startsWith("/spreadsheets/")) return `Google Sheet ${index + 1}`;
+    if (url.hostname === "drive.google.com") return `Google Drive file ${index + 1}`;
+  } catch { /* Invalid URLs are surfaced before saving. */ }
+  return `Shared file ${index + 1}`;
+}
+
+function fileLinkAction(value: string) {
+  try {
+    const url = new URL(value);
+    if (url.hostname === "docs.google.com" && url.pathname.startsWith("/spreadsheets/")) return "Open Google Sheet";
+    if (url.hostname === "drive.google.com") return "Open Google Drive file";
+  } catch { /* Invalid URLs are surfaced before saving. */ }
+  return "Open shared file";
+}
+
 export default function AdminOrdersPage() {
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +63,7 @@ export default function AdminOrdersPage() {
   const [orderNotificationConfigured, setOrderNotificationConfigured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>("pending");
   const [message, setMessage] = useState("");
+  const [completionLinks, setCompletionLinks] = useState<string[]>([""]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -78,11 +101,13 @@ export default function AdminOrdersPage() {
     ...(selected.order.packages ?? []).map((item) => `Guest Posting · ${item.niche} · ${item.country ?? "Any Country"} · ${item.authorityTier} · ${item.trafficTier} · ${item.quantity} links · $${(item.unitPrice ?? 0) * item.quantity}`),
   ] : [];
   const completionPreviewMessage = message.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
+  const activeCompletionLinks = completionLinks.map((link) => link.trim()).filter(Boolean);
 
   useEffect(() => {
     if (!selected) return;
     setStatus(selected.status);
     setMessage(selected.message);
+    setCompletionLinks(selected.completionLinks?.length ? selected.completionLinks : [""]);
     setNotice("");
   }, [selected?.id]);
 
@@ -136,11 +161,13 @@ export default function AdminOrdersPage() {
 
   async function saveOrderStatus() {
     if (!selected || !token) return;
+    const links = completionLinks.map((link) => link.trim()).filter(Boolean);
+    if (!links.every(isHttpUrl)) { setError("Enter a valid http or https link for each file."); return; }
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const result = await adminUpdateOrder(token, selected.id, status, message);
+      const result = await adminUpdateOrder(token, selected.id, status, message, links);
       setOrders((current) => current.map((order) => order.id === selected.id ? result.order : order));
       setEmailConfigured(result.emailConfigured);
       setNotice("Order status saved.");
@@ -152,20 +179,23 @@ export default function AdminOrdersPage() {
 
   async function sendCompletionEmail() {
     if (!selected || !token) return;
+    const links = completionLinks.map((link) => link.trim()).filter(Boolean);
+    if (!links.every(isHttpUrl)) { setError("Enter a valid http or https link for each file."); return; }
     setSendingEmail(true);
     setError("");
     setNotice("");
     try {
       let completionOrder = selected;
-      if (selected.status !== "completed" || selected.message !== message) {
-        const updated = await adminUpdateOrder(token, selected.id, "completed", message);
+      const linksChanged = JSON.stringify(selected.completionLinks ?? []) !== JSON.stringify(links);
+      if (selected.status !== "completed" || selected.message !== message || linksChanged) {
+        const updated = await adminUpdateOrder(token, selected.id, "completed", message, links);
         completionOrder = updated.order;
         setOrders((current) => current.map((order) => order.id === selected.id ? updated.order : order));
         setEmailConfigured(updated.emailConfigured);
         setStatus("completed");
         if (statusFilter !== "all" && statusFilter !== "completed") setStatusFilter("completed");
       }
-      const result = await adminSendCompletionEmail(token, completionOrder.id, message);
+      const result = await adminSendCompletionEmail(token, completionOrder.id, message, links);
       setOrders((current) => current.map((order) => order.id === selected.id ? result.order : order));
       setNotice(`Completion email sent to ${selected.order.email}.`);
     } catch (reason) {
@@ -296,6 +326,21 @@ export default function AdminOrdersPage() {
                   </select>
                   <label htmlFor="completion-message" className="mb-1.5 mt-4 block text-xs font-semibold uppercase tracking-wide text-[#6D775F]">Customer completion email</label>
                   <textarea id="completion-message" rows={7} maxLength={10_000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Add the live publication URLs, report details, or a completion note. This message is sent to the customer's email." className={`${inputClass} resize-y`} />
+                  <section aria-label="Customer files and links" className="mt-4 rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-3.5 sm:p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div><h4 className="text-sm font-semibold text-[#26351F]">Customer files &amp; Google Sheets</h4><p className="mt-1 text-xs leading-relaxed text-[#6D775F]">Add share links. They will be highlighted as “Your files &amp; links” in the email. Make sure the customer can open each file.</p></div>
+                      <button type="button" onClick={() => setCompletionLinks((current) => current.length < 20 ? [...current, ""] : current)} disabled={completionLinks.length >= 20} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D9E1CC] bg-white px-3 py-2 text-xs font-semibold text-[#4F7D32] transition hover:border-[#4F7D32] hover:bg-[#F4F8F0] disabled:cursor-not-allowed disabled:opacity-50"><Plus size={14} /> Add URL</button>
+                    </div>
+                    <div className="mt-3 space-y-2.5">
+                      {completionLinks.map((link, index) => (
+                        <div key={`completion-link-${index}`} className="flex min-w-0 items-center gap-2">
+                          <label htmlFor={`completion-link-${index}`} className="sr-only">Google Sheet or file URL {index + 1}</label>
+                          <input id={`completion-link-${index}`} type="url" inputMode="url" autoComplete="url" value={link} onChange={(event) => setCompletionLinks((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder="https://docs.google.com/spreadsheets/..." className={inputClass} />
+                          {completionLinks.length > 1 && <button type="button" onClick={() => setCompletionLinks((current) => current.length > 1 ? current.filter((_, itemIndex) => itemIndex !== index) : [""])} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E7E8D9] bg-white text-[#6D775F] transition hover:border-[#D9361E] hover:text-[#D9361E]" aria-label={`Remove file link ${index + 1}`}><X size={15} /></button>}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                   <section aria-label="Live completion email preview" className="mt-4 overflow-hidden rounded-2xl border border-[#E7E8D9] bg-[#F4F6F2]">
                     <div className="flex items-center justify-between gap-3 border-b border-[#E7E8D9] px-3.5 py-3"><div><h4 className="text-sm font-semibold text-[#26351F]">Live email preview</h4><p className="text-[11px] text-[#6D775F]">Order details fill in automatically</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#4F7D32]">Customer</span></div>
                     <div className="space-y-1.5 px-3.5 py-3 text-[11px] text-[#59624D]"><p className="break-all"><span className="font-semibold text-[#26351F]">To</span> · {selected.order.email}</p><p className="break-words"><span className="font-semibold text-[#26351F]">Subject</span> · Your GuestPost Pro order {selected.order.orderId} is complete</p></div>
@@ -304,6 +349,7 @@ export default function AdminOrdersPage() {
                       <h5 className="mt-5 text-base font-semibold leading-snug text-[#26351F]">Your order is complete</h5>
                       <p className="mt-3 text-[#26351F]">Hi {selected.order.fullName || "there"},</p>
                       <p className="mt-2 whitespace-pre-wrap">{completionPreviewMessage}</p>
+                      {activeCompletionLinks.length > 0 && <div className="mt-4 rounded-xl border border-[#CDE4BE] bg-[#F2F8ED] p-3"><p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#315B20]">Your files &amp; links</p><p className="mt-1 text-[11px] text-[#59624D]">Open the files shared for your order below.</p><div className="mt-2 space-y-2">{activeCompletionLinks.map((link, index) => <div key={`${link}-${index}`} className="rounded-lg border border-[#D9E8CE] bg-white p-2.5"><p className="text-[11px] font-semibold text-[#26351F]">{fileLinkTitle(link, index)}</p>{isHttpUrl(link) ? <a href={link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[11px] font-semibold text-[#4F7D32] underline underline-offset-2">{fileLinkAction(link)} →</a> : <p className="mt-1 text-[11px] font-medium text-[#D9361E]">Enter a valid http or https URL.</p>}<p className="mt-1 break-all text-[10px] leading-relaxed text-[#6D775F]">{link}</p></div>)}</div></div>}
                       <span className="mt-3 inline-flex rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#315B20]">ORDER COMPLETED</span>
                       <div className="my-4 rounded-xl border border-[#E7E8D9] p-3"><p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#59624D]">Order summary</p><p className="mt-2 text-[#26351F]"><span className="font-semibold">Order number</span><span className="float-right font-semibold">{selected.order.orderId}</span></p><p className="mt-2 font-semibold text-[#26351F]">Placements</p><ul className="mt-1 list-disc space-y-1 pl-4">{completionEmailPlacements.map((item) => <li key={item}>{item}</li>)}</ul><p className="mt-3 border-t border-[#E7E8D9] pt-2 text-sm font-bold text-[#4F7D32]">Paid total · ${selected.order.total} USD</p><p className="mt-1 text-[11px]">Payment method · {selected.payment.provider}</p></div>
                       <p className="text-[#26351F]">GuestPost Pro</p>
@@ -313,7 +359,7 @@ export default function AdminOrdersPage() {
                   {!emailConfigured && <p className="mt-3 text-xs leading-relaxed text-[#70551B]">SMTP is not configured yet. Status updates work; customer email will be enabled after SMTP settings are added.</p>}
                   {!orderNotificationConfigured && <p className="mt-2 text-xs leading-relaxed text-[#70551B]">New-order emails need SMTP settings and an ADMIN_NOTIFICATION_EMAIL inbox on the backend.</p>}
                   <div className="mt-4 grid gap-2">
-                    <button type="button" onClick={saveOrderStatus} disabled={saving || status === selected.status && message === selected.message} className={buttonClass}>
+                    <button type="button" onClick={saveOrderStatus} disabled={saving || status === selected.status && message === selected.message && JSON.stringify(activeCompletionLinks) === JSON.stringify(selected.completionLinks ?? [])} className={buttonClass}>
                       {saving ? <><Loader2 size={15} className="animate-spin" /> Saving…</> : <><Check size={15} /> Save status</>}
                     </button>
                     {status === "completed" && <button type="button" onClick={sendCompletionEmail} disabled={!emailConfigured || sendingEmail} className={secondaryClass}>

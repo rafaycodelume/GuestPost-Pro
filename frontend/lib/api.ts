@@ -143,6 +143,7 @@ export type AdminOrder = {
   createdAt: string;
   completedAt: string | null;
   completionEmailSentAt: string | null;
+  completionLinks: string[];
 };
 
 function adminRequest<T>(path: string, token: string, init?: RequestInit) {
@@ -163,16 +164,16 @@ export function adminListOrders(token: string, status: AdminStatus | "all" = "al
   return adminRequest<{ orders: AdminOrder[]; emailConfigured: boolean; orderNotificationConfigured: boolean }>(`/admin/orders?status=${status}`, token);
 }
 
-export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string) {
+export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string, links: string[]) {
   return adminRequest<{ order: AdminOrder; emailConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}`, token, {
     method: "PATCH",
-    body: JSON.stringify({ status, message }),
+    body: JSON.stringify({ status, message, links }),
   });
 }
 
-export function adminSendCompletionEmail(token: string, id: string, message: string) {
+export function adminSendCompletionEmail(token: string, id: string, message: string, links: string[]) {
   return adminRequest<{ order: AdminOrder; emailConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}/email`, token, {
     method: "POST",
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, links }),
   });
 }

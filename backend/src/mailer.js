@@ -97,6 +97,33 @@ function sectionHtml(title, content) {
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;border:1px solid ${BORDER};border-radius:12px;background:#ffffff"><tr><td style="padding:16px 18px"><h2 style="margin:0 0 8px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:21px">${escapeHtml(title)}</h2>${content}</td></tr></table>`;
 }
 
+function completionFilesHtml(links = []) {
+  const items = links.filter((link) => {
+    try { return ["http:", "https:"].includes(new URL(link).protocol); } catch { return false; }
+  });
+  if (!items.length) return "";
+  const rows = items.map((link, index) => {
+    const parsed = new URL(link);
+    const isSheet = parsed.hostname === "docs.google.com" && parsed.pathname.startsWith("/spreadsheets/");
+    const isDrive = parsed.hostname === "drive.google.com";
+    const label = isSheet ? `Google Sheet ${index + 1}` : isDrive ? `Google Drive file ${index + 1}` : `Shared file ${index + 1}`;
+    const action = isSheet ? "Open Google Sheet" : isDrive ? "Open Google Drive file" : "Open shared file";
+    return `<tr><td style="padding:12px 14px;border:1px solid #d9e8ce;border-radius:10px;background:#ffffff"><p style="margin:0 0 5px;color:${INK};font-size:13px;font-weight:bold">${escapeHtml(label)}</p><a href="${escapeHtml(link)}" style="color:${BRAND_GREEN};font-size:13px;font-weight:bold;line-height:20px;text-decoration:underline">${escapeHtml(action)} →</a><p style="margin:6px 0 0;color:${MUTED};font-size:10px;line-height:15px;word-break:break-all">${escapeHtml(link)}</p></td></tr><tr><td height="8" style="height:8px;font-size:0;line-height:0">&nbsp;</td></tr>`;
+  }).join("");
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;border:1px solid #cde4be;border-radius:12px;background:#f2f8ed"><tr><td style="padding:16px"><p style="margin:0 0 4px;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.8px;text-transform:uppercase">Your files &amp; links</p><p style="margin:0 0 12px;color:${MUTED};font-size:12px;line-height:18px">Open the files shared for your order below.</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows}</table></td></tr></table>`;
+}
+
+function completionFilesText(links = []) {
+  return links.filter((link) => {
+    try { return ["http:", "https:"].includes(new URL(link).protocol); } catch { return false; }
+  }).map((link, index) => {
+    const parsed = new URL(link);
+    const isSheet = parsed.hostname === "docs.google.com" && parsed.pathname.startsWith("/spreadsheets/");
+    const label = isSheet ? `Google Sheet ${index + 1}` : parsed.hostname === "drive.google.com" ? `Google Drive file ${index + 1}` : `Shared file ${index + 1}`;
+    return `${label}: ${link}`;
+  });
+}
+
 function renderEmail({ title, preheader, content }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head><body style="margin:0;padding:0;background:#f4f6f2;color:${INK};font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6f2"><tr><td align="center" style="padding:28px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:0 4px 14px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;letter-spacing:-.3px">GuestPost <span style="color:${BRAND_GREEN}">Pro</span><span style="color:#f5b52e"> ●</span></td><td align="right" style="color:#78816f;font-size:11px;letter-spacing:.5px;text-transform:uppercase">ORDER UPDATE</td></tr></table></td></tr><tr><td style="padding:30px 28px 28px;border:1px solid ${BORDER};border-radius:16px;background:#ffffff"><h1 style="margin:0 0 12px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:25px;line-height:32px;letter-spacing:-.5px">${escapeHtml(title)}</h1>${content}</td></tr><tr><td style="padding:18px 8px 0;color:#78816f;font-size:11px;line-height:17px;text-align:center">GuestPost Pro · Marketplace order notification<br>You're receiving this email because it relates to a GuestPost Pro order.</td></tr></table></td></tr></table></body></html>`;
 }
@@ -170,16 +197,18 @@ export async function sendOrderCompletionEmail(order, adminMessage) {
   const message = adminMessage?.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
   const contactUrl = siteUrl("/contact");
   const messageHtml = escapeHtml(message).replace(/\r?\n/g, "<br>");
+  const filesHtml = completionFilesHtml(order.completionLinks);
+  const filesText = completionFilesText(order.completionLinks);
   const html = renderEmail({
     title: "Your order is complete",
     preheader: `Order ${summary.orderId} has been completed`,
-    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${messageHtml}</p><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">ORDER COMPLETED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">For questions about the delivered placements, ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">contact support</a>.` : "visit the GuestPost Pro website and open Contact."}</p>`,
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${messageHtml}</p>${filesHtml}<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">ORDER COMPLETED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">For questions about the delivered placements, ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">contact support</a>.` : "visit the GuestPost Pro website and open Contact."}</p>`,
   });
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: summary.value.email,
     subject: `Your GuestPost Pro order ${summary.orderId} is complete`,
-    text: `Hi ${summary.customerName},\n\n${message}\n\nOrder completed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
+    text: `Hi ${summary.customerName},\n\n${message}${filesText.length ? `\n\nYOUR FILES & LINKS\n${filesText.map((item) => `- ${item}`).join("\n")}` : ""}\n\nOrder completed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
     html,
   });
 }

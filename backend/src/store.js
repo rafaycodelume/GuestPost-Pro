@@ -64,6 +64,7 @@ export async function initializeStore() {
         completion_message TEXT NOT NULL DEFAULT '',
         completed_at TIMESTAMPTZ,
         completion_email_sent_at TIMESTAMPTZ,
+        completion_links JSONB NOT NULL DEFAULT '[]'::jsonb,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         UNIQUE (owner_id, idempotency_key)
       );
@@ -71,6 +72,7 @@ export async function initializeStore() {
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completion_message TEXT NOT NULL DEFAULT '';
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completion_email_sent_at TIMESTAMPTZ;
+      ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS completion_links JSONB NOT NULL DEFAULT '[]'::jsonb;
       CREATE INDEX IF NOT EXISTS marketplace_orders_payment_reference_idx
         ON marketplace_orders ((payment->>'provider'), (payment->>'reference'));
       CREATE INDEX IF NOT EXISTS marketplace_orders_owner_created_idx
@@ -90,7 +92,7 @@ export async function initializeStore() {
 async function readPostgresStore(client = pool) {
   const [selections, orders] = await Promise.all([
     client.query("SELECT id, owner_id, value FROM marketplace_selections ORDER BY created_at"),
-    client.query("SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at FROM marketplace_orders ORDER BY created_at"),
+    client.query("SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at FROM marketplace_orders ORDER BY created_at"),
   ]);
   return {
     selections: selections.rows.map((row) => ({ id: row.id, ownerId: row.owner_id, value: row.value })),
@@ -104,6 +106,7 @@ async function readPostgresStore(client = pool) {
       completionMessage: row.completion_message ?? "",
       completedAt: row.completed_at?.toISOString() ?? null,
       completionEmailSentAt: row.completion_email_sent_at?.toISOString() ?? null,
+      completionLinks: row.completion_links ?? [],
       createdAt: row.created_at.toISOString(),
     })),
   };
@@ -124,6 +127,7 @@ function mapOrderRow(row) {
     completionMessage: row.completion_message ?? "",
     completedAt: row.completed_at?.toISOString() ?? null,
     completionEmailSentAt: row.completion_email_sent_at?.toISOString() ?? null,
+    completionLinks: row.completion_links ?? [],
     createdAt: row.created_at.toISOString(),
   };
 }
@@ -160,8 +164,8 @@ async function writePostgresStore(client, store) {
   }
   for (const record of store.orders) {
     await client.query(`
-      INSERT INTO marketplace_orders (id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at)
-      VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8, $9, $10)
+      INSERT INTO marketplace_orders (id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at)
+      VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8, $9, $10::jsonb, $11)
       ON CONFLICT (id) DO UPDATE SET
         owner_id = EXCLUDED.owner_id,
         idempotency_key = EXCLUDED.idempotency_key,
@@ -170,7 +174,8 @@ async function writePostgresStore(client, store) {
         fulfillment_status = EXCLUDED.fulfillment_status,
         completion_message = EXCLUDED.completion_message,
         completed_at = EXCLUDED.completed_at,
-        completion_email_sent_at = EXCLUDED.completion_email_sent_at
+        completion_email_sent_at = EXCLUDED.completion_email_sent_at,
+        completion_links = EXCLUDED.completion_links
       WHERE marketplace_orders.owner_id IS DISTINCT FROM EXCLUDED.owner_id
         OR marketplace_orders.idempotency_key IS DISTINCT FROM EXCLUDED.idempotency_key
         OR marketplace_orders.value IS DISTINCT FROM EXCLUDED.value
@@ -179,7 +184,8 @@ async function writePostgresStore(client, store) {
         OR marketplace_orders.completion_message IS DISTINCT FROM EXCLUDED.completion_message
         OR marketplace_orders.completed_at IS DISTINCT FROM EXCLUDED.completed_at
         OR marketplace_orders.completion_email_sent_at IS DISTINCT FROM EXCLUDED.completion_email_sent_at
-    `, [record.id, record.ownerId, record.idempotencyKey ?? randomUUID(), JSON.stringify(record.value), record.payment == null ? null : JSON.stringify(record.payment), record.fulfillmentStatus ?? "pending", record.completionMessage ?? "", record.completedAt ?? null, record.completionEmailSentAt ?? null, record.createdAt ?? new Date().toISOString()]);
+        OR marketplace_orders.completion_links IS DISTINCT FROM EXCLUDED.completion_links
+    `, [record.id, record.ownerId, record.idempotencyKey ?? randomUUID(), JSON.stringify(record.value), record.payment == null ? null : JSON.stringify(record.payment), record.fulfillmentStatus ?? "pending", record.completionMessage ?? "", record.completedAt ?? null, record.completionEmailSentAt ?? null, JSON.stringify(record.completionLinks ?? []), record.createdAt ?? new Date().toISOString()]);
   }
 }
 
@@ -328,7 +334,7 @@ export async function createPendingOrder({ ownerId, idempotencyKey, value, domai
   return transaction(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(58492, 1)");
     const previous = await client.query(`
-      SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+      SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
       FROM marketplace_orders WHERE owner_id = $1 AND idempotency_key = $2
       FOR UPDATE
     `, [ownerId, idempotencyKey]);
@@ -348,7 +354,7 @@ export async function createPendingOrder({ ownerId, idempotencyKey, value, domai
     `, [id, ownerId, idempotencyKey, JSON.stringify(value), JSON.stringify(payment)]);
     if (inserted.rows[0]) return mapOrderRow(inserted.rows[0]);
     const existing = await client.query(`
-      SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+      SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
       FROM marketplace_orders WHERE owner_id = $1 AND idempotency_key = $2
     `, [ownerId, idempotencyKey]);
     return existing.rows[0] ? mapOrderRow(existing.rows[0]) : null;
@@ -393,7 +399,7 @@ export async function getOwnerOrderByPayment(ownerId, provider, reference) {
     return (await getStore()).orders.find((record) => record.ownerId === ownerId && record.payment?.provider === provider && record.payment.reference === reference) ?? null;
   }
   const result = await pool.query(`
-    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
     FROM marketplace_orders
     WHERE owner_id = $1 AND payment->>'provider' = $2 AND payment->>'reference' = $3
     LIMIT 1
@@ -406,7 +412,7 @@ export async function getOwnerOrderByOrderId(ownerId, orderId) {
     return (await getStore()).orders.find((record) => record.ownerId === ownerId && record.value.orderId === orderId) ?? null;
   }
   const result = await pool.query(`
-    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
     FROM marketplace_orders WHERE owner_id = $1 AND value->>'orderId' = $2 LIMIT 1
   `, [ownerId, orderId]);
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
@@ -424,7 +430,7 @@ export async function updateOwnerOrderRequirements(ownerId, orderId, value) {
   const result = await pool.query(`
     UPDATE marketplace_orders SET value = $3::jsonb
     WHERE owner_id = $1 AND value->>'orderId' = $2 AND payment->>'status' = 'paid'
-    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
   `, [ownerId, orderId, JSON.stringify(value)]);
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
 }
@@ -465,7 +471,7 @@ export async function markOrderPaid(provider, reference, orderId, paidMinorAmoun
   }
   return transaction(async (client) => {
     const result = await client.query(`
-      SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+      SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
       FROM marketplace_orders
       WHERE payment->>'provider' = $1 AND payment->>'reference' = $2 AND value->>'orderId' = $3
       FOR UPDATE
@@ -493,7 +499,7 @@ export async function listAdminOrders(status = null) {
       .slice(0, 300);
   }
   const result = await pool.query(`
-    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
     FROM marketplace_orders
     WHERE payment->>'status' = 'paid' AND ($1::text IS NULL OR fulfillment_status = $1)
     ORDER BY created_at DESC
@@ -505,19 +511,20 @@ export async function listAdminOrders(status = null) {
 export async function getAdminOrderById(id) {
   if (!pool) return (await getStore()).orders.find((record) => record.id === id && record.payment?.status === "paid") ?? null;
   const result = await pool.query(`
-    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
+    SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
     FROM marketplace_orders WHERE id = $1 AND payment->>'status' = 'paid'
   `, [id]);
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
 }
 
-export async function updateAdminOrderStatus(id, status, message) {
+export async function updateAdminOrderStatus(id, status, message, completionLinks = []) {
   if (!pool) {
     return updateStore((store) => {
       const record = store.orders.find((item) => item.id === id && item.payment?.status === "paid");
       if (!record) return null;
       record.fulfillmentStatus = status;
       record.completionMessage = message;
+      record.completionLinks = completionLinks;
       record.completedAt = status === "completed" ? (record.completedAt ?? new Date().toISOString()) : null;
       return record;
     });
@@ -526,29 +533,31 @@ export async function updateAdminOrderStatus(id, status, message) {
     UPDATE marketplace_orders
     SET fulfillment_status = $2,
         completion_message = $3,
+        completion_links = $4::jsonb,
         completed_at = CASE WHEN $2 = 'completed' THEN COALESCE(completed_at, now()) ELSE NULL END
     WHERE id = $1 AND payment->>'status' = 'paid'
-    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
-  `, [id, status, message]);
+    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
+  `, [id, status, message, JSON.stringify(completionLinks)]);
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
 }
 
-export async function recordOrderCompletionEmail(id, message) {
+export async function recordOrderCompletionEmail(id, message, completionLinks = []) {
   if (!pool) {
     return updateStore((store) => {
       const record = store.orders.find((item) => item.id === id && item.payment?.status === "paid" && item.fulfillmentStatus === "completed");
       if (!record) return null;
       record.completionMessage = message;
+      record.completionLinks = completionLinks;
       record.completionEmailSentAt = new Date().toISOString();
       return record;
     });
   }
   const result = await pool.query(`
     UPDATE marketplace_orders
-    SET completion_message = $2, completion_email_sent_at = now()
+    SET completion_message = $2, completion_links = $3::jsonb, completion_email_sent_at = now()
     WHERE id = $1 AND payment->>'status' = 'paid' AND fulfillment_status = 'completed'
-    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, created_at
-  `, [id, message]);
+    RETURNING id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at
+  `, [id, message, JSON.stringify(completionLinks)]);
   return result.rows[0] ? mapOrderRow(result.rows[0]) : null;
 }
 
