@@ -1,5 +1,11 @@
 import nodemailer from "nodemailer";
 
+const BRAND_GREEN = "#4f7d32";
+const INK = "#26351f";
+const MUTED = "#59624d";
+const BORDER = "#e7e8d9";
+const WARM = "#fff8e8";
+
 export function isEmailConfigured() {
   return Boolean(
     process.env.SMTP_HOST &&
@@ -23,35 +29,6 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function getOrderSummary(order) {
-  const value = order.value;
-  const placements = [
-    ...value.sites.map((site) => `${site.domain}${site.category ? ` · ${site.category}` : ""} · $${site.price}`),
-    ...(value.packages ?? []).map((item) => `Guest Posting · ${item.niche} · ${item.country ?? "Any Country"} · ${item.authorityTier} · ${item.trafficTier} · ${item.quantity} links · $${(item.unitPrice ?? 0) * item.quantity}`),
-  ];
-  const currency = process.env.PAYMENT_CURRENCY ?? "USD";
-  return {
-    value,
-    customerName: value.fullName?.trim() || "there",
-    orderId: value.orderId,
-    placements,
-    total: `${value.total} ${currency}`,
-    paymentProvider: order.payment?.provider ?? value.payment ?? "Payment provider",
-  };
-}
-
-function linesHtml(lines) {
-  return lines.map((line) => `<li style="margin:0 0 8px">${escapeHtml(line)}</li>`).join("");
-}
-
-function orderCardHtml(summary) {
-  return `<section style="background:#fffdf7;border:1px solid #e7e8d9;border-radius:12px;padding:16px;margin:20px 0"><p><strong>Order:</strong> ${escapeHtml(summary.orderId)}</p><p><strong>Placements:</strong></p><ul style="padding-left:20px">${linesHtml(summary.placements)}</ul><p><strong>Paid total:</strong> ${escapeHtml(summary.total)}</p><p><strong>Payment method:</strong> ${escapeHtml(summary.paymentProvider)}</p></section>`;
-}
-
-function renderEmail(title, content) {
-  return `<main style="font-family:Arial,sans-serif;max-width:620px;margin:24px auto;padding:24px;color:#26351f;line-height:1.6"><div style="border-bottom:1px solid #e7e8d9;padding-bottom:14px;color:#4f7d32;font-weight:bold">GuestPost Pro</div><h1 style="font-size:24px;line-height:1.25;color:#26351f;margin:24px 0 12px">${escapeHtml(title)}</h1>${content}<p style="margin-top:28px;color:#59624d">GuestPost Pro</p></main>`;
-}
-
 function createTransporter() {
   if (!isEmailConfigured()) {
     throw new Error("Email is not configured. Add SMTP settings to the backend environment.");
@@ -65,16 +42,80 @@ function createTransporter() {
   });
 }
 
+function siteUrl(path) {
+  try {
+    const url = new URL(process.env.FRONTEND_URL);
+    if (!['http:', 'https:'].includes(url.protocol)) return "";
+    url.pathname = `${url.pathname.replace(/\/$/, "")}${path}`;
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
+function getOrderSummary(order) {
+  const value = order.value;
+  const placements = [
+    ...value.sites.map((site) => `${site.domain}${site.category ? ` · ${site.category}` : ""} · $${site.price}`),
+    ...(value.packages ?? []).map((item) => `Guest Posting · ${item.niche} · ${item.country ?? "Any Country"} · ${item.authorityTier} · ${item.trafficTier} · ${item.quantity} links · $${(item.unitPrice ?? 0) * item.quantity}`),
+  ];
+  return {
+    value,
+    customerName: value.fullName?.trim() || "there",
+    orderId: value.orderId,
+    placements,
+    total: `${value.total} ${process.env.PAYMENT_CURRENCY ?? "USD"}`,
+    paymentProvider: order.payment?.provider ?? value.payment ?? "Payment provider",
+  };
+}
+
+function buttonHtml(label, href) {
+  if (!href) return "";
+  return `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 8px"><tr><td bgcolor="${BRAND_GREEN}" style="border-radius:8px"><a href="${escapeHtml(href)}" style="display:inline-block;padding:13px 20px;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;border-radius:8px">${escapeHtml(label)}</a></td></tr></table>`;
+}
+
+function summaryRowsHtml(summary) {
+  return [
+    ["Order number", summary.orderId],
+    ["Payment method", summary.paymentProvider],
+  ].map(([label, value]) => `<tr><td style="padding:9px 0;color:${MUTED};font-size:13px;border-bottom:1px solid ${BORDER}">${escapeHtml(label)}</td><td align="right" style="padding:9px 0;color:${INK};font-size:13px;font-weight:bold;border-bottom:1px solid ${BORDER}">${escapeHtml(value)}</td></tr>`).join("");
+}
+
+function orderSummaryHtml(summary) {
+  const placementRows = summary.placements.map((placement) => `<tr><td style="padding:10px 0;color:${INK};font-size:13px;line-height:19px;border-bottom:1px solid ${BORDER}">${escapeHtml(placement)}</td></tr>`).join("");
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0;border:1px solid ${BORDER};border-radius:12px;background:#ffffff"><tr><td style="padding:16px 18px 8px"><p style="margin:0 0 8px;color:${MUTED};font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase">Order summary</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${summaryRowsHtml(summary)}${placementRows}<tr><td style="padding:13px 0 4px;color:${INK};font-size:14px;font-weight:bold">Paid total</td><td align="right" style="padding:13px 0 4px;color:${BRAND_GREEN};font-size:17px;font-weight:bold">${escapeHtml(summary.total)}</td></tr></table></td></tr></table>`;
+}
+
+function detailsTableHtml(rows) {
+  const renderedRows = rows.filter(([, value]) => value).map(([label, value]) => `<tr><td valign="top" width="34%" style="padding:9px 10px 9px 0;color:${MUTED};font-size:12px;line-height:18px;border-bottom:1px solid ${BORDER}">${escapeHtml(label)}</td><td valign="top" style="padding:9px 0;color:${INK};font-size:13px;line-height:19px;border-bottom:1px solid ${BORDER};word-break:break-word">${escapeHtml(value)}</td></tr>`).join("");
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${renderedRows}</table>`;
+}
+
+function sectionHtml(title, content) {
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;border:1px solid ${BORDER};border-radius:12px;background:#ffffff"><tr><td style="padding:16px 18px"><h2 style="margin:0 0 8px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:21px">${escapeHtml(title)}</h2>${content}</td></tr></table>`;
+}
+
+function renderEmail({ title, preheader, content }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head><body style="margin:0;padding:0;background:#f4f6f2;color:${INK};font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6f2"><tr><td align="center" style="padding:28px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:0 4px 14px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;letter-spacing:-.3px">GuestPost <span style="color:${BRAND_GREEN}">Pro</span><span style="color:#f5b52e"> ●</span></td><td align="right" style="color:#78816f;font-size:11px;letter-spacing:.5px;text-transform:uppercase">ORDER UPDATE</td></tr></table></td></tr><tr><td style="padding:30px 28px 28px;border:1px solid ${BORDER};border-radius:16px;background:#ffffff"><h1 style="margin:0 0 12px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:25px;line-height:32px;letter-spacing:-.5px">${escapeHtml(title)}</h1>${content}</td></tr><tr><td style="padding:18px 8px 0;color:#78816f;font-size:11px;line-height:17px;text-align:center">GuestPost Pro · Marketplace order notification<br>You're receiving this email because it relates to a GuestPost Pro order.</td></tr></table></td></tr></table></body></html>`;
+}
+
 export async function sendOrderPlacedCustomerEmail(order) {
   const transporter = createTransporter();
   const summary = getOrderSummary(order);
   const message = "Your payment is confirmed and your campaign brief has been submitted. Our team will review the requirements and begin fulfillment. We will email you when your order is completed.";
-  const html = renderEmail("We received your order", `<p>Hi ${escapeHtml(summary.customerName)},</p><p>${escapeHtml(message)}</p>${orderCardHtml(summary)}<p>For order help, use the contact channels on the GuestPost Pro website.</p>`);
+  const contactUrl = siteUrl("/contact");
+  const html = renderEmail({
+    title: "We've received your order",
+    preheader: `Payment confirmed · Order ${summary.orderId}`,
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${escapeHtml(message)}</p><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">PAYMENT CONFIRMED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">Need help with this order? ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">Contact support</a>.` : "Visit the GuestPost Pro website and open Contact."}</p>`,
+  });
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: summary.value.email,
     subject: `Order received · ${summary.orderId} | GuestPost Pro`,
-    text: `Hi ${summary.customerName},\n\n${message}\n\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `• ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
+    text: `Hi ${summary.customerName},\n\n${message}\n\nPayment confirmed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
     html,
   });
 }
@@ -86,12 +127,14 @@ export async function sendAdminOrderNotificationEmail(order) {
   const transporter = createTransporter();
   const summary = getOrderSummary(order);
   const value = summary.value;
-  const details = [
-    ["Customer", value.fullName],
+  const customerRows = [
+    ["Name", value.fullName],
     ["Email", value.email],
     ["WhatsApp / Telegram", value.contact],
     ["Website", value.website],
     ["Brand", value.brand],
+  ];
+  const briefRows = [
     ["Target URL", value.targetUrl],
     ["Article service", `${value.articleChoice ?? ""}${value.articleMethod ? ` · ${value.articleMethod}` : ""}`],
     ["Topic", value.topic],
@@ -100,19 +143,23 @@ export async function sendAdminOrderNotificationEmail(order) {
     ["Article length / tone", [value.wordCount, value.tone].filter(Boolean).join(" · ")],
     ["Special instructions", value.instructions],
     ["Article link", value.articleLink],
-  ].filter(([, detail]) => detail);
+    ["Customer supplied article", value.articleText ? "Article text is available in the order dashboard." : "No"],
+  ];
   const anchors = Object.entries(value.anchors ?? {}).map(([site, anchor]) => `${site === "single" ? "Order" : site}: ${anchor}`);
-  const detailHtml = details.map(([label, detail]) => `<p style="margin:8px 0"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(detail)}</p>`).join("");
-  const anchorsHtml = anchors.length ? `<p><strong>Anchor text:</strong></p><ul style="padding-left:20px">${linesHtml(anchors)}</ul>` : "";
-  const articleHtml = value.articleText ? `<p><strong>Customer supplied article:</strong> Article text is available in the order dashboard.</p>` : "";
-  const html = renderEmail(`New paid order · ${summary.orderId}`, `<p>A customer has paid and submitted the campaign requirements. The order is ready for fulfillment.</p>${orderCardHtml(summary)}<section style="border:1px solid #e7e8d9;border-radius:12px;padding:16px"><h2 style="font-size:17px;margin-top:0">Customer and campaign details</h2>${detailHtml}${anchorsHtml}${articleHtml}</section><p>Open the admin orders dashboard to review the full brief and update fulfillment status.</p>`);
-  const textDetails = details.map(([label, detail]) => `${label}: ${detail}`).join("\n");
+  const anchorHtml = anchors.length ? `<p style="margin:12px 0 4px;color:${MUTED};font-size:12px;font-weight:bold">Anchor text</p>${detailsTableHtml(anchors.map((anchor, index) => [`Link ${index + 1}`, anchor]))}` : "";
+  const dashboardUrl = siteUrl("/orders");
+  const html = renderEmail({
+    title: "A new order is ready",
+    preheader: `Paid order ${summary.orderId} · ${value.fullName || value.email}`,
+    content: `<p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">Payment is confirmed and the customer has submitted the campaign brief. Review the details and update fulfillment in the admin dashboard.</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0;background:${WARM};border-radius:12px"><tr><td style="padding:15px 17px"><p style="margin:0;color:${MUTED};font-size:11px;font-weight:bold;letter-spacing:.8px;text-transform:uppercase">Order ${escapeHtml(summary.orderId)}</p><p style="margin:5px 0 0;color:${INK};font-size:20px;font-weight:bold">${escapeHtml(summary.total)} <span style="color:${MUTED};font-size:12px;font-weight:normal">· ${escapeHtml(summary.paymentProvider)}</span></p></td></tr></table>${sectionHtml("Customer", detailsTableHtml(customerRows))}${sectionHtml("Placements", detailsTableHtml(summary.placements.map((item, index) => [`Placement ${index + 1}`, item])))}${sectionHtml("Campaign brief", `${detailsTableHtml(briefRows)}${anchorHtml}`)}${buttonHtml("Open order dashboard", dashboardUrl)}`,
+  });
+  const textDetails = [...customerRows, ...briefRows].filter(([, detail]) => detail).map(([label, detail]) => `${label}: ${detail}`).join("\n");
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: process.env.ADMIN_NOTIFICATION_EMAIL.trim(),
     replyTo: value.email,
     subject: `New paid order ${summary.orderId} · ${value.fullName || value.email}`,
-    text: `A customer has paid and submitted campaign requirements.\n\nOrder: ${summary.orderId}\nCustomer: ${value.fullName}\nEmail: ${value.email}\nWhatsApp / Telegram: ${value.contact}\nWebsite: ${value.website}\nTarget URL: ${value.targetUrl}\nPayment: ${summary.paymentProvider}\nPaid total: ${summary.total}\n\nPlacements:\n${summary.placements.map((item) => `• ${item}`).join("\n")}\n\n${textDetails}\n\nAnchor text:\n${anchors.join("\n")}\n\nCustomer supplied article: ${value.articleText ? "Available in the admin dashboard" : "No"}\n\nOpen the admin orders dashboard to review the full brief.`,
+    text: `Payment is confirmed and the customer submitted the campaign brief.\n\nOrder: ${summary.orderId}\nPaid total: ${summary.total}\nPayment: ${summary.paymentProvider}\n\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\n\n${textDetails}\n\nAnchor text:\n${anchors.join("\n")}\n\nOpen the admin orders dashboard${dashboardUrl ? `: ${dashboardUrl}` : " to review the full brief."}`,
     html,
   });
 }
@@ -121,13 +168,18 @@ export async function sendOrderCompletionEmail(order, adminMessage) {
   const transporter = createTransporter();
   const summary = getOrderSummary(order);
   const message = adminMessage?.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
+  const contactUrl = siteUrl("/contact");
   const messageHtml = escapeHtml(message).replace(/\r?\n/g, "<br>");
-  const html = renderEmail("Your order is complete", `<p>Hi ${escapeHtml(summary.customerName)},</p><p>${messageHtml}</p>${orderCardHtml(summary)}<p>For questions about the delivered placements, use the contact channels on the GuestPost Pro website.</p>`);
+  const html = renderEmail({
+    title: "Your order is complete",
+    preheader: `Order ${summary.orderId} has been completed`,
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${messageHtml}</p><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">ORDER COMPLETED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">For questions about the delivered placements, ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">contact support</a>.` : "visit the GuestPost Pro website and open Contact."}</p>`,
+  });
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: summary.value.email,
     subject: `Your GuestPost Pro order ${summary.orderId} is complete`,
-    text: `Hi ${summary.customerName},\n\n${message}\n\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `• ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
+    text: `Hi ${summary.customerName},\n\n${message}\n\nOrder completed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
     html,
   });
 }
