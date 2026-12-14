@@ -452,14 +452,26 @@ app.post("/api/admin/orders/:id/email", async (req, res) => {
     if (order.fulfillmentStatus !== "completed") return res.status(409).json({ error: "Mark the order completed before emailing the customer." });
     const message = parsed.data.message.trim();
     const links = parsed.data.links.filter(Boolean);
-    await sendOrderCompletionEmail({ ...order, completionLinks: links }, message);
-    const updated = await recordOrderCompletionEmail(id.data, message, links);
+    try {
+      await sendOrderCompletionEmail({ ...order, completionLinks: links }, message);
+    } catch (error) {
+      const providerCode = typeof error?.code === "string" ? error.code : "";
+      const responseCode = Number.isInteger(error?.responseCode) ? error.responseCode : null;
+      const command = typeof error?.command === "string" ? error.command : "";
+      console.error("Order completion email delivery failed:", JSON.stringify({ providerCode, responseCode, command, message: error?.message ?? "unknown error" }));
+      const diagnostic = [providerCode, responseCode ? `SMTP ${responseCode}` : "", command].filter(Boolean).join(" · ");
+      return res.status(502).json({ error: `Email delivery failed${diagnostic ? ` (${diagnostic})` : ""}. Check the customer's order email and your sender authorization.` });
+    }
+    let updated;
+    try {
+      updated = await recordOrderCompletionEmail(id.data, message, links);
+    } catch (error) {
+      console.error("Completion email sent, but sent status could not be saved:", error?.message ?? "unknown error");
+      return res.status(500).json({ error: "The email was sent, but its sent status could not be saved. Check the customer's inbox before trying again." });
+    }
     if (!updated) return res.status(409).json({ error: "Email was sent, but the order changed before the sent status was saved. Refresh this page." });
     return res.json({ data: { order: adminOrderResponse(updated), emailConfigured: true } });
-  } catch (error) {
-    console.error("Order completion email failed:", error?.message ?? "unknown error");
-    return res.status(502).json({ error: "The customer email could not be sent. Check SMTP settings and try again." });
-  }
+  } catch (error) { return sendError(res, error); }
 });
 
 app.get("/api/sites", (_req, res) => {
