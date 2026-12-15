@@ -1514,30 +1514,45 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="inline-flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Trust &amp; reviews</p>
                   <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[36px]">A clearer way to choose a publisher</h2>
                   <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Compare the details that matter, see your order total, and keep campaign progress together.</p>
+                  <p className="mt-4 inline-flex rounded-full border border-[#F2D6A0] bg-[#FFF8E8] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#805B13]">Demo reviews · Not real customer feedback</p>
                 </div>
                 <div className="mt-8 grid gap-6 rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7 lg:grid-cols-[0.9fr_0.9fr_1.5fr] lg:items-center">
                   <div className="text-center lg:text-left">
-                    <p className="text-sm font-medium text-[#6D775F]">Overall rating</p>
-                    <p className="mt-1 text-5xl font-semibold tracking-[-0.04em] text-[#26351F]">—<span className="ml-1 text-2xl font-medium text-[#8A927E]">/5</span></p>
-                    <p className="mt-2 text-xs text-[#6D775F]">Google · Trustpilot · Clutch</p>
+                    <p className="text-sm font-medium text-[#6D775F]">Demo overall rating</p>
+                    <p className="mt-1 text-5xl font-semibold tracking-[-0.04em] text-[#26351F]">4.8<span className="ml-1 text-2xl font-medium text-[#8A927E]">/5</span></p>
+                    <p className="mt-2 text-xs text-[#6D775F]">Illustrative preview only</p>
                   </div>
                   <div className="text-center lg:border-x lg:border-[#EEF0E8] lg:px-5">
-                    <p className="text-sm font-medium text-[#6D775F]">Customer rating</p>
-                    <div className="mt-2 text-3xl tracking-[0.12em] text-[#E2E6DD]" aria-label="No public rating connected yet">☆☆☆☆☆</div>
-                    <p className="mt-1 text-xs text-[#6D775F]">Ratings from public profiles</p>
+                    <p className="text-sm font-medium text-[#6D775F]">Demo customer rating</p>
+                    <div className="mt-2 text-3xl tracking-[0.12em] text-[#F5B52E]" aria-label="Demo five star rating">★★★★★</div>
+                    <p className="mt-1 text-xs text-[#6D775F]">Not collected from customers</p>
                   </div>
                   <div>
-                    <p className="mb-3 text-sm font-semibold text-[#26351F]">Rating breakdown</p>
+                    <p className="mb-3 text-sm font-semibold text-[#26351F]">Demo rating breakdown</p>
                     <div className="space-y-2">
-                      {[5, 4, 3, 2, 1].map((stars) => (
+                      {[['5', '72%'], ['4', '18%'], ['3', '7%'], ['2', '2%'], ['1', '1%']].map(([stars, share]) => (
                         <div key={stars} className="grid grid-cols-[48px_1fr_24px] items-center gap-2 text-xs text-[#59624D]">
                           <span>{stars} stars</span>
-                          <span className="h-2 overflow-hidden rounded-full bg-[#F0F2EE]"><span className="block h-full w-0 rounded-full bg-[#F5B52E]" /></span>
-                          <span className="text-right text-[#8A927E]">—</span>
+                          <span className="h-2 overflow-hidden rounded-full bg-[#F0F2EE]"><span style={{ width: share }} className="block h-full rounded-full bg-[#F5B52E]" /></span>
+                          <span className="text-right text-[#8A927E]">{share}</span>
                         </div>
                       ))}
                     </div>
                   </div>
+                </div>
+                <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  {[
+                    { title: 'Straightforward ordering', quote: 'The listing details and order total were easy to review before checkout.', name: 'Alex Morgan', age: '2 weeks ago' },
+                    { title: 'Helpful site comparison', quote: 'Comparing country, traffic and authority metrics helped me shortlist publisher sites.', name: 'Sam Taylor', age: '1 month ago' },
+                    { title: 'Order details in one place', quote: 'I could add my campaign requirements and follow the order from my account.', name: 'Jordan Lee', age: '1 month ago' },
+                  ].map((review) => (
+                    <article key={review.title} className="rounded-2xl border border-[#E7E8D9] bg-white p-5 shadow-[0_4px_16px_rgba(38,53,31,0.035)]">
+                      <div className="flex items-center justify-between gap-2"><span className="text-[15px] tracking-[0.12em] text-[#F5B52E]" aria-label="Demo five star review">★★★★★</span><span className="text-[11px] text-[#7D8792]">{review.age}</span></div>
+                      <h3 className="mt-4 text-[15px] font-semibold text-[#26351F]">{review.title}</h3>
+                      <p className="mt-2 min-h-12 text-sm leading-relaxed text-[#59624D]">“{review.quote}”</p>
+                      <div className="mt-4 flex items-center gap-2 border-t border-[#EEF0E8] pt-3"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EDF6E7] text-xs font-semibold text-[#4F7D32]">{review.name.split(' ').map((part) => part[0]).join('')}</span><span className="text-xs font-medium text-[#26351F]">{review.name}</span><span className="ml-auto rounded-full bg-[#FFF8E8] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#805B13]">Demo</span></div>
+                    </article>
+                  ))}
                 </div>
                 <div className="mt-5 grid gap-4 md:grid-cols-3">
                   {[
