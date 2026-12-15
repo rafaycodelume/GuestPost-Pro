@@ -1508,24 +1508,22 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               </div>
             </section>
-            <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-[#F7F8F3] py-16 sm:py-20">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-                <div className="max-w-[680px]">
-                  <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Reviews &amp; ratings</p>
-                  <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[34px]">Find us on review platforms</h2>
-                </div>
-                <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-[#F3F6F8] py-14 sm:py-20">
+              <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
+                <h2 className="text-center text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[34px]">What Our Clients Say</h2>
+                <p className="mt-2 text-center text-sm text-[#59624D]">Find our public ratings and reviews</p>
+                <div className="mt-7 grid gap-4 sm:grid-cols-2">
                   {[
-                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, mark: '★', tone: 'text-[#00B67A]', markTone: 'bg-[#E8F8F0]', border: 'hover:border-[#00B67A]' },
-                    { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, mark: 'C', tone: 'text-[#17313B]', markTone: 'bg-[#EAF0F2]', border: 'hover:border-[#17313B]' },
-                    { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, mark: 'G', tone: 'text-[#4285F4]', markTone: 'bg-[#EDF4FF]', border: 'hover:border-[#4285F4]' },
+                    { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, mark: 'G', tone: 'text-[#4285F4]', markTone: 'bg-[#EDF4FF]', border: 'hover:border-[#4285F4]', featured: true },
+                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, mark: '★', tone: 'text-[#00B67A]', markTone: 'bg-[#E8F8F0]', border: 'hover:border-[#00B67A]', featured: false },
+                    { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, mark: 'C', tone: 'text-[#17313B]', markTone: 'bg-[#EAF0F2]', border: 'hover:border-[#17313B]', featured: false },
                   ].map((platform) => {
+                    const className = `group flex min-h-[104px] items-center gap-4 rounded-2xl border border-[#E7E8D9] bg-white px-5 py-5 shadow-[0_4px_16px_rgba(38,53,31,0.035)] transition duration-200 ${platform.featured ? 'sm:col-span-2 sm:min-h-[88px] sm:px-6' : ''} ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
                     const content = <>
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${platform.tone} ${platform.markTone}`}>{platform.mark}</span>
+                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${platform.tone} ${platform.markTone}`}>{platform.mark}</span>
                       <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold text-[#26351F]">{platform.name}</span><span className="mt-1 block text-xs text-[#6D775F]">Rating <span className="font-semibold text-[#26351F]">—</span></span></span>
-                      <ArrowUpRight size={17} className="shrink-0 text-[#6D775F]" />
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E7E8D9] px-3 py-2 text-xs font-semibold text-[#26351F] transition group-hover:border-current">Read reviews <ArrowUpRight size={14} /></span>
                     </>;
-                    const className = `flex min-h-[88px] items-center gap-3 rounded-2xl border border-[#E7E8D9] bg-white px-4 py-4 shadow-[0_4px_16px_rgba(38,53,31,0.035)] transition duration-200 ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
                     return platform.url
                       ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
                       : <div key={platform.name} aria-disabled="true" className={className}>{content}</div>;
