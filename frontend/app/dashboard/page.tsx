@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { adminDashboard, adminListContactInquiries, adminListOrders, adminLogin, adminSendCompletionEmail, adminSendOrderNotificationEmail, adminUpdateOrder, type AdminDashboardData, type AdminDashboardPeriod, type AdminOrder, type AdminStatus, type ContactInquiry } from "@/lib/api";
 import BrandMark from "../_components/BrandMark";
-import { ArrowUpRight, BarChart3, Check, ClipboardList, Loader2, LogOut, Mail, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BarChart3, Check, ClipboardList, Loader2, LogOut, Mail, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
   { value: "pending", label: "Pending" },
@@ -275,6 +276,7 @@ export default function AdminOrdersPage() {
     return (
       <main className="min-h-screen bg-[#FFFDF7] px-4 py-12 text-[#26351F] sm:px-6">
         <section className="mx-auto max-w-[440px] rounded-3xl border border-[#E7E8D9] bg-white p-7 shadow-[0_18px_50px_rgba(38,53,31,0.07)] sm:p-9">
+          <Link href="/" className={`${secondaryClass} mb-5`}><ArrowLeft size={15} /> Back to home</Link>
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4F7D32] text-white"><BrandMark className="h-7 w-7" /></span>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#6D775F]">GuestPost Pro</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">Admin dashboard</h1>
@@ -310,6 +312,7 @@ export default function AdminOrdersPage() {
             <div><p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D775F]"><BrandMark className="h-4 w-4 text-[#4F7D32]" /> GuestPost Pro · Admin</p><h1 className="text-base font-semibold sm:text-lg">Dashboard</h1></div>
           </div>
           <div className="flex items-center gap-2">
+            <Link href="/" aria-label="Back to home" title="Back to home" className={secondaryClass}><ArrowLeft size={15} /><span className="hidden sm:inline">Home</span></Link>
             <span className="mr-1 hidden items-center gap-1.5 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-xs font-medium text-[#3D6428] md:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#4F7D32]" /> Admin workspace</span>
             <button type="button" onClick={refreshOrders} disabled={loading} aria-label="Refresh orders" className={secondaryClass}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /><span className="hidden sm:inline">Refresh</span></button>
             <button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>
