@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   description: "Compare guest posting websites by niche, country, authority, traffic and price. Choose placements and manage your order in one marketplace.",
   applicationName: "GuestPost Pro",
   category: "business",
-  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
   alternates: siteUrl ? { canonical: "/" } : undefined,
   openGraph: {
     type: "website",
@@ -52,7 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const structuredData = siteUrl ? {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "GuestPost Pro", url: siteUrl, logo: `${siteUrl}/icon.svg` },
+      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "GuestPost Pro", url: siteUrl },
       { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "GuestPost Pro", url: siteUrl, publisher: { "@id": `${siteUrl}/#organization` }, inLanguage: "en" },
     ],
   } : null;

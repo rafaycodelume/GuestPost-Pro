@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import BrandMark from "../_components/BrandMark";
 import BrandWordmark from "../_components/BrandWordmark";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, CheckCircle2, ChevronRight, CircleCheck, CircleX, ClipboardList, Clock3, Eye, EyeOff, Loader2, LogOut, RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
@@ -142,8 +141,7 @@ export default function CustomerAccountPage() {
         <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-40 -left-28 h-[520px] w-[520px] rounded-full border border-white/10" />
         <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3" aria-label="GuestPost Pro home">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#4F7D32]"><BrandMark className="h-7 w-7" /></span>
-          <BrandWordmark className="text-lg" />
+          <BrandWordmark className="text-lg [&_span:first-child]:!text-white [&_span:last-child]:!bg-[#F5B52E] [&_span:last-child]:!text-[#26351F]" />
         </Link>
         <div className="relative z-10 mx-auto w-full max-w-lg py-10">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold tracking-wide text-white/90"><ShieldCheck size={15} /> YOUR CAMPAIGNS, IN ONE PLACE</p>
@@ -162,7 +160,7 @@ export default function CustomerAccountPage() {
       <section className="flex min-h-dvh flex-col px-5 py-4 sm:px-8 sm:py-6 lg:justify-center lg:px-12 lg:py-8 xl:px-16">
         <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:flex-none">
           <header className="flex items-center justify-between gap-3 lg:justify-end">
-            <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#315522] lg:hidden"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4F7D32] text-white"><BrandMark className="h-5 w-5" /></span><BrandWordmark /></Link>
+            <Link href="/" className="inline-flex items-center text-sm font-semibold text-[#315522] lg:hidden"><BrandWordmark /></Link>
             <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-medium text-[#59624D] transition hover:text-[#26351F]"><ArrowLeft size={15} /><span className="hidden sm:inline">Back to marketplace</span><span className="sm:hidden">Marketplace</span></Link>
           </header>
 
@@ -199,8 +197,7 @@ export default function CustomerAccountPage() {
       <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="GuestPost Pro home">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4F7D32] text-white shadow-sm"><BrandMark className="h-6 w-6" /></span>
-            <span className="min-w-0"><span className="flex items-center gap-1.5"><BrandMark className="h-3.5 w-3.5 text-[#4F7D32]" /><BrandWordmark className="text-[11px]" /></span><span className="block truncate text-sm font-semibold">Customer dashboard</span></span>
+            <span className="min-w-0"><span className="flex items-center gap-1.5"><BrandWordmark className="text-[11px]" /></span><span className="block truncate text-sm font-semibold">Customer dashboard</span></span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
             <Link href="/" aria-label="Back to marketplace" className={`${secondaryClass} min-h-10 px-3 sm:px-4`}><ArrowLeft size={15} /><span className="hidden sm:inline">Marketplace</span></Link>

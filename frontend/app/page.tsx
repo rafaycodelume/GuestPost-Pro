@@ -1025,7 +1025,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <header data-safe-area-sticky-top className="sticky z-40 border-b border-[#E7E8D9] bg-white/95 backdrop-blur" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
               <button onClick={() => { if (paidReceipt) { showToast('Your payment is saved. Submit the order requirements to finish.'); return; } setActiveOrderId(''); setPaymentClientSecret(''); setView('marketplace'); }} aria-label="Back to Marketplace" title="Back to Marketplace" className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /><span className="hidden sm:inline">Back to Marketplace</span></button>
-              <span className="flex shrink-0 items-center gap-1.5 sm:gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span><BrandWordmark className="text-[16px] sm:text-[19px]" /></span>
+              <BrandWordmark className="shrink-0 text-[16px] sm:text-[19px]" />
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E8] px-2.5 py-2 text-[12px] font-medium text-[#26351F] sm:gap-2 sm:px-3.5 sm:text-[13px]">Total <span className="font-semibold tabular-nums">${checkoutTotal}</span></span>
             </div>
           </header>
@@ -1263,7 +1263,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white/95 backdrop-blur transition-all duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_8px_24px_rgba(38,53,31,0.04)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
               <a href="#home" className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span>
                 <BrandWordmark className="text-[19px]" />
               </a>
               <nav className="hidden items-center gap-8 text-[14px] font-medium text-[#59624D] lg:flex" aria-label="Primary">
