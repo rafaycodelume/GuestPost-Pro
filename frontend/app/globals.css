@@ -70,6 +70,57 @@ select {
 }
 .animate-fade-in { animation: fade-in 0.35s ease both; }
 
+.route-progress-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: rgb(247 248 243 / 78%);
+  backdrop-filter: blur(5px);
+  animation: route-progress-in 160ms ease-out both;
+}
+.route-progress-card {
+  display: flex;
+  min-width: 220px;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: white;
+  padding: 22px 28px 19px;
+  box-shadow: 0 16px 48px rgb(38 53 31 / 12%);
+}
+.route-progress-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+}
+.route-progress-name { margin-top: 10px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.route-progress-spinner {
+  width: 22px;
+  height: 22px;
+  margin-top: 15px;
+  border: 2px solid #dfe8d8;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: route-progress-spin 700ms linear infinite;
+}
+.route-progress-caption { margin-top: 7px; color: var(--ink-muted); font-size: 12px; }
+.route-progress-track { position: absolute; inset: 0 0 auto; height: 3px; overflow: hidden; background: #e6eddf; }
+.route-progress-track span { display: block; width: 35%; height: 100%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, var(--primary), var(--gold)); animation: route-progress-bar 1.15s ease-in-out infinite; }
+@keyframes route-progress-spin { to { transform: rotate(360deg); } }
+@keyframes route-progress-bar { 0% { transform: translateX(-110%); } 100% { transform: translateX(310%); } }
+@keyframes route-progress-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .route-progress-spinner, .route-progress-track span { animation-duration: 2s; }
+  .route-progress-overlay { animation-duration: 1ms; }
+}
+
 .minimal-scroll { scrollbar-width: thin; scrollbar-color: #D9E1CC #FFF8E8; }
 .minimal-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
 .minimal-scroll::-webkit-scrollbar-track { background: #FFF8E8; border-radius: 999px; }

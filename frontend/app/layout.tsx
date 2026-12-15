@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import CookieConsent from "./_components/CookieConsent";
+import RouteProgress from "./_components/RouteProgress";
 import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         {structuredData && <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}
         {children}
+        <RouteProgress />
         <CookieConsent adsId={process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? ""} nonce={nonce} />
       </body>
     </html>
