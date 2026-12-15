@@ -8,7 +8,7 @@ import {
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
   ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2, Download,
-  MessageCircle, UserRound, Mail,
+  MessageCircle, UserRound, Mail, Star, Quote,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -1250,6 +1250,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
                 <a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a>
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
+                <a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a>
                 <a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a>
               </nav>
               <div className="flex items-center gap-2">
@@ -1269,6 +1270,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
+                  <a href="#reviews" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Reviews</a>
                   <a href="#faq" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">FAQ</a>
                   <Link href="/account" onClick={() => setMobileNav(false)} className={`${secondaryBtn} mt-1 w-full`}>{customerSignedIn ? "My Account" : "Sign in"} <UserRound size={15} /></Link>
                   <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} mt-1`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
@@ -1507,6 +1509,34 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               </div>
             </section>
+            <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-[#F7F8F3] py-16 sm:py-20">
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+                <div className="grid items-end gap-7 lg:grid-cols-[1fr_auto]">
+                  <div>
+                    <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Buyer feedback</p>
+                    <h2 className="mt-4 max-w-[640px] text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[34px]">Reviews should be earned, not invented.</h2>
+                    <p className="mt-3 max-w-[620px] text-[15px] leading-relaxed text-[#59624D]">We’re preparing a clear review space for buyer experiences with site quality, order clarity and delivery. Only genuine customer feedback should be published here.</p>
+                  </div>
+                  <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} w-full sm:w-auto`}>Explore publisher sites <ArrowRight size={15} /></a>
+                </div>
+                <div className="mt-8 grid gap-4 md:grid-cols-3">
+                  {[
+                    { title: "Choosing a publisher", quote: "I could compare the listed DA, DR, traffic and delivery estimate before choosing a placement.", initials: "EX", role: "Sample buyer · Example only" },
+                    { title: "A clearer order", quote: "The order summary made the selected service and article options easy to review before payment.", initials: "EX", role: "Sample buyer · Example only" },
+                    { title: "Tracking a campaign", quote: "Keeping campaign details and completed links together made it easier to follow the work.", initials: "EX", role: "Sample buyer · Example only" },
+                  ].map((review) => (
+                    <article key={review.title} className="rounded-2xl border border-[#E7E8D9] bg-white p-5 shadow-[0_4px_16px_rgba(38,53,31,0.035)] sm:p-6">
+                      <div className="flex items-center justify-between gap-3"><span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#70551B]">Sample review</span><Quote size={18} className="text-[#D9E8CE]" /></div>
+                      <div className="mt-4 flex gap-1 text-[#F5B52E]" aria-label="Example five star rating">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} fill="currentColor" />)}</div>
+                      <h3 className="mt-4 text-[15px] font-semibold text-[#26351F]">{review.title}</h3>
+                      <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-[#59624D]">“{review.quote}”</p>
+                      <div className="mt-5 flex items-center gap-3 border-t border-[#EEF0E8] pt-4"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EDF6E7] text-xs font-semibold text-[#3D6428]">{review.initials}</span><div><p className="text-xs font-semibold text-[#26351F]">Example customer</p><p className="mt-0.5 text-[11px] text-[#6D775F]">{review.role}</p></div></div>
+                    </article>
+                  ))}
+                </div>
+                <p className="mt-4 text-xs leading-relaxed text-[#6D775F]">These cards contain example copy to preview the design. They are not real customer reviews or ratings; replace them with approved feedback before presenting them as testimonials.</p>
+              </div>
+            </section>
             <section className="mt-24 bg-[#FFFDF7] py-24">
               <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
                 <h2 className="max-w-[560px] text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Compare publisher listings</h2>
@@ -1540,7 +1570,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <footer className="border-t border-[#E7E8D9] bg-white">
             <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-5">
               <div className="col-span-2 md:col-span-1"><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]">GuestPost Pro <span className="h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">A sample marketplace to compare guest post publisher listings, prices and delivery estimates.</p></div>
-              <div><p className="text-sm font-medium text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
+              <div><p className="text-sm font-medium text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Company</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/about" className="transition duration-200 ease-out hover:text-[#26351F]">About</Link></li><li><Link href="/contact" className="transition duration-200 ease-out hover:text-[#26351F]">Contact</Link></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Policies</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/privacy" className="transition duration-200 ease-out hover:text-[#26351F]">Privacy Policy</Link></li><li><Link href="/terms" className="transition duration-200 ease-out hover:text-[#26351F]">Terms &amp; Conditions</Link></li><li><Link href="/disclaimer" className="transition duration-200 ease-out hover:text-[#26351F]">Disclaimer</Link></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Sample data notice</p><p className="mt-3 text-sm leading-relaxed text-[#59624D]">Publisher details are illustrative in this preview. Confirm availability and terms before ordering.</p></div>
