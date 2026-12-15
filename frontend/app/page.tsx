@@ -1508,7 +1508,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               </div>
             </section>
-            <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-[#F3F6F8] py-14 sm:py-20">
+            <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-white py-14 sm:py-20">
               <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
                 <div className="mx-auto max-w-[680px] text-center">
                   <p className="inline-flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Trust &amp; reviews</p>
@@ -1516,7 +1516,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Compare the details that matter, see your order total, and keep campaign progress together.</p>
                   <p className="mt-4 inline-flex rounded-full border border-[#F2D6A0] bg-[#FFF8E8] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#805B13]">Demo reviews · Not real customer feedback</p>
                 </div>
-                <div className="mt-8 grid gap-6 rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7 lg:grid-cols-[0.9fr_0.9fr_1.5fr] lg:items-center">
+                <div className="mt-8 grid gap-6 rounded-3xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 shadow-[0_10px_34px_rgba(38,53,31,0.06)] sm:p-7 lg:grid-cols-[0.9fr_0.9fr_1.5fr] lg:items-center">
                   <div className="text-center lg:text-left">
                     <p className="text-sm font-medium text-[#6D775F]">Demo overall rating</p>
                     <p className="mt-1 text-5xl font-semibold tracking-[-0.04em] text-[#26351F]">4.8<span className="ml-1 text-2xl font-medium text-[#8A927E]">/5</span></p>
@@ -1546,7 +1546,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     { title: 'Helpful site comparison', quote: 'Comparing country, traffic and authority metrics helped me shortlist publisher sites.', name: 'Sam Taylor', age: '1 month ago' },
                     { title: 'Order details in one place', quote: 'I could add my campaign requirements and follow the order from my account.', name: 'Jordan Lee', age: '1 month ago' },
                   ].map((review) => (
-                    <article key={review.title} className="rounded-2xl border border-[#E7E8D9] bg-white p-5 shadow-[0_4px_16px_rgba(38,53,31,0.035)]">
+                    <article key={review.title} className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 shadow-[0_6px_22px_rgba(38,53,31,0.045)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(38,53,31,0.08)]">
                       <div className="flex items-center justify-between gap-2"><span className="text-[15px] tracking-[0.12em] text-[#F5B52E]" aria-label="Demo five star review">★★★★★</span><span className="text-[11px] text-[#7D8792]">{review.age}</span></div>
                       <h3 className="mt-4 text-[15px] font-semibold text-[#26351F]">{review.title}</h3>
                       <p className="mt-2 min-h-12 text-sm leading-relaxed text-[#59624D]">“{review.quote}”</p>
@@ -1567,7 +1567,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     </article>
                   ))}
                 </div>
-                <div className="mt-5 rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7">
+                <div className="mt-5 rounded-3xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7">
                   <div className="mb-5 text-center"><p className="text-[17px] font-semibold text-[#26351F]">Read our public reviews</p><p className="mt-1 text-sm text-[#6D775F]">See feedback on the platforms you know</p></div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
@@ -1581,7 +1581,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           ? <span className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.04em] text-[#26351F]"><svg viewBox="0 0 24 24" className="h-6 w-6 text-[#00B67A]" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg>Trustpilot</span>
                           : <span className="inline-flex items-center gap-0 text-[19px] font-bold tracking-[-0.06em] text-[#17313B]"><span className="text-[#D94A26]">C</span>lutch</span>;
                       const content = <><span className="flex min-h-10 flex-1 items-center">{brand}</span><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#26351F]">Read reviews <ArrowUpRight size={14} className={platform.color} /></span></>;
-                      const className = `flex min-h-[76px] flex-col items-start justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-[#FCFDFB] px-4 py-3.5 transition duration-200 ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
+                      const className = `flex min-h-[76px] flex-col items-start justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-white px-4 py-3.5 transition duration-200 ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
                       return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a> : <div key={platform.name} aria-disabled="true" className={className}>{content}</div>;
                     })}
                   </div>
