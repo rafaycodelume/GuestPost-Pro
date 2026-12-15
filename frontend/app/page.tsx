@@ -1308,18 +1308,19 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     <li key={t} className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[#E7E8D9] bg-white px-2 py-2 text-[11px] leading-tight text-[#59624D] sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13px] sm:leading-normal"><Check size={13} className="shrink-0 text-[#4F7D32]" /><span>{t}</span></li>
                   ))}
                 </ul>
-                <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-5 lg:gap-x-0">
+                <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6 lg:gap-x-0">
                   {[
                     [String(sites.length), 'Publisher listings'],
                     [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
                     [sites.length ? `DR ${Math.max(...sites.map((site) => site.dr))}` : '—', 'Highest listed DR'],
                     [String(CATEGORIES.length - 1), 'Marketplace categories'],
                     [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest price per link'],
+                    [sites.length ? '$' + Math.max(...sites.map((site) => site.price)) : '—', 'Highest price per link'],
                   ].map(([v, l], i) => (
-                    <div key={l} className={`min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 ${i === 4 ? 'col-span-2 flex items-center gap-3 sm:col-span-1 sm:block' : ''} ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
+                    <div key={l} className={`min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
                       <dt className="sr-only">{l}</dt>
                       <dd className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] tabular-nums sm:text-[26px]">{v}</dd>
-                      <dd className={`text-[11px] leading-snug text-[#6D775F] sm:mt-1 sm:text-[13px] sm:leading-normal ${i === 4 ? 'min-w-0 sm:mt-1' : 'mt-1'}`}>{l}</dd>
+                      <dd className="mt-1 text-[11px] leading-snug text-[#6D775F] sm:text-[13px] sm:leading-normal">{l}</dd>
                     </div>
                   ))}
                 </dl>
