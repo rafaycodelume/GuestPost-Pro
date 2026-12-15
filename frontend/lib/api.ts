@@ -1,6 +1,13 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
 const CUSTOMER_TOKEN_KEY = "guestpost-pro.user-token";
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export function getStoredCustomerToken() {
   if (typeof window === "undefined") return null;
   const stored = window.localStorage.getItem(CUSTOMER_TOKEN_KEY);
@@ -33,15 +40,25 @@ function getSessionId() {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const userToken = getStoredCustomerToken();
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: { "content-type": "application/json", "x-session-id": getSessionId(), ...(userToken ? { authorization: `Bearer ${userToken}` } : {}), ...init?.headers },
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(result.error ?? `Request failed (${response.status})`);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      signal: init?.signal ?? controller.signal,
+      headers: { "content-type": "application/json", "x-session-id": getSessionId(), ...(userToken ? { authorization: `Bearer ${userToken}` } : {}), ...init?.headers },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new ApiError(result.error ?? `Request failed (${response.status})`, response.status);
+    }
+    return result.data as T;
+  } catch (reason) {
+    if (controller.signal.aborted) throw new Error("The server took too long to respond. Please try again.");
+    throw reason;
+  } finally {
+    clearTimeout(timeout);
   }
-  return result.data as T;
 }
 
 export type Site = {

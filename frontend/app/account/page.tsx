@@ -4,7 +4,7 @@ import Link from "next/link";
 import BrandWordmark from "../_components/BrandWordmark";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, CheckCircle2, ChevronRight, CircleCheck, CircleX, ClipboardList, Clock3, Eye, EyeOff, Loader2, LogOut, RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
-import { clearStoredCustomerToken, getCustomerAccount, getStoredCustomerToken, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, requestCustomerPasswordReset, setStoredCustomerToken, type AdminOrder, type CustomerAccount } from "@/lib/api";
+import { ApiError, clearStoredCustomerToken, getCustomerAccount, getStoredCustomerToken, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, requestCustomerPasswordReset, setStoredCustomerToken, type AdminOrder, type CustomerAccount } from "@/lib/api";
 
 const inputClass = "w-full rounded-xl border border-[#E7E8D9] bg-white px-4 py-3 text-sm text-[#26351F] outline-none focus:border-[#4F7D32] focus:ring-2 focus:ring-[#EDF6E7]";
 const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3D6428] disabled:opacity-60";
@@ -41,6 +41,7 @@ export default function CustomerAccountPage() {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [account, setAccount] = useState<CustomerAccount | null>(null);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -55,12 +56,26 @@ export default function CustomerAccountPage() {
     if (returnToCheckout) setNotice("Sign in or create an account to continue checkout. Verify your email first; you’ll return to your saved cart afterward.");
     if (!getStoredCustomerToken()) { setLoading(false); return; }
     let cancelled = false;
-    Promise.all([getCustomerAccount(), listCustomerOrders()]).then(([profile, result]) => {
+    getCustomerAccount().then((profile) => {
       if (cancelled) return;
-      setAccount(profile.user); setOrders(result.orders); setSelectedId(result.orders[0]?.id ?? "");
-    }).catch(() => {
+      setAccount(profile.user);
+      setLoading(false);
+      setOrdersLoading(true);
+      listCustomerOrders().then((result) => {
+        if (cancelled) return;
+        setOrders(result.orders); setSelectedId(result.orders[0]?.id ?? "");
+      }).catch((reason) => {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : "Your orders could not be loaded.");
+      }).finally(() => { if (!cancelled) setOrdersLoading(false); });
+    }).catch((reason) => {
       if (cancelled) return;
-      clearStoredCustomerToken(); setError("Your sign-in expired. Please sign in again.");
+      const message = reason instanceof Error ? reason.message : "Your account could not be loaded. Please try again.";
+      if (reason instanceof ApiError && reason.status === 401) {
+        clearStoredCustomerToken();
+        setError("Your sign-in expired. Please sign in again.");
+      } else {
+        setError(message);
+      }
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
@@ -243,7 +258,7 @@ export default function CustomerAccountPage() {
                 <label className="block"><span className="sr-only">Filter by status</span><select value={orderFilter} onChange={(event) => setOrderFilter(event.target.value as typeof orderFilter)} className={`${inputClass} py-2.5`}><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
               </div>}
             </div>
-            {orders.length === 0 ? <div className="px-5 py-10 text-center sm:px-7"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F8F0] text-[#4F7D32]"><ClipboardList size={23} /></span><h3 className="mt-4 text-base font-semibold">No orders yet</h3><p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-[#6D775F]">Paid orders linked to this email will appear here with their status and delivery details.</p><Link href="/" className={buttonClass + " mt-5"}>Browse marketplace <ArrowUpRight size={15} /></Link></div> : filteredOrders.length === 0 ? <div className="px-5 py-10 text-center text-sm text-[#6D775F]">No orders match your search.</div> : <div className="max-h-[320px] overscroll-contain space-y-2 overflow-y-auto p-3 sm:max-h-[480px] sm:p-4 lg:max-h-[720px]">
+            {ordersLoading ? <div className="flex items-center justify-center gap-2 px-5 py-10 text-sm text-[#6D775F]"><Loader2 size={17} className="animate-spin" /> Loading your orders…</div> : orders.length === 0 ? <div className="px-5 py-10 text-center sm:px-7"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F8F0] text-[#4F7D32]"><ClipboardList size={23} /></span><h3 className="mt-4 text-base font-semibold">No orders yet</h3><p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-[#6D775F]">Paid orders linked to this email will appear here with their status and delivery details.</p><Link href="/" className={buttonClass + " mt-5"}>Browse marketplace <ArrowUpRight size={15} /></Link></div> : filteredOrders.length === 0 ? <div className="px-5 py-10 text-center text-sm text-[#6D775F]">No orders match your search.</div> : <div className="max-h-[320px] overscroll-contain space-y-2 overflow-y-auto p-3 sm:max-h-[480px] sm:p-4 lg:max-h-[720px]">
               {filteredOrders.map((order) => {
                 const placements = [...order.order.sites.map((site) => site.domain), ...(order.order.packages ?? []).map((item) => `Guest Posting ×${item.quantity}`)];
                 const isSelected = selectedId === order.id;
