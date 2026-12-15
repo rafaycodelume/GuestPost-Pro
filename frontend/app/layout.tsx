@@ -1,12 +1,36 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import CookieConsent from "./_components/CookieConsent";
+import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: "GuestPost Pro | Guest Posting Marketplace",
-  description:
-    "Find trusted guest posting sites, compare authority and traffic, and place your order in one simple marketplace.",
+  ...(siteUrl ? { metadataBase: siteUrl } : {}),
+  title: {
+    default: "GuestPost Pro | Guest Posting Marketplace",
+    template: "%s | GuestPost Pro",
+  },
+  description: "Compare guest posting websites by niche, country, authority, traffic and price. Choose placements and manage your order in one marketplace.",
+  applicationName: "GuestPost Pro",
+  category: "business",
+  alternates: siteUrl ? { canonical: "/" } : undefined,
+  openGraph: {
+    type: "website",
+    siteName: "GuestPost Pro",
+    title: "GuestPost Pro | Guest Posting Marketplace",
+    description: "Compare guest posting websites by niche, country, authority, traffic and price.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "GuestPost Pro guest posting marketplace" }],
+    ...(siteUrl ? { url: siteUrl } : {}),
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GuestPost Pro | Guest Posting Marketplace",
+    description: "Compare guest posting websites by niche, country, authority, traffic and price.",
+    images: ["/opengraph-image"],
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
 };
 
 export const viewport: Viewport = {
@@ -20,9 +44,20 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // the document dynamic so the nonce matches each response's inline scripts.
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? "";
+  const structuredData = siteUrl ? {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "GuestPost Pro", url: siteUrl },
+      { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "GuestPost Pro", url: siteUrl, publisher: { "@id": `${siteUrl}/#organization` }, inLanguage: "en" },
+    ],
+  } : null;
   return (
     <html lang="en">
-      <body>{children}<CookieConsent adsId={process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? ""} nonce={nonce} /></body>
+      <body>
+        {structuredData && <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}
+        {children}
+        <CookieConsent adsId={process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? ""} nonce={nonce} />
+      </body>
     </html>
   );
 }

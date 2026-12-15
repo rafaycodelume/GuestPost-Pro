@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { InfoPage, InfoSection } from "../_components/InfoPage";
+import { getSiteUrl } from "@/lib/seo";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "About | GuestPost Pro",
+  title: "About",
   description: "Learn what GuestPost Pro offers and how the guest-post marketplace works.",
+  alternates: siteUrl ? { canonical: new URL("/about", siteUrl).toString() } : undefined,
 };
 
 export default function AboutPage() {

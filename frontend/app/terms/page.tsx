@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoList, InfoPage, InfoSection } from "../_components/InfoPage";
+import { getSiteUrl } from "@/lib/seo";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | GuestPost Pro",
+  title: "Terms & Conditions",
   description: "Terms for using GuestPost Pro and placing guest-post marketplace orders.",
+  alternates: siteUrl ? { canonical: new URL("/terms", siteUrl).toString() } : undefined,
 };
 
 export default function TermsPage() {

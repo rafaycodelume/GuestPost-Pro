@@ -412,11 +412,17 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }, []);
 
   useEffect(() => {
+    if (view !== 'checkout' || paymentConfig) return;
+    let cancelled = false;
     getPaymentConfig().then((config) => {
+      if (cancelled) return;
       setPaymentConfig(config);
       if (!config.stripe && config.paypal) setPayment('PayPal');
-    }).catch(() => setPaymentConfig({ currency: 'USD', stripe: false, paypal: false, stripeTestMode: false, paypalSandbox: true }));
-  }, []);
+    }).catch(() => {
+      if (!cancelled) setPaymentConfig({ currency: 'USD', stripe: false, paypal: false, stripeTestMode: false, paypalSandbox: true });
+    });
+    return () => { cancelled = true; };
+  }, [view, paymentConfig]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -492,8 +498,22 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   useEffect(() => {
     let cancelled = false;
+    const cacheKey = 'guestpost-pro.catalog.v1';
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) ?? 'null') as { savedAt?: number; sites?: Site[] } | null;
+      if (cached && Date.now() - Number(cached.savedAt) < 2 * 60 * 1000 && Array.isArray(cached.sites)) {
+        setSites(cached.sites);
+        setCatalogLoading(false);
+      }
+    } catch {
+      try { localStorage.removeItem(cacheKey); } catch { /* storage may be disabled by the browser */ }
+    }
+
     listSites().then((catalog) => {
-      if (!cancelled) setSites(catalog);
+      if (!cancelled) {
+        setSites(catalog);
+        try { localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), sites: catalog })); } catch { /* browsing still works when storage is unavailable */ }
+      }
     }).catch(() => {
       if (!cancelled) setSyncError('The marketplace API could not be reached. Check that the backend is running and try again.');
     }).finally(() => {

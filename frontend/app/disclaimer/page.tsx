@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoList, InfoPage, InfoSection } from "../_components/InfoPage";
+import { getSiteUrl } from "@/lib/seo";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "Disclaimer | GuestPost Pro",
+  title: "Disclaimer",
   description: "Important information about publisher listings, metrics and guest-post outcomes.",
+  alternates: siteUrl ? { canonical: new URL("/disclaimer", siteUrl).toString() } : undefined,
 };
 
 export default function DisclaimerPage() {

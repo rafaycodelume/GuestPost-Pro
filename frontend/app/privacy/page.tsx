@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoList, InfoPage, InfoSection } from "../_components/InfoPage";
+import { getSiteUrl } from "@/lib/seo";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | GuestPost Pro",
+  title: "Privacy Policy",
   description: "How GuestPost Pro handles marketplace, checkout and order information.",
+  alternates: siteUrl ? { canonical: new URL("/privacy", siteUrl).toString() } : undefined,
 };
 
 export default function PrivacyPage() {

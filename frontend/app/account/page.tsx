@@ -135,26 +135,60 @@ export default function CustomerAccountPage() {
   if (loading) return <main className="flex min-h-screen items-center justify-center bg-[#F7F8F3] text-sm text-[#59624D]"><Loader2 size={20} className="mr-2 animate-spin" /> Loading account…</main>;
 
   if (!account) return (
-    <main className="min-h-screen bg-[#F7F8F3] px-4 py-8 text-[#26351F] sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-[1040px]"><Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={16} /> Back to marketplace</Link>
-        <div className="mt-7 grid overflow-hidden rounded-[28px] border border-[#E7E8D9] bg-white shadow-[0_18px_55px_rgba(38,53,31,0.07)] md:grid-cols-[0.9fr_1.1fr]">
-          <section className="bg-[#4F7D32] p-7 text-white sm:p-10"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><ShieldCheck size={24} /></span><p className="mt-7 text-xs font-semibold uppercase tracking-[0.16em] text-white/75">GuestPost Pro</p><h1 className="mt-3 text-3xl font-semibold leading-tight">Your campaigns, all in one place.</h1><p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85">Follow order progress, check publication details and open completed work.</p><p className="mt-8 hidden rounded-2xl border border-white/20 bg-white/10 p-4 text-sm leading-relaxed text-white/90 md:block"><CheckCircle2 size={16} className="mb-2" /> Verified accounts can link matching paid guest orders from your checkout email.</p></section>
-          <section className="p-6 sm:p-10">{!forgotPassword && <div className="flex gap-2 rounded-full bg-[#F7F8F3] p-1">
-            {(["login", "register"] as const).map((item) => <button key={item} type="button" onClick={() => { setMode(item); setError(""); setNotice(""); setVerificationSent(false); setShowPassword(false); }} className={"flex-1 rounded-full px-4 py-2.5 text-sm font-semibold transition " + (mode === item ? "bg-white text-[#26351F] shadow-sm" : "text-[#6D775F]")}>{item === "login" ? "Sign in" : "Create account"}</button>)}
-          </div>}<h2 className="mt-7 text-2xl font-semibold">{forgotPassword ? "Reset your password" : mode === "login" ? "Welcome back" : "Create your account"}</h2><p className="mt-1.5 text-sm text-[#59624D]">{forgotPassword ? "We’ll email you a secure link to choose a new password." : mode === "login" ? "Sign in to see your order history and updates." : "We’ll send a verification link to your email."}</p>
-          <form onSubmit={forgotPassword ? requestPasswordReset : submit} className="mt-6 space-y-4">
-            {mode === "register" && <div><label htmlFor="account-name" className="mb-1.5 block text-sm font-medium">Full name</label><input id="account-name" required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} className={inputClass} /></div>}
-            <div><label htmlFor="account-email" className="mb-1.5 block text-sm font-medium">Email address</label><input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></div>
-            {!forgotPassword && <div><label htmlFor="account-password" className="mb-1.5 block text-sm font-medium">Password</label><div className="relative"><input id="account-password" type={showPassword ? "text" : "password"} required minLength={mode === "register" ? 10 : 1} maxLength={128} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass + " pr-12"} /><button type="button" onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-2 inline-flex w-10 items-center justify-center rounded-lg text-[#6D775F] hover:bg-[#F7F8F3] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>{mode === "register" && <p className="mt-1.5 text-xs text-[#6D775F]">Use at least 10 characters.</p>}</div>}
-            {mode === "login" && !forgotPassword && <div className="-mt-1 text-right"><button type="button" onClick={() => { setForgotPassword(true); setError(""); setNotice(""); setPassword(""); }} className="text-sm font-semibold text-[#4F7D32] hover:text-[#3D6428]">Forgot password?</button></div>}
-            {error && <p role="alert" className="rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] px-3.5 py-3 text-sm leading-relaxed text-[#9E2717]">{error}</p>}
-            {notice && <p role="status" className="rounded-xl border border-[#CDE4BE] bg-[#F2F8ED] px-3.5 py-3 text-sm leading-relaxed text-[#315B20]">{notice}</p>}
-            {(error.includes("Verify your email") || error.includes("verification email")) && <button type="button" onClick={resendVerification} disabled={busy} className="text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Resend verification email</button>}
-            {verificationSent && <button type="button" onClick={resendVerification} disabled={busy} className="text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Send a fresh verification link</button>}
-            <button type="submit" disabled={busy || verificationSent} className={buttonClass + " w-full"}>{busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : forgotPassword ? "Send reset link" : mode === "login" ? "Sign in to your account" : "Create account"}</button>
-          </form>{forgotPassword && <button type="button" onClick={() => { setForgotPassword(false); setError(""); setNotice(""); }} className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={15} /> Back to sign in</button>}<p className="mt-5 text-center text-xs leading-relaxed text-[#6D775F]">Passwords are securely hashed. Card details are handled by the payment provider.</p></section>
+    <main className="min-h-dvh bg-[#F7F8F3] text-[#26351F] lg:grid lg:grid-cols-[1.05fr_0.95fr]">
+      <aside className="relative hidden min-h-dvh overflow-hidden bg-[#315522] px-10 py-9 text-white lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12">
+        <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -bottom-40 -left-28 h-[520px] w-[520px] rounded-full border border-white/10" />
+        <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3" aria-label="GuestPost Pro home">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#4F7D32]"><ClipboardList size={21} /></span>
+          <span className="text-lg font-semibold tracking-tight">GuestPost Pro</span>
+        </Link>
+        <div className="relative z-10 mx-auto w-full max-w-lg py-10">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold tracking-wide text-white/90"><ShieldCheck size={15} /> YOUR CAMPAIGNS, IN ONE PLACE</p>
+          <h1 className="max-w-lg text-4xl font-semibold leading-[1.12] tracking-tight xl:text-5xl">Guest posting, with every order in view.</h1>
+          <p className="mt-5 max-w-md text-base leading-7 text-white/75">Sign in to follow campaign progress, review requirements and open your completed placement details.</p>
+          <div className="mt-9 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            {[[ClipboardList, "Order history", "See each order"], [CheckCircle2, "Live progress", "Track fulfillment"], [ShieldCheck, "Secure account", "Verified email"]].map(([Icon, title, description]) => {
+              const FeatureIcon = Icon as typeof ClipboardList;
+              return <div key={title as string} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15"><FeatureIcon size={17} /></span><span className="min-w-0"><span className="block text-sm font-semibold">{title as string}</span><span className="mt-0.5 block text-xs text-white/70">{description as string}</span></span></div>;
+            })}
+          </div>
         </div>
-      </div>
+        <p className="relative z-10 text-xs text-white/60">Your placements, requirements and delivery details stay connected.</p>
+      </aside>
+
+      <section className="flex min-h-dvh flex-col px-5 py-4 sm:px-8 sm:py-6 lg:justify-center lg:px-12 lg:py-8 xl:px-16">
+        <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:flex-none">
+          <header className="flex items-center justify-between gap-3 lg:justify-end">
+            <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#315522] lg:hidden"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4F7D32] text-white"><ClipboardList size={17} /></span> GuestPost Pro</Link>
+            <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-medium text-[#59624D] transition hover:text-[#26351F]"><ArrowLeft size={15} /><span className="hidden sm:inline">Back to marketplace</span><span className="sm:hidden">Marketplace</span></Link>
+          </header>
+
+          <div className="my-auto py-5 lg:py-6">
+            {!forgotPassword && <div className="flex gap-1 rounded-full border border-[#E7E8D9] bg-white p-1">
+              {(["login", "register"] as const).map((item) => <button key={item} type="button" onClick={() => { setMode(item); setError(""); setNotice(""); setVerificationSent(false); setShowPassword(false); }} className={"flex-1 rounded-full px-3 py-2 text-sm font-semibold transition " + (mode === item ? "bg-[#4F7D32] text-white shadow-sm" : "text-[#6D775F] hover:bg-[#F7F8F3]")}>{item === "login" ? "Sign in" : "Create account"}</button>)}
+            </div>}
+            <div className="mt-5">
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{forgotPassword ? "Reset your password" : mode === "login" ? "Welcome back" : "Create your account"}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-[#59624D]">{forgotPassword ? "We’ll email you a secure link to choose a new password." : mode === "login" ? "Sign in to see your order history and updates." : "We’ll send a verification link to your email."}</p>
+            </div>
+            <form onSubmit={forgotPassword ? requestPasswordReset : submit} className="mt-5 space-y-3">
+              {mode === "register" && <div><label htmlFor="account-name" className="mb-1 block text-sm font-medium">Full name</label><input id="account-name" required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} className={inputClass} /></div>}
+              <div><label htmlFor="account-email" className="mb-1 block text-sm font-medium">Email address</label><input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></div>
+              {!forgotPassword && <div><label htmlFor="account-password" className="mb-1 block text-sm font-medium">Password</label><div className="relative"><input id="account-password" type={showPassword ? "text" : "password"} required minLength={mode === "register" ? 10 : 1} maxLength={128} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass + " pr-12"} /><button type="button" onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-2 inline-flex w-10 items-center justify-center rounded-lg text-[#6D775F] hover:bg-[#F7F8F3] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <Eye size={18} /> : <EyeOff size={18} />}</button></div>{mode === "register" && <p className="mt-1 text-xs text-[#6D775F]">Use at least 10 characters.</p>}</div>}
+              {mode === "login" && !forgotPassword && <div className="-mt-1 text-right"><button type="button" onClick={() => { setForgotPassword(true); setError(""); setNotice(""); setPassword(""); }} className="text-sm font-semibold text-[#4F7D32] hover:text-[#3D6428]">Forgot password?</button></div>}
+              {error && <p role="alert" className="rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] px-3.5 py-2.5 text-sm leading-relaxed text-[#9E2717]">{error}</p>}
+              {notice && <p role="status" className="rounded-xl border border-[#CDE4BE] bg-[#F2F8ED] px-3.5 py-2.5 text-sm leading-relaxed text-[#315B20]">{notice}</p>}
+              {(error.includes("Verify your email") || error.includes("verification email")) && <button type="button" onClick={resendVerification} disabled={busy} className="text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Resend verification email</button>}
+              {verificationSent && <button type="button" onClick={resendVerification} disabled={busy} className="text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Send a fresh verification link</button>}
+              <button type="submit" disabled={busy || verificationSent} className={buttonClass + " w-full !min-h-12 !mt-2"}>{busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : forgotPassword ? "Send reset link" : mode === "login" ? "Sign in to your account" : "Create account"}</button>
+            </form>
+            {forgotPassword && <button type="button" onClick={() => { setForgotPassword(false); setError(""); setNotice(""); }} className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={15} /> Back to sign in</button>}
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#D9E8CE] bg-white px-3.5 py-3 text-xs leading-relaxed text-[#59624D]"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#4F7D32]" /><p>Passwords are securely hashed. Card details are handled by the payment provider.</p></div>
+          </div>
+          <p className="pb-1 text-center text-[11px] text-[#7D8774]">GuestPost Pro · Secure customer access</p>
+        </div>
+      </section>
     </main>
   );
 

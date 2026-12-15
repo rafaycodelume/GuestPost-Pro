@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MessageCircle, Send } from "lucide-react";
 import { InfoPage, InfoSection } from "../_components/InfoPage";
+import { getSiteUrl } from "@/lib/seo";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "Contact | GuestPost Pro",
+  title: "Contact",
   description: "Contact GuestPost Pro about marketplace listings, payments and orders.",
+  alternates: siteUrl ? { canonical: new URL("/contact", siteUrl).toString() } : undefined,
 };
 
 const rawWhatsAppNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
