@@ -184,7 +184,7 @@ export default function CustomerAccountPage() {
               <button type="submit" disabled={busy || verificationSent} className={buttonClass + " w-full !min-h-12 !mt-2"}>{busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : forgotPassword ? "Send reset link" : mode === "login" ? "Sign in to your account" : "Create account"}</button>
             </form>
             {forgotPassword && <button type="button" onClick={() => { setForgotPassword(false); setError(""); setNotice(""); }} className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={15} /> Back to sign in</button>}
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#D9E8CE] bg-white px-3.5 py-3 text-xs leading-relaxed text-[#59624D]"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#4F7D32]" /><p>Passwords are securely hashed. Card details are handled by the payment provider.</p></div>
+            <p className="mt-3 text-center text-[11px] leading-4 text-[#6D775F]">Secure account <span aria-hidden="true">·</span> Payments handled by provider</p>
           </div>
           <p className="pb-1 text-center text-[11px] text-[#7D8774]">GuestPost Pro · Secure customer access</p>
         </div>
