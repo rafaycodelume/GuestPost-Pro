@@ -4,15 +4,14 @@ import { InfoList, InfoPage, InfoSection } from "../_components/InfoPage";
 
 export const metadata: Metadata = {
   title: "Disclaimer | GuestPost Pro",
-  description: "Important information about sample marketplace listings, metrics and guest-post outcomes.",
+  description: "Important information about publisher listings, metrics and guest-post outcomes.",
 };
 
 export default function DisclaimerPage() {
   return (
     <InfoPage active="disclaimer" eyebrow="Important information" title="Disclaimer" summary="Please review these limits before relying on publisher listings or placing a campaign order.">
-      <InfoSection id="sample-data" title="Sample marketplace data">
-        <p>The publisher listings currently displayed on GuestPost Pro are illustrative demo data. They are not confirmed live inventory. Names, country flags, categories, DA/DR, traffic estimates, prices, turnaround times and sample placement terms may be inaccurate, incomplete or unavailable.</p>
-        <p>Do not treat a listing as a verified publisher offer until the service confirms it for your order.</p>
+      <InfoSection id="publisher-listings" title="Publisher listings and metrics">
+        <p>Publisher listings show the website, country, category, authority metrics, estimated traffic, price and expected turnaround available for comparison. Traffic and authority figures are estimates and may change over time. Availability and placement terms are confirmed as your order is processed.</p>
       </InfoSection>
       <InfoSection id="metrics" title="Metrics and estimates">
         <p>Authority and traffic figures are estimates shown for comparison only. Third-party metrics can differ by provider and change over time. They are not independently certified by this marketplace and do not guarantee traffic, audience quality or placement results.</p>

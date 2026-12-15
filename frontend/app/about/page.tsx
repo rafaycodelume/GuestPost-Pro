@@ -19,7 +19,7 @@ export default function AboutPage() {
         <ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-[#4F7D32]"><li>Compare the available placement options and select the package or sites you need.</li><li>Choose an article option and pay using the method shown at checkout.</li><li>After payment, submit your contact, target URL and campaign requirements so the order can be reviewed and processed.</li><li>Follow your order status and receive completion details by email when the order is marked complete.</li></ol>
       </InfoSection>
       <InfoSection id="catalog" title="About the current catalog">
-        <p>Publisher names and listing data currently shown on the marketplace are illustrative sample data. Metrics, availability, prices, turnaround estimates and placement terms have not been independently verified as live publisher offers. Please treat each listing as a preview until verified inventory and terms are provided.</p>
+        <p>The marketplace brings together publisher websites and their listed categories, countries, authority metrics, estimated traffic, prices and delivery times. Review the details and order summary for your selected placements before checkout.</p>
       </InfoSection>
       <InfoSection id="reach-us" title="Questions?"><p>For questions about the service or an order, visit our <Link href="/contact" className="font-medium text-[#4F7D32] underline underline-offset-4">Contact page</Link>.</p><Link href="/" className="inline-flex items-center gap-2 rounded-full bg-[#4F7D32] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3E6428]">Browse marketplace <ArrowRight size={15} /></Link></InfoSection>
     </InfoPage>

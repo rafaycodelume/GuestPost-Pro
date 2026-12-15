@@ -15,7 +15,7 @@ backend/        Express 5 REST API
   data/         Local persisted data (ignored by Git)
 ```
 
-The backend owns the publisher catalog and verifies selection prices and order totals. Each browser receives a random session ID; selections and orders are scoped to that ID. The catalog is sample marketplace data: replace it with real publisher inventory before accepting live payments. Local development can use the JSON store; production requires PostgreSQL through `DATABASE_URL`.
+The backend owns the publisher catalog and verifies selection prices and order totals. Each browser receives a random session ID; selections and orders are scoped to that ID. Keep publisher listing details and prices up to date. Local development can use the JSON store; production requires PostgreSQL through `DATABASE_URL`.
 
 ## Run locally
 
@@ -34,7 +34,7 @@ The backend validates order totals from its own catalog and saves a pending orde
 1. Use provider **test/sandbox** credentials first. For Stripe testing, add matching `STRIPE_SECRET_KEY` (`sk_test_...`) and `STRIPE_PUBLISHABLE_KEY` (`pk_test_...`) to `backend/.env` or Render environment settings. The backend verifies successful test payments directly with Stripe, so a webhook is optional in test mode. The publishable key is safe for the website; keep secret keys backend-only. Leave `PAYPAL_ENVIRONMENT=sandbox` while testing.
 2. Before enabling live Stripe payments, configure `https://YOUR_API_HOST/api/webhooks/stripe` for the `payment_intent.succeeded` event and add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET`. Live Stripe requires matching live keys and a webhook signing secret. For local webhook testing, forward Stripe CLI events to `http://localhost:4000/api/webhooks/stripe` and use the CLI's signing secret.
 3. Restart the backend after changing `.env`. This catalog is priced in USD, so keep `PAYMENT_CURRENCY=USD` and configure both provider accounts for USD checkout.
-4. Before live mode, replace the sample publisher catalog, deploy both apps with HTTPS, set the production `FRONTEND_URL`, and use the live provider credentials/webhook secret. Live keys and PayPal's live environment stay disabled until `PAYMENTS_LIVE_ENABLED=true` is explicitly set. The current integration collects buyer payment only. It does not split funds or pay publishers; automatic marketplace payouts need a provider platform account, seller onboarding, and payout configuration.
+4. Before live mode, deploy both apps with HTTPS, set the production `FRONTEND_URL`, and use the live provider credentials/webhook secret. Live keys and PayPal's live environment stay disabled until `PAYMENTS_LIVE_ENABLED=true` is explicitly set. The current integration collects buyer payment only. It does not split funds or pay publishers; automatic marketplace payouts need a provider platform account, seller onboarding, and payout configuration.
 
 ## Deploy: Vercel + Render + PostgreSQL
 
@@ -88,4 +88,4 @@ Selection and order routes require the frontend's `X-Session-Id` header. Order c
 
 ## Production follow-up
 
-When running locally without `DATABASE_URL`, the backend writes a JSON data file; with `DATABASE_URL`, it uses PostgreSQL. Customer contact details and submitted article content are stored in the order record. Before handling real customers, set retention/access controls, deploy the API behind HTTPS, use live provider credentials only after the catalog is real, and replace the sample publisher data. Automatic publisher payouts are not part of this buyer checkout integration.
+When running locally without `DATABASE_URL`, the backend writes a JSON data file; with `DATABASE_URL`, it uses PostgreSQL. Customer contact details and submitted article content are stored in the order record. Before handling real customers, set retention/access controls, deploy the API behind HTTPS, and configure live provider credentials only when ready to accept live payments. Automatic publisher payouts are not part of this buyer checkout integration.

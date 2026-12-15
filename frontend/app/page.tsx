@@ -7,8 +7,8 @@ import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
-  ArrowUpDown, SlidersHorizontal, Eye, CheckCircle2, ArrowLeft, Loader2, Download,
-  MessageCircle, UserRound, Mail, Star, Quote,
+  ArrowUpDown, SlidersHorizontal, CheckCircle2, ArrowLeft, Loader2, Download,
+  MessageCircle, UserRound, Mail,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -289,7 +289,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [packageAnchor, setPackageAnchor] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailSite, setDetailSite] = useState<Site | null>(null);
-  const [showSample, setShowSample] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const [syncError, setSyncError] = useState('');
   const [checkoutNote, setCheckoutNote] = useState('');
@@ -692,8 +691,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     if (site) await toggleSite(site);
   }
 
-  function openDetail(site: Site) { setDetailSite(site); setShowSample(false); }
-  function closeDetail() { setDetailSite(null); setShowSample(false); }
+  function openDetail(site: Site) { setDetailSite(site); }
+  function closeDetail() { setDetailSite(null); }
 
   async function sendContactMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -925,7 +924,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <SearchField id={`${prefix}-search`} />
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country (demo)</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
@@ -981,7 +980,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   const faqs = [
     { q: 'How do I compare publisher sites?', a: 'Use the category, DA, DR, traffic estimate, price and turnaround shown on each listing to build a shortlist that fits your brief.' },
-    { q: 'Are these live, verified publisher listings?', a: 'No. This preview uses sample publisher names, scores, traffic and prices. Confirm availability, metrics, link attributes and pricing before placing a real order.' },
+    { q: 'How do I review publisher listings?', a: 'Each listing shows the website, category, country, DA/DR, traffic estimate, turnaround and price. Availability and placement terms are confirmed while processing your order.' },
     { q: 'Can I supply my own article?', a: 'The order form lets you provide article text or a link, or specify an article to be written.' },
     { q: 'What happens when I place an order?', a: 'First choose whether you need an article written, then pay with the available payment method. After payment, add your contact details, target URL and article requirements. The order is submitted when you finish that final step.' },
   ];
@@ -1285,8 +1284,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
                 <p className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full bg-[#FFF8E8] px-3 py-1.5 text-[11px] font-medium text-[#26351F] sm:px-3.5 sm:text-[13px]">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5B52E]" aria-hidden="true" />
-                  <span className="sm:hidden">{sites.length} demo sites <span className="text-[#6D775F]">·</span> Compare</span>
-                  <span className="hidden sm:inline">{sites.length} sample publisher listings <span className="text-[#6D775F]">•</span> Compare before ordering</span>
+                  <span className="sm:hidden">{sites.length} publisher sites <span className="text-[#6D775F]">·</span> Compare</span>
+                  <span className="hidden sm:inline">{sites.length} publisher listings <span className="text-[#6D775F]">•</span> Compare before ordering</span>
                 </p>
                 <h1 className="mt-6 max-w-[820px] text-[clamp(2.4rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#26351F]">
                   Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span>
@@ -1311,7 +1310,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </ul>
                 <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-5 lg:gap-x-0">
                   {[
-                    [String(sites.length), 'Sample publisher listings'],
+                    [String(sites.length), 'Publisher listings'],
                     [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
                     [sites.length ? `DR ${Math.max(...sites.map((site) => site.dr))}` : '—', 'Highest listed DR'],
                     [String(CATEGORIES.length - 1), 'Marketplace categories'],
@@ -1336,7 +1335,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
                 <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
               </div>
-              <p className="mt-4 rounded-xl border border-[#F0E4BE] bg-[#FFF8E8] px-4 py-3 text-sm leading-relaxed text-[#59624D]"><strong className="text-[#26351F]">Demo catalog:</strong> Publisher names, country locations, DA/DR, traffic, link terms, turnaround and prices are illustrative. Availability and metrics are not verified live offers.</p>
               <article className={`mt-6 rounded-3xl border p-4 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-3">
@@ -1357,7 +1355,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                       {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </label>
-                  <label className="block min-w-0 text-xs font-medium text-[#59624D]">Country (demo)
+                  <label className="block min-w-0 text-xs font-medium text-[#59624D]">Country
                     <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
                   </label>
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">DA / DR
@@ -1438,7 +1436,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           <th className="px-2 py-3 font-medium"><label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={allShownSelected} disabled={bulkBusy} onChange={toggleSelectAllShown} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label="Select all shown sites" /><span className="sr-only">Select all</span></label></th>
                           <th className="px-2 py-3 font-medium">Website</th>
                           <th className="px-4 py-3 font-medium">Category</th>
-                          <th className="px-4 py-3 font-medium">Country (demo)</th>
+                          <th className="px-4 py-3 font-medium">Country</th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="da" label="DA" /></th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="dr" label="DR" /></th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="traffic" label="Organic Traffic" /></th>
@@ -1453,7 +1451,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           return (
                             <tr key={site.domain} onClick={() => toggleSite(site)} className={`cursor-pointer border-b border-[#F3F3E8] transition duration-200 ease-out hover:bg-[#FFFDF7] ${added ? 'bg-[#F4F8F0]' : ''}`}>
                               <td className="px-2 py-[18px]"><input type="checkbox" checked={added} onClick={(event) => event.stopPropagation()} onChange={() => toggleSite(site)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} /></td>
-                              <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-[190px] cursor-pointer truncate whitespace-nowrap rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">Sample link terms</p></div></div></td>
+                              <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-[190px] cursor-pointer truncate whitespace-nowrap rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category}</p></div></div></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.category}</td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]"><span className="mr-2" aria-hidden="true">{countryFlag(site.countryCode)}</span>{site.country || 'Not listed'}</td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.da) }} aria-hidden="true" />{site.da}</span></td>
@@ -1474,7 +1472,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                         <article key={site.domain} role="checkbox" aria-checked={selectedIds.has(site.domain)} aria-label={`Select ${site.domain}`} tabIndex={0} onClick={() => toggleSite(site)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggleSite(site); } }} className={`cursor-pointer rounded-2xl border p-4 transition duration-200 ease-out hover:border-[#A9C296] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${selectedIds.has(site.domain) ? 'border-[#4F7D32] bg-[#F4F8F0]' : 'border-[#E7E8D9] bg-white'}`}>
                           <div className="flex items-start gap-3">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span>
-                            <div className="min-w-0 flex-1"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-full cursor-pointer truncate whitespace-nowrap text-left text-[15px] font-medium text-[#26351F]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'} (demo) • Sample link terms</p></div>
+                            <div className="min-w-0 flex-1"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-full cursor-pointer truncate whitespace-nowrap text-left text-[15px] font-medium text-[#26351F]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'}</p></div>
                             <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
                           </div>
                           <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F3F3E8] pt-3 text-center">
@@ -1511,36 +1509,33 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             </section>
             <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-[#F7F8F3] py-16 sm:py-20">
               <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-                <div className="grid items-end gap-7 lg:grid-cols-[1fr_auto]">
-                  <div>
-                    <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Buyer feedback</p>
-                    <h2 className="mt-4 max-w-[640px] text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[34px]">Reviews should be earned, not invented.</h2>
-                    <p className="mt-3 max-w-[620px] text-[15px] leading-relaxed text-[#59624D]">We’re preparing a clear review space for buyer experiences with site quality, order clarity and delivery. Only genuine customer feedback should be published here.</p>
-                  </div>
-                  <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} w-full sm:w-auto`}>Explore publisher sites <ArrowRight size={15} /></a>
+                <div className="max-w-[680px]">
+                  <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Reviews &amp; ratings</p>
+                  <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[34px]">Find us on review platforms</h2>
                 </div>
-                <div className="mt-8 grid gap-4 md:grid-cols-3">
+                <div className="mt-8 grid gap-4 sm:grid-cols-3">
                   {[
-                    { title: "Choosing a publisher", quote: "I could compare the listed DA, DR, traffic and delivery estimate before choosing a placement.", initials: "EX", role: "Sample buyer · Example only" },
-                    { title: "A clearer order", quote: "The order summary made the selected service and article options easy to review before payment.", initials: "EX", role: "Sample buyer · Example only" },
-                    { title: "Tracking a campaign", quote: "Keeping campaign details and completed links together made it easier to follow the work.", initials: "EX", role: "Sample buyer · Example only" },
-                  ].map((review) => (
-                    <article key={review.title} className="rounded-2xl border border-[#E7E8D9] bg-white p-5 shadow-[0_4px_16px_rgba(38,53,31,0.035)] sm:p-6">
-                      <div className="flex items-center justify-between gap-3"><span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#70551B]">Sample review</span><Quote size={18} className="text-[#D9E8CE]" /></div>
-                      <div className="mt-4 flex gap-1 text-[#F5B52E]" aria-label="Example five star rating">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} fill="currentColor" />)}</div>
-                      <h3 className="mt-4 text-[15px] font-semibold text-[#26351F]">{review.title}</h3>
-                      <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-[#59624D]">“{review.quote}”</p>
-                      <div className="mt-5 flex items-center gap-3 border-t border-[#EEF0E8] pt-4"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EDF6E7] text-xs font-semibold text-[#3D6428]">{review.initials}</span><div><p className="text-xs font-semibold text-[#26351F]">Example customer</p><p className="mt-0.5 text-[11px] text-[#6D775F]">{review.role}</p></div></div>
-                    </article>
-                  ))}
+                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, mark: '★', tone: 'text-[#00B67A]', markTone: 'bg-[#E8F8F0]', border: 'hover:border-[#00B67A]' },
+                    { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, mark: 'C', tone: 'text-[#17313B]', markTone: 'bg-[#EAF0F2]', border: 'hover:border-[#17313B]' },
+                    { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, mark: 'G', tone: 'text-[#4285F4]', markTone: 'bg-[#EDF4FF]', border: 'hover:border-[#4285F4]' },
+                  ].map((platform) => {
+                    const content = <>
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${platform.tone} ${platform.markTone}`}>{platform.mark}</span>
+                      <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold text-[#26351F]">{platform.name}</span><span className="mt-1 block text-xs text-[#6D775F]">Rating <span className="font-semibold text-[#26351F]">—</span></span></span>
+                      <ArrowUpRight size={17} className="shrink-0 text-[#6D775F]" />
+                    </>;
+                    const className = `flex min-h-[88px] items-center gap-3 rounded-2xl border border-[#E7E8D9] bg-white px-4 py-4 shadow-[0_4px_16px_rgba(38,53,31,0.035)] transition duration-200 ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
+                    return platform.url
+                      ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
+                      : <div key={platform.name} aria-disabled="true" className={className}>{content}</div>;
+                  })}
                 </div>
-                <p className="mt-4 text-xs leading-relaxed text-[#6D775F]">These cards contain example copy to preview the design. They are not real customer reviews or ratings; replace them with approved feedback before presenting them as testimonials.</p>
               </div>
             </section>
             <section className="mt-24 bg-[#FFFDF7] py-24">
               <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
                 <h2 className="max-w-[560px] text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Compare publisher listings</h2>
-                <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Review the metrics, delivery estimate and price on each sample listing before building an order.</p>
+                <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Review each publisher’s metrics, delivery estimate and price before building an order.</p>
                 <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {[
                     { icon: BadgeCheck, t: 'Publisher metrics', d: 'Compare the DA and DR shown on each listing before adding it to your order.' },
@@ -1555,7 +1550,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             </section>
             <section id="faq" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-24 sm:px-6">
               <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-                <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Frequently asked questions</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Answers to the questions buyers ask most before choosing a site.</p><p className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-1.5 text-[13px] font-medium text-[#26351F]"><ShieldCheck size={14} className="text-[#4F7D32]" /> Sample listing data</p></div>
+                <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Frequently asked questions</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Answers to the questions buyers ask most before choosing a site.</p></div>
                 <div className="divide-y divide-[#E7E8D9] border-y border-[#E7E8D9]">
                   {faqs.map((f, i) => (
                     <div key={f.q}>
@@ -1568,12 +1563,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             </section>
           </main>
           <footer className="border-t border-[#E7E8D9] bg-white">
-            <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-5">
-              <div className="col-span-2 md:col-span-1"><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]">GuestPost Pro <span className="h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">A sample marketplace to compare guest post publisher listings, prices and delivery estimates.</p></div>
+            <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
+              <div className="col-span-2 md:col-span-1"><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]">GuestPost Pro <span className="h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">Compare guest-post publisher listings, prices and delivery estimates.</p></div>
               <div><p className="text-sm font-medium text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Company</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/about" className="transition duration-200 ease-out hover:text-[#26351F]">About</Link></li><li><Link href="/contact" className="transition duration-200 ease-out hover:text-[#26351F]">Contact</Link></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Policies</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/privacy" className="transition duration-200 ease-out hover:text-[#26351F]">Privacy Policy</Link></li><li><Link href="/terms" className="transition duration-200 ease-out hover:text-[#26351F]">Terms &amp; Conditions</Link></li><li><Link href="/disclaimer" className="transition duration-200 ease-out hover:text-[#26351F]">Disclaimer</Link></li></ul></div>
-              <div><p className="text-sm font-medium text-[#26351F]">Sample data notice</p><p className="mt-3 text-sm leading-relaxed text-[#59624D]">Publisher details are illustrative in this preview. Confirm availability and terms before ordering.</p></div>
             </div>
             <p className="border-t border-[#E7E8D9] py-4 text-center text-xs text-[#6D775F]">© {new Date().getFullYear()} GuestPost Pro. All rights reserved.</p>
           </footer>
@@ -1609,12 +1603,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)]" onClick={closeDetail}>
           <div className="flex min-h-full items-stretch justify-end">
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
-              <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]"><span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[#4F7D32]">{detailSite.category}</span> Sample link terms</p><h2 title={detailSite.domain} className="mt-2 max-w-full truncate whitespace-nowrap text-lg font-semibold text-[#26351F]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
+              <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{detailSite.category}</p><h2 title={detailSite.domain} className="mt-2 max-w-full truncate whitespace-nowrap text-lg font-semibold text-[#26351F]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country (demo)', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
-                <div className="rounded-2xl bg-[#FFFDF7] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Demo metrics — verify before ordering</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">Illustrative only; publisher data, availability and placement terms are not verified. Estimated cost per 1K listed visits: <span className="font-medium text-[#26351F] tabular-nums">${(detailSite.price / detailSite.traffic * 1000).toFixed(2)}</span> · Average listed DA/DR: <span className="font-medium text-[#26351F] tabular-nums">{Math.round((detailSite.da + detailSite.dr) / 2)}</span></p></div>
-                <button onClick={() => setShowSample((v) => !v)} className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] rounded-sm"><Eye size={15} /> {showSample ? 'Hide sample' : 'View Sample'}</button>
-                {showSample && (<div className="animate-fade-in rounded-2xl border border-[#E7E8D9] px-4 py-3"><p className="text-sm font-medium text-[#26351F]">Sample placement</p><p className="mt-1 text-sm leading-relaxed text-[#59624D]">In-content, do-follow link inside a relevant article, with the live URL and publication date included in your report.</p></div>)}
+                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
               </div>
               <div className="border-t border-[#E7E8D9] px-5 py-4"><AddButton site={detailSite} full /><button onClick={closeDetail} className={`${secondaryBtn} mt-2 w-full`}>Continue browsing</button></div>
             </div>

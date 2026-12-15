@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <InfoPage active="terms" eyebrow="Using the marketplace" title="Terms & Conditions" summary="These terms describe the marketplace preview, checkout and order requirements. Review the order total and selected service before paying.">
+    <InfoPage active="terms" eyebrow="Using the marketplace" title="Terms & Conditions" summary="These terms describe the marketplace, checkout and order requirements. Review the order total and selected service before paying.">
       <InfoSection id="acceptance" title="1. Agreeing to these terms"><p>By using GuestPost Pro or placing an order, you agree to these terms and the <Link href="/privacy" className="font-medium text-[#4F7D32] underline underline-offset-4">Privacy Policy</Link>. If you do not agree, do not use the checkout. The legal operator details and governing jurisdiction have not been supplied, so these terms need review and completion for the applicable countries before live commercial use.</p></InfoSection>
-      <InfoSection id="service" title="2. Marketplace and sample listings">
-        <p>GuestPost Pro provides a way to review guest-post options and submit campaign requirements. The current publisher catalog is illustrative sample data. Listing names, country, category, authority, traffic, prices, availability, publisher terms and turnaround estimates are not verified live offers and may not reflect a real publisher inventory.</p>
+      <InfoSection id="service" title="2. Marketplace listings">
+        <p>GuestPost Pro provides publisher options and a way to submit campaign requirements. Each listing displays its available website, country, category, authority, traffic estimate, price and expected turnaround details. Listings and availability can change, and placement terms are confirmed as an order is processed.</p>
         <p>Confirm the listing and terms with the service before relying on them. A listing is not a promise that a publisher will accept or publish a particular article.</p>
       </InfoSection>
       <InfoSection id="orders" title="3. Orders and requirements">
