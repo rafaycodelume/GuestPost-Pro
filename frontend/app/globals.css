@@ -60,6 +60,19 @@ select {
   -webkit-text-fill-color: #26351F;
 }
 
+.blog-primary-button,
+.blog-primary-button:visited,
+.blog-primary-button:hover,
+.blog-primary-button:focus-visible {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF;
+}
+.blog-primary-button *,
+.blog-primary-button:hover * {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor;
+}
+
 @keyframes slide-up {
   from { transform: translateY(110%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }

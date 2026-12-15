@@ -300,6 +300,13 @@ export function adminLogin(password: string) {
   });
 }
 
+export function adminBlogLogin(password: string) {
+  return request<{ token: string; expiresIn: number }>("/admin/blog-login", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+  });
+}
+
 export function adminListOrders(token: string, status: AdminStatus | "all" = "all") {
   return adminRequest<{ orders: AdminOrder[]; emailConfigured: boolean; orderNotificationConfigured: boolean }>(`/admin/orders?status=${status}`, token);
 }

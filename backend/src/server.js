@@ -40,7 +40,7 @@ import {
   verifyCustomerAccountEmail,
 } from "./store.js";
 import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendPasswordResetEmail, sendAdminContactInquiryEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
-import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
+import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken, isBlogAdminAuthConfigured, issueBlogAdminToken, verifyBlogAdminPassword, verifyBlogAdminToken } from "./admin-auth.js";
 import { createEmailVerificationToken, createPasswordResetToken, customerSessionLifetimeSeconds, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
 import { SITES } from "./sites.js";
 import {
@@ -387,6 +387,16 @@ function requireAdmin(req, res) {
   return true;
 }
 
+function requireBlogAdmin(req, res) {
+  const authorization = req.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!verifyBlogAdminToken(token)) {
+    res.status(401).json({ error: "Blog studio sign-in is required." });
+    return false;
+  }
+  return true;
+}
+
 function adminOrderResponse(record) {
   return {
     id: record.id,
@@ -604,8 +614,19 @@ app.post("/api/admin/login", (req, res) => {
   return res.json({ data: { token: issueAdminToken(), expiresIn: 8 * 60 * 60 } });
 });
 
+app.post("/api/admin/blog-login", (req, res) => {
+  const parsed = adminLoginSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter your blog studio password." });
+  if (!isBlogAdminAuthConfigured()) return res.status(503).json({ error: "Blog studio access is not configured. Set BLOG_ADMIN_PASSWORD and a separate BLOG_ADMIN_TOKEN_SECRET in the backend environment." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!rateLimitAllowed("blog-admin-login", ip, 8)) return res.status(429).json({ error: "Too many blog sign-in attempts. Try again in 15 minutes." });
+  if (!verifyBlogAdminPassword(parsed.data.password)) return res.status(401).json({ error: "The blog studio password is incorrect." });
+  clearRateLimit("blog-admin-login", ip);
+  return res.json({ data: { token: issueBlogAdminToken(), expiresIn: 8 * 60 * 60 } });
+});
+
 app.get("/api/admin/blogs", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireBlogAdmin(req, res)) return;
   try {
     const store = await getStore();
     const posts = (store.blogPosts ?? []).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
@@ -614,7 +635,7 @@ app.get("/api/admin/blogs", async (req, res) => {
 });
 
 app.post("/api/admin/blogs", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireBlogAdmin(req, res)) return;
   const parsed = blogPostSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Check the blog post fields." });
   try {
@@ -632,7 +653,7 @@ app.post("/api/admin/blogs", async (req, res) => {
 });
 
 app.patch("/api/admin/blogs/:id", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireBlogAdmin(req, res)) return;
   const id = z.string().uuid().safeParse(req.params.id);
   const parsed = blogPostSchema.safeParse(req.body);
   if (!id.success || !parsed.success) return res.status(400).json({ error: parsed.success ? "Invalid blog post." : parsed.error.issues[0]?.message ?? "Check the blog post fields." });
@@ -655,7 +676,7 @@ app.patch("/api/admin/blogs/:id", async (req, res) => {
 });
 
 app.delete("/api/admin/blogs/:id", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireBlogAdmin(req, res)) return;
   const id = z.string().uuid().safeParse(req.params.id);
   if (!id.success) return res.status(400).json({ error: "Invalid blog post." });
   try {
