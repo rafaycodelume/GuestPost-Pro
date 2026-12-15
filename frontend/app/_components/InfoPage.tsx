@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "./BrandMark";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
@@ -28,7 +29,7 @@ export function InfoPage({
       <header className="border-b border-[#E7E8D9] bg-white">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 text-base font-bold tracking-tight text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
-            GuestPost Pro <span className="h-2 w-2 rounded-full bg-[#F5B52E]" aria-hidden="true" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span> GuestPost Pro
           </Link>
           <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-[#E7E8D9] px-3.5 py-2 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={15} /> <span className="hidden sm:inline">Back to marketplace</span><span className="sm:hidden">Marketplace</span></Link>
         </div>

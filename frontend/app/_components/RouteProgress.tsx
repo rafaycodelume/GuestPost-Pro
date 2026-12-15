@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ClipboardList } from "lucide-react";
+import BrandMark from "./BrandMark";
 
 function RouteProgressIndicator() {
   const pathname = usePathname();
@@ -90,7 +90,7 @@ function RouteProgressIndicator() {
   return (
     <div className="route-progress-overlay" role="status" aria-live="polite" aria-label="Loading page">
       <div className="route-progress-card">
-        <span className="route-progress-mark"><ClipboardList size={21} /></span>
+        <span className="route-progress-mark"><BrandMark className="h-6 w-6" /></span>
         <span className="route-progress-name">GuestPost Pro</span>
         <span className="route-progress-spinner" aria-hidden="true" />
         <span className="route-progress-caption">Loading page…</span>

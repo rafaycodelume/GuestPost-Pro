@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { adminDashboard, adminListContactInquiries, adminListOrders, adminLogin, adminSendCompletionEmail, adminSendOrderNotificationEmail, adminUpdateOrder, type AdminDashboardData, type AdminDashboardPeriod, type AdminOrder, type AdminStatus, type ContactInquiry } from "@/lib/api";
+import BrandMark from "../_components/BrandMark";
 import { ArrowUpRight, BarChart3, Check, ClipboardList, Loader2, LogOut, Mail, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
@@ -274,7 +275,7 @@ export default function AdminOrdersPage() {
     return (
       <main className="min-h-screen bg-[#FFFDF7] px-4 py-12 text-[#26351F] sm:px-6">
         <section className="mx-auto max-w-[440px] rounded-3xl border border-[#E7E8D9] bg-white p-7 shadow-[0_18px_50px_rgba(38,53,31,0.07)] sm:p-9">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF8E8] text-[#4F7D32]"><ShieldCheck size={23} /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4F7D32] text-white"><BrandMark className="h-7 w-7" /></span>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#6D775F]">GuestPost Pro</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">Admin dashboard</h1>
           <p className="mt-2 text-sm leading-relaxed text-[#59624D]">Sign in to review business analytics, customer orders and website contact messages.</p>
@@ -305,8 +306,8 @@ export default function AdminOrdersPage() {
       <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4F7D32] text-white shadow-sm"><ClipboardList size={19} /></span>
-            <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D775F]">GuestPost Pro · Admin</p><h1 className="text-base font-semibold sm:text-lg">Dashboard</h1></div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4F7D32] text-white shadow-sm"><BrandMark className="h-6 w-6" /></span>
+            <div><p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D775F]"><BrandMark className="h-4 w-4 text-[#4F7D32]" /> GuestPost Pro · Admin</p><h1 className="text-base font-semibold sm:text-lg">Dashboard</h1></div>
           </div>
           <div className="flex items-center gap-2">
             <span className="mr-1 hidden items-center gap-1.5 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-xs font-medium text-[#3D6428] md:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#4F7D32]" /> Admin workspace</span>
@@ -462,7 +463,7 @@ export default function AdminOrdersPage() {
                     <div className="flex items-center justify-between gap-3 border-b border-[#E7E8D9] px-3.5 py-3"><div><h4 className="text-sm font-semibold text-[#26351F]">Live email preview</h4><p className="text-[11px] text-[#6D775F]">Order details fill in automatically</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#4F7D32]">Customer</span></div>
                     <div className="space-y-1.5 px-3.5 py-3 text-[11px] text-[#59624D]"><p className="break-all"><span className="font-semibold text-[#26351F]">To</span> · {selected.order.email}</p><p className="break-words"><span className="font-semibold text-[#26351F]">Subject</span> · Your GuestPost Pro order {selected.order.orderId} is complete</p></div>
                     <div className="mx-3.5 mb-3.5 rounded-xl border border-[#E7E8D9] bg-white p-4 text-xs leading-relaxed text-[#59624D] shadow-sm">
-                      <p className="font-bold tracking-tight text-[#26351F]">GuestPost <span className="text-[#4F7D32]">Pro</span><span className="text-[#F5B52E]"> ●</span></p>
+                      <p className="flex items-center gap-1.5 font-bold tracking-tight text-[#26351F]"><BrandMark className="h-4 w-4 text-[#4F7D32]" />GuestPost <span className="text-[#4F7D32]">Pro</span></p>
                       <h5 className="mt-5 text-base font-semibold leading-snug text-[#26351F]">Your order is complete</h5>
                       <p className="mt-3 text-[#26351F]">Hi {selected.order.fullName || "there"},</p>
                       <p className="mt-2 whitespace-pre-wrap">{completionPreviewMessage}</p>
