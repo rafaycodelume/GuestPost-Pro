@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import BrandMark from './_components/BrandMark';
+import BrandWordmark from './_components/BrandWordmark';
 import { beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
@@ -1024,7 +1025,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <header data-safe-area-sticky-top className="sticky z-40 border-b border-[#E7E8D9] bg-white/95 backdrop-blur" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
               <button onClick={() => { if (paidReceipt) { showToast('Your payment is saved. Submit the order requirements to finish.'); return; } setActiveOrderId(''); setPaymentClientSecret(''); setView('marketplace'); }} aria-label="Back to Marketplace" title="Back to Marketplace" className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-[#26351F] transition duration-200 ease-out hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={16} /><span className="hidden sm:inline">Back to Marketplace</span></button>
-              <span className="flex shrink-0 items-center gap-1.5 text-[16px] font-semibold tracking-[-0.02em] text-[#26351F] sm:gap-2 sm:text-[19px]"><span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span>GuestPost <span className="font-medium text-[#4F7D32]">Pro</span></span>
+              <span className="flex shrink-0 items-center gap-1.5 sm:gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span><BrandWordmark className="text-[16px] sm:text-[19px]" /></span>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E8] px-2.5 py-2 text-[12px] font-medium text-[#26351F] sm:gap-2 sm:px-3.5 sm:text-[13px]">Total <span className="font-semibold tabular-nums">${checkoutTotal}</span></span>
             </div>
           </header>
@@ -1263,8 +1264,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
               <a href="#home" className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span>
-                <span className="text-[19px] font-semibold tracking-[-0.02em] text-[#26351F]">GuestPost <span className="font-medium text-[#4F7D32]">Pro</span></span>
-                <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#FFD16A]" aria-hidden="true" />
+                <BrandWordmark className="text-[19px]" />
               </a>
               <nav className="hidden items-center gap-8 text-[14px] font-medium text-[#59624D] lg:flex" aria-label="Primary">
                 <a href="#home" className="text-[#26351F] transition duration-200 ease-out hover:text-[#26351F]">Home</a>
@@ -1642,7 +1642,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           </main>
           <footer className="border-t border-[#E7E8D9] bg-white">
             <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
-              <div className="col-span-2 md:col-span-1"><p className="flex items-center gap-2 text-[17px] font-semibold text-[#26351F]"><span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span>GuestPost Pro</p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">Compare guest-post publisher listings, prices and delivery estimates.</p></div>
+              <div className="col-span-2 md:col-span-1"><p className="flex items-center gap-2 text-[17px]"><span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#4F7D32] text-white"><BrandMark className="h-[19px] w-[19px]" /></span><BrandWordmark /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">Compare guest-post publisher listings, prices and delivery estimates.</p></div>
               <div><p className="text-sm font-medium text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Company</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/about" className="transition duration-200 ease-out hover:text-[#26351F]">About</Link></li><li><Link href="/contact" className="transition duration-200 ease-out hover:text-[#26351F]">Contact</Link></li></ul></div>
               <div><p className="text-sm font-medium text-[#26351F]">Policies</p><ul className="mt-3 space-y-2 text-sm text-[#59624D]"><li><Link href="/privacy" className="transition duration-200 ease-out hover:text-[#26351F]">Privacy Policy</Link></li><li><Link href="/terms" className="transition duration-200 ease-out hover:text-[#26351F]">Terms &amp; Conditions</Link></li><li><Link href="/disclaimer" className="transition duration-200 ease-out hover:text-[#26351F]">Disclaimer</Link></li></ul></div>
