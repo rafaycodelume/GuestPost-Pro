@@ -1567,16 +1567,21 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     </article>
                   ))}
                 </div>
-                <div className="mt-5 rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-5">
-                  <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.1em] text-[#6D775F]">Review profiles</p>
+                <div className="mt-5 rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7">
+                  <div className="mb-5 text-center"><p className="text-[17px] font-semibold text-[#26351F]">Read our public reviews</p><p className="mt-1 text-sm text-[#6D775F]">See feedback on the platforms you know</p></div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
-                      { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, mark: 'G', tone: 'text-[#4285F4]', markTone: 'bg-[#EDF4FF]', border: 'hover:border-[#4285F4]' },
-                      { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, mark: '★', tone: 'text-[#00B67A]', markTone: 'bg-[#E8F8F0]', border: 'hover:border-[#00B67A]' },
-                      { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, mark: 'C', tone: 'text-[#17313B]', markTone: 'bg-[#EAF0F2]', border: 'hover:border-[#17313B]' },
+                      { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', border: 'hover:border-[#4285F4]', color: 'text-[#4285F4]' },
+                      { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', border: 'hover:border-[#00B67A]', color: 'text-[#00B67A]' },
+                      { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, brand: 'clutch', border: 'hover:border-[#D94A26]', color: 'text-[#17313B]' },
                     ].map((platform) => {
-                      const content = <><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg font-bold ${platform.tone} ${platform.markTone}`}>{platform.mark}</span><span className="flex-1 text-sm font-semibold text-[#26351F]">{platform.name}</span><span className="text-xs font-medium text-[#6D775F]">Rating —</span>{platform.url && <ArrowUpRight size={15} className="text-[#6D775F]" />}</>;
-                      const className = `flex min-h-14 items-center gap-3 rounded-xl border border-[#E7E8D9] bg-white px-3 py-2.5 transition ${platform.border} ${platform.url ? 'hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
+                      const brand = platform.brand === 'google'
+                        ? <span className="text-[21px] font-semibold tracking-[-0.07em]" aria-label="Google"><span className="text-[#4285F4]">G</span><span className="text-[#EA4335]">o</span><span className="text-[#FBBC05]">o</span><span className="text-[#4285F4]">g</span><span className="text-[#34A853]">l</span><span className="text-[#EA4335]">e</span></span>
+                        : platform.brand === 'trustpilot'
+                          ? <span className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.04em] text-[#26351F]"><svg viewBox="0 0 24 24" className="h-6 w-6 text-[#00B67A]" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg>Trustpilot</span>
+                          : <span className="inline-flex items-center gap-0 text-[19px] font-bold tracking-[-0.06em] text-[#17313B]"><span className="text-[#D94A26]">C</span>lutch</span>;
+                      const content = <><span className="flex min-h-10 flex-1 items-center">{brand}</span><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#26351F]">Read reviews <ArrowUpRight size={14} className={platform.color} /></span></>;
+                      const className = `flex min-h-[76px] flex-col items-start justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-[#FCFDFB] px-4 py-3.5 transition duration-200 ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
                       return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a> : <div key={platform.name} aria-disabled="true" className={className}>{content}</div>;
                     })}
                   </div>
