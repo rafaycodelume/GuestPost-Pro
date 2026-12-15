@@ -1515,7 +1515,31 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[36px]">A clearer way to choose a publisher</h2>
                   <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Compare the details that matter, see your order total, and keep campaign progress together.</p>
                 </div>
-                <div className="mt-8 grid gap-4 md:grid-cols-3">
+                <div className="mt-8 grid gap-6 rounded-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7 lg:grid-cols-[0.9fr_0.9fr_1.5fr] lg:items-center">
+                  <div className="text-center lg:text-left">
+                    <p className="text-sm font-medium text-[#6D775F]">Overall rating</p>
+                    <p className="mt-1 text-5xl font-semibold tracking-[-0.04em] text-[#26351F]">—<span className="ml-1 text-2xl font-medium text-[#8A927E]">/5</span></p>
+                    <p className="mt-2 text-xs text-[#6D775F]">Google · Trustpilot · Clutch</p>
+                  </div>
+                  <div className="text-center lg:border-x lg:border-[#EEF0E8] lg:px-5">
+                    <p className="text-sm font-medium text-[#6D775F]">Customer rating</p>
+                    <div className="mt-2 text-3xl tracking-[0.12em] text-[#E2E6DD]" aria-label="No public rating connected yet">☆☆☆☆☆</div>
+                    <p className="mt-1 text-xs text-[#6D775F]">Ratings from public profiles</p>
+                  </div>
+                  <div>
+                    <p className="mb-3 text-sm font-semibold text-[#26351F]">Rating breakdown</p>
+                    <div className="space-y-2">
+                      {[5, 4, 3, 2, 1].map((stars) => (
+                        <div key={stars} className="grid grid-cols-[48px_1fr_24px] items-center gap-2 text-xs text-[#59624D]">
+                          <span>{stars} stars</span>
+                          <span className="h-2 overflow-hidden rounded-full bg-[#F0F2EE]"><span className="block h-full w-0 rounded-full bg-[#F5B52E]" /></span>
+                          <span className="text-right text-[#8A927E]">—</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-5 grid gap-4 md:grid-cols-3">
                   {[
                     { icon: Globe, title: 'Compare publisher details', description: 'Review DA, DR, country, estimated traffic, category and delivery time in one place.', mark: '01' },
                     { icon: BadgeCheck, title: 'Know the price upfront', description: 'See each placement price and review the order total before you continue to checkout.', mark: '02' },
