@@ -82,6 +82,36 @@ export type CustomerAccount = { id: string; email: string; fullName: string; ema
 
 export type ContactInquiry = { id: string; name: string; subject: string; email: string; message: string; notificationEmailSentAt?: string | null; notificationEmailError?: string; createdAt: string };
 
+export type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  focusKeyword: string;
+  author: string;
+  coverImage: string;
+  coverAlt: string;
+  metaTitle: string;
+  metaDescription: string;
+  status: "draft" | "published";
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string | null;
+};
+
+export type BlogPostInput = Omit<BlogPost, "id" | "createdAt" | "updatedAt" | "publishedAt">;
+
+export function listPublishedBlogs() {
+  return request<{ posts: BlogPost[] }>("/blogs");
+}
+
+export function getPublishedBlog(slug: string) {
+  return request<{ post: BlogPost }>(`/blogs/${encodeURIComponent(slug)}`);
+}
+
 export function submitContactInquiry(value: { name: string; subject: string; email: string; message: string; company?: string }) {
   return request<{ submitted: boolean; inquiryId: string; adminEmailConfigured: boolean; adminEmailSent: boolean; adminEmailError: string }>("/contact/inquiries", { method: "POST", body: JSON.stringify(value) });
 }
@@ -280,6 +310,21 @@ export function adminDashboard(token: string, period: AdminDashboardPeriod) {
 
 export function adminListContactInquiries(token: string) {
   return adminRequest<{ inquiries: ContactInquiry[] }>("/admin/contact-inquiries", token);
+}
+
+export function adminListBlogs(token: string) {
+  return adminRequest<{ posts: BlogPost[] }>("/admin/blogs", token);
+}
+
+export function adminSaveBlog(token: string, input: BlogPostInput, id?: string) {
+  return adminRequest<{ post: BlogPost }>(id ? `/admin/blogs/${encodeURIComponent(id)}` : "/admin/blogs", token, {
+    method: id ? "PATCH" : "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function adminDeleteBlog(token: string, id: string) {
+  return adminRequest<{ deleted: boolean }>(`/admin/blogs/${encodeURIComponent(id)}`, token, { method: "DELETE" });
 }
 
 export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string, links: string[]) {

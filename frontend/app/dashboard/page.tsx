@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { adminDashboard, adminListContactInquiries, adminListOrders, adminLogin, adminSendCompletionEmail, adminSendOrderNotificationEmail, adminUpdateOrder, type AdminDashboardData, type AdminDashboardPeriod, type AdminOrder, type AdminStatus, type ContactInquiry } from "@/lib/api";
 import BrandWordmark from "../_components/BrandWordmark";
-import { ArrowLeft, ArrowUpRight, BarChart3, Check, ClipboardList, Loader2, LogOut, Mail, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BarChart3, BookOpenText, Check, ClipboardList, Loader2, LogOut, Mail, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, Users, Wallet, X } from "lucide-react";
 
 const statuses: Array<{ value: AdminStatus | "all"; label: string }> = [
   { value: "pending", label: "Pending" },
@@ -311,6 +311,7 @@ export default function AdminOrdersPage() {
           </div>
           <div className="flex items-center gap-2">
             <Link href="/" aria-label="Back to home" title="Back to home" className={secondaryClass}><ArrowLeft size={15} /><span className="hidden sm:inline">Home</span></Link>
+            <Link href="/dashboard/blogs" aria-label="Blog studio" title="Blog studio" className={secondaryClass}><BookOpenText size={15} /><span className="hidden sm:inline">Blog studio</span></Link>
             <span className="mr-1 hidden items-center gap-1.5 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-xs font-medium text-[#3D6428] md:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#4F7D32]" /> Admin workspace</span>
             <button type="button" onClick={refreshOrders} disabled={loading} aria-label="Refresh orders" className={secondaryClass}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /><span className="hidden sm:inline">Refresh</span></button>
             <button type="button" onClick={signOut} className={secondaryClass}><LogOut size={15} /><span className="hidden sm:inline">Sign out</span></button>

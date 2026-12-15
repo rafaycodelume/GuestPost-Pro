@@ -1,15 +1,27 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo";
+import { fetchPublishedBlogs } from "@/lib/blogs";
 
 const publicPaths = ["/", "/about", "/contact", "/privacy", "/terms", "/disclaimer"];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   if (!siteUrl) return [];
 
-  return publicPaths.map((path) => ({
+  const staticEntries: MetadataRoute.Sitemap = publicPaths.map((path) => ({
     url: new URL(path, siteUrl).toString(),
     changeFrequency: path === "/" ? "daily" : "monthly",
     priority: path === "/" ? 1 : path === "/about" || path === "/contact" ? 0.6 : 0.3,
   }));
+  const blogPosts = await fetchPublishedBlogs();
+  return [
+    ...staticEntries,
+    { url: new URL("/blogs", siteUrl).toString(), changeFrequency: "weekly" as const, priority: 0.7 },
+    ...blogPosts.map((post) => ({
+      url: new URL(`/blogs/${post.slug}`, siteUrl).toString(),
+      lastModified: post.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
 }

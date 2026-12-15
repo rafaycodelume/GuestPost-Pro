@@ -21,10 +21,11 @@ async function readJsonStore() {
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       users: Array.isArray(parsed.users) ? parsed.users : [],
       inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
+      blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : [],
     };
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return { selections: [], orders: [], users: [], inquiries: [] };
+    return { selections: [], orders: [], users: [], inquiries: [], blogPosts: [] };
   }
 }
 
@@ -92,6 +93,14 @@ export async function initializeStore() {
         notification_email_error TEXT NOT NULL DEFAULT '',
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      CREATE TABLE IF NOT EXISTS blog_posts (
+        id UUID PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        value JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS blog_posts_published_idx ON blog_posts ((value->>'status'), (value->>'publishedAt') DESC);
       ALTER TABLE contact_inquiries ADD COLUMN IF NOT EXISTS notification_email_sent_at TIMESTAMPTZ;
       ALTER TABLE contact_inquiries ADD COLUMN IF NOT EXISTS notification_email_error TEXT NOT NULL DEFAULT '';
       ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS password_reset_token_hash TEXT;
@@ -120,9 +129,10 @@ export async function initializeStore() {
 }
 
 async function readPostgresStore(client = pool) {
-  const [selections, orders] = await Promise.all([
+  const [selections, orders, blogPosts] = await Promise.all([
     client.query("SELECT id, owner_id, value FROM marketplace_selections ORDER BY created_at"),
     client.query("SELECT id, owner_id, idempotency_key, value, payment, fulfillment_status, completion_message, completed_at, completion_email_sent_at, completion_links, created_at FROM marketplace_orders ORDER BY created_at"),
+    client.query("SELECT id, slug, value FROM blog_posts ORDER BY created_at"),
   ]);
   return {
     selections: selections.rows.map((row) => ({ id: row.id, ownerId: row.owner_id, value: row.value })),
@@ -139,6 +149,7 @@ async function readPostgresStore(client = pool) {
       completionLinks: row.completion_links ?? [],
       createdAt: row.created_at.toISOString(),
     })),
+    blogPosts: blogPosts.rows.map((row) => ({ id: row.id, slug: row.slug, ...row.value })),
   };
 }
 
@@ -180,8 +191,10 @@ async function transaction(work) {
 async function writePostgresStore(client, store) {
   const selectionIds = store.selections.map((record) => record.id);
   const orderIds = store.orders.map((record) => record.id);
+  const blogPostIds = (store.blogPosts ?? []).map((record) => record.id);
   await client.query("DELETE FROM marketplace_selections WHERE NOT (id = ANY($1::uuid[]))", [selectionIds]);
   await client.query("DELETE FROM marketplace_orders WHERE NOT (id = ANY($1::uuid[]))", [orderIds]);
+  await client.query("DELETE FROM blog_posts WHERE NOT (id = ANY($1::uuid[]))", [blogPostIds]);
 
   for (const record of store.selections) {
     await client.query(`
@@ -217,11 +230,20 @@ async function writePostgresStore(client, store) {
         OR marketplace_orders.completion_links IS DISTINCT FROM EXCLUDED.completion_links
     `, [record.id, record.ownerId, record.idempotencyKey ?? randomUUID(), JSON.stringify(record.value), record.payment == null ? null : JSON.stringify(record.payment), record.fulfillmentStatus ?? "pending", record.completionMessage ?? "", record.completedAt ?? null, record.completionEmailSentAt ?? null, JSON.stringify(record.completionLinks ?? []), record.createdAt ?? new Date().toISOString()]);
   }
+  for (const post of store.blogPosts ?? []) {
+    const { id, slug, ...value } = post;
+    await client.query(`
+      INSERT INTO blog_posts (id, slug, value, created_at, updated_at)
+      VALUES ($1, $2, $3::jsonb, $4, $5)
+      ON CONFLICT (id) DO UPDATE SET slug = EXCLUDED.slug, value = EXCLUDED.value, updated_at = EXCLUDED.updated_at
+      WHERE blog_posts.slug IS DISTINCT FROM EXCLUDED.slug OR blog_posts.value IS DISTINCT FROM EXCLUDED.value
+    `, [id, slug, JSON.stringify(value), post.createdAt ?? new Date().toISOString(), post.updatedAt ?? new Date().toISOString()]);
+  }
 }
 
 async function importLocalJsonIfDatabaseEmpty() {
   const legacy = await readJsonStore();
-  if (!legacy.selections.length && !legacy.orders.length) return;
+  if (!legacy.selections.length && !legacy.orders.length && !legacy.blogPosts?.length) return;
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -229,9 +251,10 @@ async function importLocalJsonIfDatabaseEmpty() {
     const result = await client.query(`
       SELECT
         (SELECT count(*) FROM marketplace_selections) AS selections,
-        (SELECT count(*) FROM marketplace_orders) AS orders
+        (SELECT count(*) FROM marketplace_orders) AS orders,
+        (SELECT count(*) FROM blog_posts) AS blog_posts
     `);
-    if (Number(result.rows[0].selections) || Number(result.rows[0].orders)) {
+    if (Number(result.rows[0].selections) || Number(result.rows[0].orders) || Number(result.rows[0].blog_posts)) {
       await client.query("COMMIT");
       return;
     }

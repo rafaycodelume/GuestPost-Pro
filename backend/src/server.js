@@ -15,6 +15,7 @@ import {
   getOwnerOrderByOrderId,
   getAdminOrderById,
   getAdminDashboardAnalytics,
+  getStore,
   getCustomerAccountByEmail,
   getCustomerAccountById,
   initializeStore,
@@ -35,6 +36,7 @@ import {
   updateContactInquiryNotification,
   updateOrderPaymentReference,
   updateOwnerOrderRequirements,
+  updateStore,
   verifyCustomerAccountEmail,
 } from "./store.js";
 import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendPasswordResetEmail, sendAdminContactInquiryEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
@@ -268,6 +270,45 @@ const sitesByDomain = new Map(SITES.map((site) => [site.domain.toLowerCase(), si
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "guestpost-pro-api" });
+});
+
+const blogPostSchema = z.object({
+  title: z.string().trim().min(3).max(180),
+  slug: z.string().trim().min(3).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a lowercase, hyphen-separated slug."),
+  excerpt: z.string().trim().max(320).default(""),
+  content: z.string().trim().max(100_000),
+  category: z.string().trim().max(80).default("Guides"),
+  tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+  focusKeyword: z.string().trim().max(100).default(""),
+  author: z.string().trim().min(2).max(80).default("GuestPost Pro"),
+  coverImage: z.string().trim().max(2048).default("").refine((value) => !value || isHttpUrl(value), "Cover image must use an http or https URL."),
+  coverAlt: z.string().trim().max(300).default(""),
+  metaTitle: z.string().trim().max(70).default(""),
+  metaDescription: z.string().trim().max(200).default(""),
+  status: z.enum(["draft", "published"]).default("draft"),
+}).superRefine((value, context) => {
+  if (value.status === "published" && value.content.length < 30) {
+    context.addIssue({ code: "custom", path: ["content"], message: "Add at least 30 characters before publishing." });
+  }
+});
+const publicBlogPost = (post) => ({ ...post });
+
+app.get("/api/blogs", async (_req, res) => {
+  try {
+    const store = await getStore();
+    const posts = (store.blogPosts ?? []).filter((post) => post.status === "published")
+      .sort((a, b) => new Date(b.publishedAt ?? b.updatedAt).getTime() - new Date(a.publishedAt ?? a.updatedAt).getTime());
+    return res.json({ data: { posts: posts.map(publicBlogPost) } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.get("/api/blogs/:slug", async (req, res) => {
+  try {
+    const store = await getStore();
+    const post = (store.blogPosts ?? []).find((item) => item.slug === req.params.slug && item.status === "published");
+    if (!post) return res.status(404).json({ error: "Blog post not found." });
+    return res.json({ data: { post: publicBlogPost(post) } });
+  } catch (error) { return sendError(res, error); }
 });
 
 app.get("/api/payments/config", (_req, res) => res.json({ data: getPaymentConfig() }));
@@ -561,6 +602,73 @@ app.post("/api/admin/login", (req, res) => {
   if (!verifyAdminPassword(parsed.data.password)) return res.status(401).json({ error: "The admin password is incorrect." });
   clearRateLimit("admin-login", ip);
   return res.json({ data: { token: issueAdminToken(), expiresIn: 8 * 60 * 60 } });
+});
+
+app.get("/api/admin/blogs", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const store = await getStore();
+    const posts = (store.blogPosts ?? []).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    return res.json({ data: { posts } });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.post("/api/admin/blogs", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const parsed = blogPostSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Check the blog post fields." });
+  try {
+    const now = new Date().toISOString();
+    const post = { id: randomUUID(), ...parsed.data, createdAt: now, updatedAt: now, publishedAt: parsed.data.status === "published" ? now : null };
+    const result = await updateStore((store) => {
+      store.blogPosts ??= [];
+      if (store.blogPosts.some((item) => item.slug === post.slug)) return { conflict: true };
+      store.blogPosts.push(post);
+      return { post };
+    });
+    if (result.conflict) return res.status(409).json({ error: "That blog URL is already in use. Choose another slug." });
+    return res.status(201).json({ data: result });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.patch("/api/admin/blogs/:id", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const id = z.string().uuid().safeParse(req.params.id);
+  const parsed = blogPostSchema.safeParse(req.body);
+  if (!id.success || !parsed.success) return res.status(400).json({ error: parsed.success ? "Invalid blog post." : parsed.error.issues[0]?.message ?? "Check the blog post fields." });
+  try {
+    const now = new Date().toISOString();
+    const result = await updateStore((store) => {
+      store.blogPosts ??= [];
+      const index = store.blogPosts.findIndex((item) => item.id === id.data);
+      if (index < 0) return { missing: true };
+      if (store.blogPosts.some((item) => item.id !== id.data && item.slug === parsed.data.slug)) return { conflict: true };
+      const old = store.blogPosts[index];
+      const post = { ...old, ...parsed.data, updatedAt: now, publishedAt: parsed.data.status === "published" ? (old.publishedAt ?? now) : old.publishedAt ?? null };
+      store.blogPosts[index] = post;
+      return { post };
+    });
+    if (result.missing) return res.status(404).json({ error: "Blog post not found." });
+    if (result.conflict) return res.status(409).json({ error: "That blog URL is already in use. Choose another slug." });
+    return res.json({ data: result });
+  } catch (error) { return sendError(res, error); }
+});
+
+app.delete("/api/admin/blogs/:id", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const id = z.string().uuid().safeParse(req.params.id);
+  if (!id.success) return res.status(400).json({ error: "Invalid blog post." });
+  try {
+    const result = await updateStore((store) => {
+      store.blogPosts ??= [];
+      const index = store.blogPosts.findIndex((item) => item.id === id.data);
+      if (index < 0) return false;
+      store.blogPosts.splice(index, 1);
+      return true;
+    });
+    if (!result) return res.status(404).json({ error: "Blog post not found." });
+    return res.json({ data: { deleted: true } });
+  } catch (error) { return sendError(res, error); }
 });
 
 app.get("/api/admin/orders", async (req, res) => {
