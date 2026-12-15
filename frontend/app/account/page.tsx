@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, CheckCircle2, ChevronRight, CircleCheck, CircleX, ClipboardList, Clock3, Eye, EyeOff, Loader2, LogOut, RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
-import { getCustomerAccount, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, requestCustomerPasswordReset, type AdminOrder, type CustomerAccount } from "@/lib/api";
+import { clearStoredCustomerToken, getCustomerAccount, getStoredCustomerToken, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, requestCustomerPasswordReset, setStoredCustomerToken, type AdminOrder, type CustomerAccount } from "@/lib/api";
 
-const TOKEN_KEY = "guestpost-pro.user-token";
 const inputClass = "w-full rounded-xl border border-[#E7E8D9] bg-white px-4 py-3 text-sm text-[#26351F] outline-none focus:border-[#4F7D32] focus:ring-2 focus:ring-[#EDF6E7]";
 const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3D6428] disabled:opacity-60";
 const secondaryClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-4 py-2 text-sm font-medium text-[#26351F] hover:border-[#4F7D32]";
@@ -53,14 +52,14 @@ export default function CustomerAccountPage() {
   useEffect(() => {
     const returnToCheckout = new URLSearchParams(window.location.search).get("returnTo") === "checkout";
     if (returnToCheckout) setNotice("Sign in or create an account to continue checkout. Verify your email first; you’ll return to your saved cart afterward.");
-    if (!sessionStorage.getItem(TOKEN_KEY)) { setLoading(false); return; }
+    if (!getStoredCustomerToken()) { setLoading(false); return; }
     let cancelled = false;
     Promise.all([getCustomerAccount(), listCustomerOrders()]).then(([profile, result]) => {
       if (cancelled) return;
       setAccount(profile.user); setOrders(result.orders); setSelectedId(result.orders[0]?.id ?? "");
     }).catch(() => {
       if (cancelled) return;
-      sessionStorage.removeItem(TOKEN_KEY); setError("Your sign-in expired. Please sign in again.");
+      clearStoredCustomerToken(); setError("Your sign-in expired. Please sign in again.");
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
@@ -101,7 +100,7 @@ export default function CustomerAccountPage() {
         setNotice(result.message); setVerificationSent(true);
       } else {
         const result = await loginCustomer(email, password);
-        sessionStorage.setItem(TOKEN_KEY, result.token);
+        setStoredCustomerToken(result.token);
         if (new URLSearchParams(window.location.search).get("returnTo") === "checkout") {
           window.location.assign("/?checkout=1");
           return;
@@ -130,7 +129,7 @@ export default function CustomerAccountPage() {
   }
 
   function signOut() {
-    sessionStorage.removeItem(TOKEN_KEY); setAccount(null); setOrders([]); setSelectedId(""); setMode("login"); setNotice("You have signed out.");
+    clearStoredCustomerToken(); setAccount(null); setOrders([]); setSelectedId(""); setMode("login"); setNotice("You have signed out.");
   }
 
   if (loading) return <main className="flex min-h-screen items-center justify-center bg-[#F7F8F3] text-sm text-[#59624D]"><Loader2 size={20} className="mr-2 animate-spin" /> Loading account…</main>;

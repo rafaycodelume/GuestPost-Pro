@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 
 const scrypt = promisify(scryptCallback);
 const passwordKeyLength = 64;
-const tokenLifetimeSeconds = 60 * 60 * 24;
+export const customerSessionLifetimeSeconds = 60 * 60 * 24 * 90;
 
 export function isUserAuthConfigured() {
   return typeof process.env.USER_AUTH_SECRET === "string" && process.env.USER_AUTH_SECRET.length >= 32;
@@ -43,7 +43,7 @@ export function hashOpaqueToken(token) {
 
 export function issueUserToken(userId) {
   if (!isUserAuthConfigured()) throw new Error("USER_AUTH_SECRET must contain at least 32 characters.");
-  const payload = Buffer.from(JSON.stringify({ sub: userId, aud: "customer", exp: Math.floor(Date.now() / 1000) + tokenLifetimeSeconds })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ sub: userId, aud: "customer", exp: Math.floor(Date.now() / 1000) + customerSessionLifetimeSeconds })).toString("base64url");
   const signature = createHmac("sha256", process.env.USER_AUTH_SECRET).update(payload).digest("base64url");
   return `${payload}.${signature}`;
 }

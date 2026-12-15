@@ -1,4 +1,27 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
+const CUSTOMER_TOKEN_KEY = "guestpost-pro.user-token";
+
+export function getStoredCustomerToken() {
+  if (typeof window === "undefined") return null;
+  const stored = window.localStorage.getItem(CUSTOMER_TOKEN_KEY);
+  if (stored) return stored;
+  const legacy = window.sessionStorage.getItem(CUSTOMER_TOKEN_KEY);
+  if (legacy) {
+    window.localStorage.setItem(CUSTOMER_TOKEN_KEY, legacy);
+    window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
+  }
+  return legacy;
+}
+
+export function setStoredCustomerToken(token: string) {
+  window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
+  window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
+}
+
+export function clearStoredCustomerToken() {
+  window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+  window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
+}
 
 function getSessionId() {
   const existing = localStorage.getItem("guestpost-pro.session");
@@ -9,7 +32,7 @@ function getSessionId() {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const userToken = typeof window === "undefined" ? null : window.sessionStorage.getItem("guestpost-pro.user-token");
+  const userToken = getStoredCustomerToken();
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { "content-type": "application/json", "x-session-id": getSessionId(), ...(userToken ? { authorization: `Bearer ${userToken}` } : {}), ...init?.headers },
@@ -67,7 +90,7 @@ export function resetCustomerPassword(token: string, password: string) {
 }
 
 export function verifyCustomerEmail(token: string) {
-  return request<{ user: CustomerAccount; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
+  return request<{ token: string; expiresIn: number; user: CustomerAccount; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
 }
 
 export function getCustomerAccount() {

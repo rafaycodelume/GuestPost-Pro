@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, CircleAlert, Loader2 } from "lucide-react";
-import { verifyCustomerEmail } from "@/lib/api";
+import { setStoredCustomerToken, verifyCustomerEmail } from "@/lib/api";
 
 export default function VerifyEmailPage() {
   const verificationStarted = useRef(false);
@@ -19,8 +19,10 @@ export default function VerifyEmailPage() {
     setReturnToCheckout(params.get("returnTo") === "checkout");
     if (!token) { setState("error"); setMessage("This verification link is incomplete. Request a new link from your account page."); return; }
     verifyCustomerEmail(token).then((result) => {
+      setStoredCustomerToken(result.token);
       setState("verified"); setMessage(result.message);
       window.history.replaceState(null, "", "/verify-email");
+      window.location.replace(params.get("returnTo") === "checkout" ? "/?checkout=1" : "/account?verified=1");
     }).catch((reason: unknown) => {
       setState("error"); setMessage(reason instanceof Error ? reason.message : "This verification link is invalid or expired.");
     });

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { beginCheckout, capturePayPalPayment, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
+import { beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
@@ -374,14 +374,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         if (draft.payment === 'Stripe' || draft.payment === 'PayPal') setPayment(draft.payment);
         if (typeof draft.agree === 'boolean') setAgree(draft.agree);
         if (draft.view === 'checkout' && [1, 2, 3].includes(draft.step)) {
-          if (sessionStorage.getItem('guestpost-pro.user-token')) { setView('checkout'); setStep(draft.step); }
+          if (getStoredCustomerToken()) { setView('checkout'); setStep(draft.step); }
           else window.location.replace('/account?returnTo=checkout');
         }
         if (draft.activeOrderId) setActiveOrderId(draft.activeOrderId);
         if (draft.paidReceipt) setPaidReceipt(draft.paidReceipt);
       }
     } catch { localStorage.removeItem('guestpost-pro.checkout-draft'); }
-    if (checkoutRequested && sessionStorage.getItem('guestpost-pro.user-token')) { setView('checkout'); setStep(1); }
+    if (checkoutRequested && getStoredCustomerToken()) { setView('checkout'); setStep(1); }
     setDraftLoaded(true);
   }, []);
 
@@ -392,14 +392,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   useEffect(() => {
     if (!draftLoaded) return;
-    if (!sessionStorage.getItem('guestpost-pro.user-token')) { setCustomerSignedIn(false); return; }
+    if (!getStoredCustomerToken()) { setCustomerSignedIn(false); return; }
     getCustomerAccount().then(({ user }) => {
       setCustomerSignedIn(true);
       setCheckoutAccount(user);
       setDetails((current) => ({ ...current, fullName: current.fullName || user.fullName, email: user.email }));
     }).catch(() => {
       setCustomerSignedIn(false);
-      sessionStorage.removeItem('guestpost-pro.user-token');
+      clearStoredCustomerToken();
       window.location.replace('/account?returnTo=checkout');
     });
   }, [draftLoaded]);
@@ -716,7 +716,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   function openCheckout() {
     if (!hasOrderItems) return;
     setDrawerOpen(false);
-    if (!sessionStorage.getItem('guestpost-pro.user-token')) {
+    if (!getStoredCustomerToken()) {
       window.location.assign('/account?returnTo=checkout');
       return;
     }
@@ -796,7 +796,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }
 
   async function placeOrder() {
-    if (!sessionStorage.getItem('guestpost-pro.user-token')) { window.location.assign('/account?returnTo=checkout'); return; }
+    if (!getStoredCustomerToken()) { window.location.assign('/account?returnTo=checkout'); return; }
     if (!articleChoice) { setArticleErrors({ choice: 'Choose article writing or provide your own article before payment.' }); return; }
     if (articleChoice === 'need' && !needWriting) { setArticleErrors({ writing: 'Choose the article writing option before payment.' }); return; }
     if (!agree) { setAgreeError('Please agree to the terms to place your order.'); return; }

@@ -39,7 +39,7 @@ import {
 } from "./store.js";
 import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendPasswordResetEmail, sendAdminContactInquiryEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
 import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
-import { createEmailVerificationToken, createPasswordResetToken, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
+import { createEmailVerificationToken, createPasswordResetToken, customerSessionLifetimeSeconds, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
 import { SITES } from "./sites.js";
 import {
   amountMinor,
@@ -507,7 +507,7 @@ app.post("/api/auth/verify-email", async (req, res) => {
     await linkVerifiedGuestOrders(user.id, user.email);
     const guestSession = sessionSchema.safeParse(req.get("x-session-id"));
     if (guestSession.success) await moveGuestSelectionsToAccount(guestSession.data, user.id);
-    return res.json({ data: { user: publicCustomer(user), message: "Email verified. Sign in to view your orders." } });
+    return res.json({ data: { token: issueUserToken(user.id), expiresIn: customerSessionLifetimeSeconds, user: publicCustomer(user), message: "Email verified. You are now signed in." } });
   } catch (error) { return sendError(res, error); }
 });
 
@@ -524,7 +524,7 @@ app.post("/api/auth/login", async (req, res) => {
     const guestSession = sessionSchema.safeParse(req.get("x-session-id"));
     if (guestSession.success) await moveGuestSelectionsToAccount(guestSession.data, user.id);
     await linkVerifiedGuestOrders(user.id, user.email);
-    return res.json({ data: { token: issueUserToken(user.id), expiresIn: 60 * 60 * 24, user: publicCustomer(user) } });
+    return res.json({ data: { token: issueUserToken(user.id), expiresIn: customerSessionLifetimeSeconds, user: publicCustomer(user) } });
   } catch (error) { return sendError(res, error); }
 });
 
