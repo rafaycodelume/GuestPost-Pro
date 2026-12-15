@@ -26,6 +26,13 @@ function RouteProgressIndicator() {
 
     const start = (destination: string) => {
       clearTimers();
+      // The account screen has its own auth-aware loader; avoid stacking both.
+      if (destination.split("?")[0] === "/account") {
+        expectedRouteRef.current = null;
+        visibleRef.current = false;
+        setVisible(false);
+        return;
+      }
       expectedRouteRef.current = destination;
       startedAtRef.current = Date.now();
       showTimerRef.current = setTimeout(() => {
