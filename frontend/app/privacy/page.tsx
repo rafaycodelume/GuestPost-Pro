@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       </InfoSection>
       <InfoSection id="sharing" title="Who may receive information">
         <p>Information is shared only as needed to run the service: Stripe or PayPal handles payment details and confirmation; the hosting, database and email providers configured for the service store or deliver website, order and email data; and a selected publisher may receive the campaign information needed to carry out a placement. Providers may process information in the countries where their systems operate.</p>
-        <p>The site loads fonts from Google Fonts. Your browser may make a request to Google to retrieve those font files. If advertising measurement is enabled after your consent, Google may process advertising event and device information under its own terms.</p>
+        <p>The site's bundled fonts are served as part of the website. If advertising measurement is enabled after your consent, Google may process advertising event and device information under its own terms.</p>
       </InfoSection>
       <InfoSection id="retention" title="How long we keep information">
         <p>Order information is kept while needed to process and support the order, maintain payment and fulfilment records, resolve disputes, and meet applicable legal or accounting requirements. There is currently no automated fixed deletion schedule for order records. Browser-local checkout data remains until it is removed by the customer or browser storage is cleared.</p>
