@@ -1636,7 +1636,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         </div>
       )}
 
-      <div className={`fixed right-4 z-[45] sm:right-6 ${view === 'marketplace' && hasOrderItems ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'}`}>
+      <div className={`fixed right-4 z-[45] sm:right-6 ${view === 'marketplace' && hasOrderItems ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] xl:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'}`}>
         {contactOpen && (
           <section id="support-contact-panel" className="animate-fade-in absolute bottom-14 right-0 max-h-[min(38rem,calc(100dvh-6rem))] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-[#E7E8D9] bg-white p-4 shadow-[0_12px_36px_rgba(38,53,31,0.16)]" aria-label="Contact support">
             {contactMode === 'email' ? <>
