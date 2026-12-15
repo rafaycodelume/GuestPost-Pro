@@ -1325,8 +1325,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </form>
                 <p className="mt-2 max-w-[620px] pl-3 text-xs text-[#6D775F]">Search matches website domains. Use marketplace filters for country, category, DA/DR and traffic.</p>
                 <ul className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
-                  {['DA & DR shown separately', 'Estimated traffic', 'Delivery ranges', 'Price per link'].map((t) => (
-                    <li key={t} className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[#E7E8D9] bg-white px-2 py-2 text-[11px] leading-tight text-[#59624D] sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13px] sm:leading-normal"><Check size={13} className="shrink-0 text-[#4F7D32]" /><span>{t}</span></li>
+                  {['DA & DR separate', 'Traffic estimates', 'Delivery times', 'Price per link'].map((t) => (
+                    <li key={t} className="inline-flex min-h-8 w-full min-w-0 items-center gap-1 rounded-xl border border-[#E7E8D9] bg-white px-2 py-1.5 text-[9px] leading-none text-[#59624D] sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13px] sm:leading-normal"><Check size={12} className="shrink-0 text-[#4F7D32]" /><span className="whitespace-nowrap">{t}</span></li>
                   ))}
                 </ul>
                 <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6 lg:gap-x-0">
@@ -1357,14 +1357,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
                 <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
               </div>
-              <article className={`mt-6 rounded-3xl border p-4 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
+              <article className={`mt-6 rounded-3xl border p-3 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-3">
                     <input type="checkbox" checked={packageQuantity > 0} onChange={(event) => setPackageQuantity(event.target.checked ? 1 : 0)} className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-[#4F7D32]" aria-label="Add guest posting package" />
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg font-semibold text-[#26351F]">Guest Posting <span className="font-medium">({packageNiche} · {packageAuthorityTier})</span></h3>
-                        <span className="rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D]">{packageAuthorityTier}</span>
+                      <div className="flex min-w-0 flex-nowrap items-center gap-1.5 sm:gap-2">
+                        <h3 className="whitespace-nowrap text-[13px] font-semibold text-[#26351F] sm:text-lg">Guest Posting <span className="hidden font-medium sm:inline">({packageNiche} · {packageAuthorityTier})</span></h3>
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[#F2F4EE] px-2 py-1 text-[9px] font-medium text-[#59624D] sm:px-2.5 sm:py-1 sm:text-xs">{packageAuthorityTier}</span>
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Base rate is $70/link before niche, country and traffic adjustments. Each DA/DR tier adds 20%.</p>
                     </div>
