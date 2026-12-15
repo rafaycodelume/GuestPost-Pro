@@ -32,6 +32,11 @@ export function createEmailVerificationToken() {
   return { token, tokenHash: hashOpaqueToken(token), expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString() };
 }
 
+export function createPasswordResetToken() {
+  const token = randomBytes(32).toString("base64url");
+  return { token, tokenHash: hashOpaqueToken(token), expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString() };
+}
+
 export function hashOpaqueToken(token) {
   return createHash("sha256").update(token).digest("hex");
 }

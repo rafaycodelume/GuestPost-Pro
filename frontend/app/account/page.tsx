@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, CheckCircle2, ChevronRight, CircleCheck, CircleX, ClipboardList, Clock3, Loader2, LogOut, RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
-import { getCustomerAccount, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, type AdminOrder, type CustomerAccount } from "@/lib/api";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, CheckCircle2, ChevronRight, CircleCheck, CircleX, ClipboardList, Clock3, Eye, EyeOff, Loader2, LogOut, RefreshCw, Search, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
+import { getCustomerAccount, listCustomerOrders, loginCustomer, registerCustomer, resendCustomerVerification, requestCustomerPasswordReset, type AdminOrder, type CustomerAccount } from "@/lib/api";
 
 const TOKEN_KEY = "guestpost-pro.user-token";
 const inputClass = "w-full rounded-xl border border-[#E7E8D9] bg-white px-4 py-3 text-sm text-[#26351F] outline-none focus:border-[#4F7D32] focus:ring-2 focus:ring-[#EDF6E7]";
@@ -37,6 +37,8 @@ export default function CustomerAccountPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotPassword, setForgotPassword] = useState(false);
   const [account, setAccount] = useState<CustomerAccount | null>(null);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -111,6 +113,15 @@ export default function CustomerAccountPage() {
     finally { setBusy(false); }
   }
 
+  async function requestPasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await requestCustomerPasswordReset(email);
+      setNotice(result.message);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Password reset could not be requested."); }
+    finally { setBusy(false); }
+  }
+
   async function resendVerification() {
     setBusy(true); setError("");
     try { const result = await resendCustomerVerification(email); setNotice(result.message); setVerificationSent(true); }
@@ -129,19 +140,20 @@ export default function CustomerAccountPage() {
       <div className="mx-auto max-w-[1040px]"><Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={16} /> Back to marketplace</Link>
         <div className="mt-7 grid overflow-hidden rounded-[28px] border border-[#E7E8D9] bg-white shadow-[0_18px_55px_rgba(38,53,31,0.07)] md:grid-cols-[0.9fr_1.1fr]">
           <section className="bg-[#4F7D32] p-7 text-white sm:p-10"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><ShieldCheck size={24} /></span><p className="mt-7 text-xs font-semibold uppercase tracking-[0.16em] text-white/75">GuestPost Pro</p><h1 className="mt-3 text-3xl font-semibold leading-tight">Your campaigns, all in one place.</h1><p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85">Follow order progress, check publication details and open completed work.</p><p className="mt-8 hidden rounded-2xl border border-white/20 bg-white/10 p-4 text-sm leading-relaxed text-white/90 md:block"><CheckCircle2 size={16} className="mb-2" /> Verified accounts can link matching paid guest orders from your checkout email.</p></section>
-          <section className="p-6 sm:p-10"><div className="flex gap-2 rounded-full bg-[#F7F8F3] p-1">
-            {(["login", "register"] as const).map((item) => <button key={item} type="button" onClick={() => { setMode(item); setError(""); setNotice(""); setVerificationSent(false); }} className={"flex-1 rounded-full px-4 py-2.5 text-sm font-semibold transition " + (mode === item ? "bg-white text-[#26351F] shadow-sm" : "text-[#6D775F]")}>{item === "login" ? "Sign in" : "Create account"}</button>)}
-          </div><h2 className="mt-7 text-2xl font-semibold">{mode === "login" ? "Welcome back" : "Create your account"}</h2><p className="mt-1.5 text-sm text-[#59624D]">{mode === "login" ? "Sign in to see your order history and updates." : "We’ll send a verification link to your email."}</p>
-          <form onSubmit={submit} className="mt-6 space-y-4">
+          <section className="p-6 sm:p-10">{!forgotPassword && <div className="flex gap-2 rounded-full bg-[#F7F8F3] p-1">
+            {(["login", "register"] as const).map((item) => <button key={item} type="button" onClick={() => { setMode(item); setError(""); setNotice(""); setVerificationSent(false); setShowPassword(false); }} className={"flex-1 rounded-full px-4 py-2.5 text-sm font-semibold transition " + (mode === item ? "bg-white text-[#26351F] shadow-sm" : "text-[#6D775F]")}>{item === "login" ? "Sign in" : "Create account"}</button>)}
+          </div>}<h2 className="mt-7 text-2xl font-semibold">{forgotPassword ? "Reset your password" : mode === "login" ? "Welcome back" : "Create your account"}</h2><p className="mt-1.5 text-sm text-[#59624D]">{forgotPassword ? "We’ll email you a secure link to choose a new password." : mode === "login" ? "Sign in to see your order history and updates." : "We’ll send a verification link to your email."}</p>
+          <form onSubmit={forgotPassword ? requestPasswordReset : submit} className="mt-6 space-y-4">
             {mode === "register" && <div><label htmlFor="account-name" className="mb-1.5 block text-sm font-medium">Full name</label><input id="account-name" required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} className={inputClass} /></div>}
             <div><label htmlFor="account-email" className="mb-1.5 block text-sm font-medium">Email address</label><input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></div>
-            <div><label htmlFor="account-password" className="mb-1.5 block text-sm font-medium">Password</label><input id="account-password" type="password" required minLength={mode === "register" ? 10 : 1} maxLength={128} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass} />{mode === "register" && <p className="mt-1.5 text-xs text-[#6D775F]">Use at least 10 characters.</p>}</div>
+            {!forgotPassword && <div><label htmlFor="account-password" className="mb-1.5 block text-sm font-medium">Password</label><div className="relative"><input id="account-password" type={showPassword ? "text" : "password"} required minLength={mode === "register" ? 10 : 1} maxLength={128} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass + " pr-12"} /><button type="button" onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-2 inline-flex w-10 items-center justify-center rounded-lg text-[#6D775F] hover:bg-[#F7F8F3] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>{mode === "register" && <p className="mt-1.5 text-xs text-[#6D775F]">Use at least 10 characters.</p>}</div>}
+            {mode === "login" && !forgotPassword && <div className="-mt-1 text-right"><button type="button" onClick={() => { setForgotPassword(true); setError(""); setNotice(""); setPassword(""); }} className="text-sm font-semibold text-[#4F7D32] hover:text-[#3D6428]">Forgot password?</button></div>}
             {error && <p role="alert" className="rounded-xl border border-[#F4C2B7] bg-[#FCEBE7] px-3.5 py-3 text-sm leading-relaxed text-[#9E2717]">{error}</p>}
             {notice && <p role="status" className="rounded-xl border border-[#CDE4BE] bg-[#F2F8ED] px-3.5 py-3 text-sm leading-relaxed text-[#315B20]">{notice}</p>}
             {(error.includes("Verify your email") || error.includes("verification email")) && <button type="button" onClick={resendVerification} disabled={busy} className="text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Resend verification email</button>}
             {verificationSent && <button type="button" onClick={resendVerification} disabled={busy} className="text-sm font-semibold text-[#4F7D32] underline underline-offset-4">Send a fresh verification link</button>}
-            <button type="submit" disabled={busy || verificationSent} className={buttonClass + " w-full"}>{busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : mode === "login" ? "Sign in to your account" : "Create account"}</button>
-          </form><p className="mt-5 text-center text-xs leading-relaxed text-[#6D775F]">Passwords are securely hashed. Card details are handled by the payment provider.</p></section>
+            <button type="submit" disabled={busy || verificationSent} className={buttonClass + " w-full"}>{busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : forgotPassword ? "Send reset link" : mode === "login" ? "Sign in to your account" : "Create account"}</button>
+          </form>{forgotPassword && <button type="button" onClick={() => { setForgotPassword(false); setError(""); setNotice(""); }} className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={15} /> Back to sign in</button>}<p className="mt-5 text-center text-xs leading-relaxed text-[#6D775F]">Passwords are securely hashed. Card details are handled by the payment provider.</p></section>
         </div>
       </div>
     </main>

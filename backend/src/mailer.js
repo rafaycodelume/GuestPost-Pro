@@ -83,6 +83,22 @@ export async function sendAccountVerificationEmail(user, token, returnTo) {
   });
 }
 
+export async function sendPasswordResetEmail(user, token) {
+  const resetUrl = siteUrl(`/reset-password?token=${encodeURIComponent(token)}`);
+  if (!resetUrl) throw new Error("FRONTEND_URL must be a valid URL to send a password reset email.");
+  const transporter = createTransporter();
+  const displayName = user.fullName?.trim() || "there";
+  const html = renderEmail({
+    title: "Reset your password",
+    preheader: "Use this secure link to choose a new GuestPost Pro password",
+    label: "ACCOUNT SECURITY",
+    footerTitle: "GuestPost Pro · Account security",
+    footerText: "You received this message because a password reset was requested for your account.",
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(displayName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">Use the button below to choose a new password. This link expires in 1 hour and can only be used once.</p>${buttonHtml("Reset password", resetUrl)}<p style="margin:18px 0 0;color:${MUTED};font-size:12px;line-height:19px">If you did not request this, you can ignore this email. Your password will not change.</p>`,
+  });
+  await transporter.sendMail({ from: process.env.SMTP_FROM, to: user.email, subject: "Reset your GuestPost Pro password", text: `Hi ${displayName},\n\nUse this link to choose a new GuestPost Pro password. It expires in 1 hour and can only be used once.\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`, html });
+}
+
 function getOrderSummary(order) {
   const value = order.value;
   const placements = [

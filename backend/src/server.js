@@ -28,6 +28,8 @@ import {
   markOrderPaymentFailed,
   recordOrderCompletionEmail,
   replaceCustomerVerification,
+  resetCustomerPassword,
+  setCustomerPasswordReset,
   moveGuestSelectionsToAccount,
   updateAdminOrderStatus,
   updateContactInquiryNotification,
@@ -35,9 +37,9 @@ import {
   updateOwnerOrderRequirements,
   verifyCustomerAccountEmail,
 } from "./store.js";
-import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendAdminContactInquiryEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
+import { isAccountVerificationEmailConfigured, isAdminNotificationConfigured, isEmailConfigured, sendAccountVerificationEmail, sendPasswordResetEmail, sendAdminContactInquiryEmail, sendAdminOrderNotificationEmail, sendOrderCompletionEmail, sendOrderPlacedCustomerEmail } from "./mailer.js";
 import { isAdminAuthConfigured, issueAdminToken, verifyAdminPassword, verifyAdminToken } from "./admin-auth.js";
-import { createEmailVerificationToken, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
+import { createEmailVerificationToken, createPasswordResetToken, hashOpaqueToken, hashUserPassword, isUserAuthConfigured, issueUserToken, verifyUserPassword, verifyUserToken } from "./user-auth.js";
 import { SITES } from "./sites.js";
 import {
   amountMinor,
@@ -404,6 +406,7 @@ const customerRegisterSchema = z.object({
 const customerLoginSchema = z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(128) });
 const accountEmailSchema = z.object({ email: z.string().trim().email().max(254) });
 const verificationSchema = z.object({ token: z.string().min(32).max(256) });
+const passwordResetSchema = z.object({ token: z.string().min(32).max(256), password: z.string().min(10).max(128) });
 function customerAuthAllowed(ip, action, limit = 12) {
   return rateLimitAllowed(`auth-${action}`, ip, limit);
 }
@@ -458,6 +461,41 @@ app.post("/api/auth/resend-verification", async (req, res) => {
     console.error("Verification email resend failed:", error?.message ?? "unknown error");
     return res.json({ data: { message: "If an unverified account exists for that email, a fresh verification link has been sent." } });
   }
+});
+
+app.post("/api/auth/forgot-password", async (req, res) => {
+  const parsed = accountEmailSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter a valid email address." });
+  if (!isUserAuthConfigured()) return res.status(503).json({ error: "Customer accounts are not configured on the backend." });
+  if (!isAccountVerificationEmailConfigured()) return res.status(503).json({ error: "Password reset email is not configured. Add SMTP settings and FRONTEND_URL on the backend." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!customerAuthAllowed(ip, "password-reset", 5)) return res.status(429).json({ error: "Too many password reset requests. Try again in 15 minutes." });
+  const genericMessage = "If a verified account exists for that email, a password reset link has been sent.";
+  try {
+    const user = await getCustomerAccountByEmail(parsed.data.email.toLowerCase());
+    if (user?.emailVerifiedAt) {
+      const reset = createPasswordResetToken();
+      const updated = await setCustomerPasswordReset(user.email, reset.tokenHash, reset.expiresAt);
+      if (updated) await sendPasswordResetEmail(updated, reset.token);
+    }
+    return res.json({ data: { message: genericMessage } });
+  } catch (error) {
+    console.error("Customer password reset email failed:", error?.message ?? "unknown error");
+    return res.json({ data: { message: genericMessage } });
+  }
+});
+
+app.post("/api/auth/reset-password", async (req, res) => {
+  const parsed = passwordResetSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Use a valid reset link and a password with at least 10 characters." });
+  if (!isUserAuthConfigured()) return res.status(503).json({ error: "Customer accounts are not configured on the backend." });
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!customerAuthAllowed(ip, "password-reset-complete", 10)) return res.status(429).json({ error: "Too many password reset attempts. Request a new link later." });
+  try {
+    const updated = await resetCustomerPassword(hashOpaqueToken(parsed.data.token), await hashUserPassword(parsed.data.password));
+    if (!updated) return res.status(400).json({ error: "That password reset link is invalid, expired, or already used. Request a new one." });
+    return res.json({ data: { message: "Your password has been reset. You can now sign in with your new password." } });
+  } catch (error) { return sendError(res, error); }
 });
 
 app.post("/api/auth/verify-email", async (req, res) => {

@@ -78,6 +78,8 @@ export async function initializeStore() {
         email_verified_at TIMESTAMPTZ,
         verification_token_hash TEXT,
         verification_expires_at TIMESTAMPTZ,
+        password_reset_token_hash TEXT,
+        password_reset_expires_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
       CREATE TABLE IF NOT EXISTS contact_inquiries (
@@ -92,6 +94,8 @@ export async function initializeStore() {
       );
       ALTER TABLE contact_inquiries ADD COLUMN IF NOT EXISTS notification_email_sent_at TIMESTAMPTZ;
       ALTER TABLE contact_inquiries ADD COLUMN IF NOT EXISTS notification_email_error TEXT NOT NULL DEFAULT '';
+      ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS password_reset_token_hash TEXT;
+      ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS password_reset_expires_at TIMESTAMPTZ;
       CREATE INDEX IF NOT EXISTS contact_inquiries_created_idx ON contact_inquiries (created_at DESC);
       CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_uidx ON customer_accounts (lower(email));
       ALTER TABLE marketplace_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'pending';
@@ -304,6 +308,8 @@ function mapCustomerRow(row) {
     emailVerifiedAt: row.email_verified_at?.toISOString?.() ?? row.emailVerifiedAt ?? null,
     verificationTokenHash: row.verification_token_hash ?? row.verificationTokenHash ?? null,
     verificationExpiresAt: row.verification_expires_at?.toISOString?.() ?? row.verificationExpiresAt ?? null,
+    passwordResetTokenHash: row.password_reset_token_hash ?? row.passwordResetTokenHash ?? null,
+    passwordResetExpiresAt: row.password_reset_expires_at?.toISOString?.() ?? row.passwordResetExpiresAt ?? null,
     createdAt: row.created_at?.toISOString?.() ?? row.createdAt ?? null,
   };
 }
@@ -338,6 +344,43 @@ export async function getCustomerAccountByEmail(email) {
 export async function getCustomerAccountById(id) {
   if (!pool) return mapCustomerRow((await getStore()).users.find((user) => user.id === id));
   const result = await pool.query("SELECT * FROM customer_accounts WHERE id = $1 LIMIT 1", [id]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function setCustomerPasswordReset(email, tokenHash, expiresAt) {
+  if (!pool) {
+    return updateStore((store) => {
+      const user = store.users.find((item) => item.email.toLowerCase() === email.toLowerCase() && item.emailVerifiedAt);
+      if (!user) return null;
+      user.passwordResetTokenHash = tokenHash;
+      user.passwordResetExpiresAt = expiresAt;
+      return user;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE customer_accounts SET password_reset_token_hash = $2, password_reset_expires_at = $3
+    WHERE lower(email) = lower($1) AND email_verified_at IS NOT NULL
+    RETURNING *
+  `, [email, tokenHash, expiresAt]);
+  return mapCustomerRow(result.rows[0]);
+}
+
+export async function resetCustomerPassword(tokenHash, passwordHash) {
+  if (!pool) {
+    return updateStore((store) => {
+      const user = store.users.find((item) => item.passwordResetTokenHash === tokenHash && item.passwordResetExpiresAt && new Date(item.passwordResetExpiresAt) > new Date());
+      if (!user) return null;
+      user.passwordHash = passwordHash;
+      user.passwordResetTokenHash = null;
+      user.passwordResetExpiresAt = null;
+      return user;
+    });
+  }
+  const result = await pool.query(`
+    UPDATE customer_accounts SET password_hash = $2, password_reset_token_hash = NULL, password_reset_expires_at = NULL
+    WHERE password_reset_token_hash = $1 AND password_reset_expires_at > now()
+    RETURNING *
+  `, [tokenHash, passwordHash]);
   return mapCustomerRow(result.rows[0]);
 }
 

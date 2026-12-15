@@ -58,6 +58,14 @@ export function resendCustomerVerification(email: string) {
   return request<{ message: string }>("/auth/resend-verification", { method: "POST", body: JSON.stringify({ email }) });
 }
 
+export function requestCustomerPasswordReset(email: string) {
+  return request<{ message: string }>("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+}
+
+export function resetCustomerPassword(token: string, password: string) {
+  return request<{ message: string }>("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) });
+}
+
 export function verifyCustomerEmail(token: string) {
   return request<{ user: CustomerAccount; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
 }
