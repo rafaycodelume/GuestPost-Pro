@@ -1560,7 +1560,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
                   <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
-                      <article key={region.name} className={`coverage-jelly min-w-0 rounded-2xl border border-white/90 bg-white/95 p-3 shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:right-[8%] md:top-[2%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[4%] md:top-[70%]'}`}>
+                      <article key={region.name} className={`coverage-jelly min-w-0 rounded-2xl border border-white/90 bg-white/95 p-3 shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[4%] md:top-[70%]'}`}>
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
                           <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>
