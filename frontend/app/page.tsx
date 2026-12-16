@@ -748,10 +748,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }
   function goToMarketplace() {
     setMobileNav(false);
-    if (window.location.hash !== '#marketplace') window.history.pushState(null, '', '#marketplace');
-    // Let the mobile menu collapse first so its height change cannot move the target mid-scroll.
+    if (window.location.hash !== '#site-listings') window.history.pushState(null, '', '#site-listings');
+    // Let the mobile menu collapse before scrolling to the first publisher listing.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('site-listings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
   }
   function goToStep(n: number) { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -916,6 +916,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           id={id}
           value={search}
           onChange={(e) => applyFilter(() => setSearch(e.target.value))}
+          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); goToMarketplace(); } }}
           placeholder={compact ? 'Search sites…' : 'Search by domain'}
           className={`w-full rounded-full border border-[#E7E8D9] bg-white text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere] ${compact ? 'py-2.5 pl-10 pr-9' : 'py-2.5 pl-10 pr-9'}`}
         />
@@ -1266,11 +1267,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </a>
               <nav className="hidden shrink-0 items-center gap-5 text-[13px] font-medium text-[#59624D] xl:flex 2xl:gap-7 2xl:text-[14px]" aria-label="Primary">
                 <a href="#home" className="text-[#26351F] transition duration-200 ease-out hover:text-[#26351F]">Home</a>
-                <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
+                <a href="#site-listings" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
                 <a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a>
               </nav>
-              <form className="relative mx-auto hidden w-full max-w-[380px] flex-1 md:block" role="search" onSubmit={(event) => { event.preventDefault(); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
+              <form className="relative mx-auto hidden w-full max-w-[380px] flex-1 md:block" role="search" onSubmit={(event) => { event.preventDefault(); goToMarketplace(); }}>
                 <label className="sr-only" htmlFor="header-site-search">Search publisher sites</label>
                 <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7C8573]" />
                 <input id="header-site-search" value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-11 pr-10 text-sm text-[#26351F] outline-none transition placeholder:text-[#7C8573] hover:border-[#D5DDCB] focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" />
@@ -1289,9 +1290,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             {mobileNav && (
               <nav className="border-t border-[#E7E8D9] bg-white px-4 py-3 xl:hidden">
                 <div className="grid gap-1 text-sm font-medium text-[#59624D]">
-                  <label className="relative mb-2 block md:hidden"><span className="sr-only">Search publisher sites</span><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-4 text-sm outline-none focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" /></label>
+                  <label className="relative mb-2 block md:hidden"><span className="sr-only">Search publisher sites</span><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); goToMarketplace(); } }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-4 text-sm outline-none focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" /></label>
                   <a href="#home" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Home</a>
-                  <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
+                  <a href="#site-listings" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
                   <a href="#reviews" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Reviews</a>
@@ -1318,7 +1319,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <p className="mt-5 max-w-[620px] text-[18px] leading-relaxed text-[#59624D]">
                   Compare DA and DR scores separately, plus estimated monthly traffic, turnaround and per-link price. Choose sites that fit your niche and budget.
                 </p>
-                <form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                <form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); goToMarketplace(); }}>
                   <label className="sr-only" htmlFor="hero-search">Search websites</label>
                   <div className="relative flex-1">
                     <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6D775F]" />
@@ -1444,6 +1445,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   Saved {bulkResult.saved} · Remaining {bulkResult.remaining}{bulkResult.error ? ` · ${bulkResult.error}` : ''}{bulkResult.reloadError ? ` · Reload: ${bulkResult.reloadError}` : ''}
                 </p>
               )}
+              <div id="site-listings" className="h-px scroll-mt-[140px]" aria-hidden="true" />
               {filtered.length === 0 && catalogLoading ? (
                 <div role="status" className="mt-6 rounded-2xl border border-[#E7E8D9] bg-white px-6 py-14 text-center text-sm text-[#59624D]">Loading marketplace sites…</div>
               ) : filtered.length === 0 ? (
@@ -1599,10 +1601,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <a href="#marketplace" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#D4E9C8] transition hover:text-white">Explore the marketplace <ArrowRight size={15} /></a>
                 </div>
                 <a href="#home" className="mx-auto flex flex-col items-center gap-3 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]" aria-label="GuestPost Pro home">
-                  <img src="/icon.svg" alt="" aria-hidden="true" className="h-12 w-12 rounded-[14px] shadow-lg" />
-                  <span className="text-[17px] font-extrabold tracking-[-0.05em] text-white">GuestPost <span className="text-[#B7D7A7]">Pro</span></span>
+                  <img src="/icon.svg" alt="" aria-hidden="true" className="h-16 w-16 rounded-[18px] shadow-lg" />
+                  <span className="text-[20px] font-extrabold tracking-[-0.05em] text-white">GuestPost <span className="text-[#B7D7A7]">Pro</span></span>
                 </a>
-                <form className="w-full max-w-md lg:ml-auto" role="search" onSubmit={(event) => { event.preventDefault(); setVisible(12); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                <form className="w-full max-w-md lg:ml-auto" role="search" onSubmit={(event) => { event.preventDefault(); setVisible(12); goToMarketplace(); }}>
                   <label htmlFor="footer-site-search" className="mb-2 block text-sm font-semibold text-white">Search publisher sites</label>
                   <div className="flex gap-2 rounded-full border border-white/15 bg-white/[0.07] p-1.5 transition focus-within:border-[#B7D7A7] focus-within:ring-2 focus-within:ring-[#B7D7A7]/20">
                     <Search size={17} className="ml-2.5 mt-2 shrink-0 text-white/55" />
