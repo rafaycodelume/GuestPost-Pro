@@ -100,12 +100,14 @@ select {
 .coverage-wire { animation: coverage-wire-flow 2.4s linear infinite; }
 @keyframes coverage-wire-flow { to { stroke-dashoffset: -26; } }
 .coverage-map-pulse { transform-box: fill-box; transform-origin: center; animation: coverage-map-pulse 2.4s ease-out infinite; }
-.coverage-world-grid { fill: none; stroke: #AFC2A1; stroke-width: 1.2; stroke-opacity: .16; vector-effect: non-scaling-stroke; pointer-events: none; }
+.coverage-world-grid { fill: none; stroke: #AFC2A1; stroke-width: 1; stroke-opacity: .2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.coverage-map-contours { fill: none; stroke: #8EA47C; stroke-width: 1.15; stroke-opacity: .22; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-world-country { cursor: crosshair; transform-box: fill-box; transform-origin: center; transition: fill .18s ease, stroke .18s ease, stroke-width .18s ease, transform .22s cubic-bezier(.2,.75,.25,1), filter .22s ease; }
-.coverage-world-country:hover, .coverage-world-country:focus-visible { fill: #FFD16A; stroke: #4F7D32; stroke-width: 3; transform: translateY(-4px) scale(1.025); filter: url(#coverage-hover-shadow); outline: none; }
-.coverage-world-continent-labels { fill: #536748; font-size: 22px; font-weight: 700; letter-spacing: 4px; opacity: .38; pointer-events: none; text-anchor: middle; }
+.coverage-world-country:hover, .coverage-world-country:focus-visible { fill: #FFD16A; stroke: #4F7D32; stroke-width: 2.8; transform: translateY(-3px) scale(1.018); filter: url(#coverage-hover-shadow); outline: none; }
+.coverage-world-continent-labels { fill: #536748; font-size: 18px; font-weight: 700; letter-spacing: 3px; opacity: .4; pointer-events: none; text-anchor: middle; }
 .coverage-map-marker-pulses circle { fill: #4F7D32; fill-opacity: .24; pointer-events: none; }
-.coverage-map-markers circle { fill: #4F7D32; stroke: #FFFFFF; stroke-width: 5; pointer-events: none; }
+.coverage-map-markers [data-coverage-pin] { fill: #4F7D32; stroke: #FFFFFF; stroke-width: 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.coverage-map-marker-halo { fill: #4F7D32; fill-opacity: .13; stroke: #4F7D32; stroke-opacity: .24; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-tooltip { animation: fade-in .16s ease both; }
 @keyframes coverage-map-pulse {
   0% { transform: scale(0.55); opacity: 0.75; }
