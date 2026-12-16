@@ -1594,7 +1594,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </>
               )}
             </section>
-            <section aria-labelledby="coverage-title" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-10 sm:px-6 sm:pt-16">
+            <section aria-labelledby="coverage-title" className="mx-auto hidden max-w-[1400px] scroll-mt-24 px-4 pt-10 sm:px-6 sm:pt-16 md:block">
               <div className="relative isolate overflow-hidden rounded-[28px] border border-[#DDE6D5] bg-gradient-to-br from-[#F2F7EF] via-[#F8F9F5] to-[#FFF9E8] px-4 py-8 shadow-[0_18px_50px_rgba(38,53,31,0.06)] sm:px-8 sm:py-10 lg:px-12">
                 <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-[#FFD16A]/20 blur-3xl" aria-hidden="true" />
                 <div className="mx-auto max-w-2xl text-center">
