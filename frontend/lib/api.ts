@@ -70,6 +70,7 @@ export type Site = {
   dr: number;
   traffic: number;
   turnaround: string;
+  linkType?: 'DoFollow' | 'No-Follow';
   price: number;
   featured: number;
 };

@@ -1,3 +1,5 @@
+import { ADDITIONAL_SITES } from "./additionalSites.js";
+
 const LISTING_COUNTRIES = [
   { country: 'United States', countryCode: 'US' },
   { country: 'United Kingdom', countryCode: 'GB' },
@@ -56,4 +58,4 @@ export const SITES = ([
   { domain: 'teachandlearn.com', category: 'Education', da: 38, dr: 35, traffic: 18000, turnaround: '5-7 Days', price: 39, featured: 40 },
   { domain: 'extremesportszone.com', category: 'Sports', da: 42, dr: 38, traffic: 33000, turnaround: '3-5 Days', price: 49, featured: 41 },
   { domain: 'minimalivingideas.com', category: 'Lifestyle', da: 35, dr: 30, traffic: 12000, turnaround: '5-7 Days', price: 35, featured: 42 },
-]).map((site, index) => ({ ...site, ...LISTING_COUNTRIES[index % LISTING_COUNTRIES.length] }));
+]).map((site, index) => ({ ...site, ...LISTING_COUNTRIES[index % LISTING_COUNTRIES.length] })).concat(ADDITIONAL_SITES);

@@ -28,7 +28,8 @@ type SelectedSite = {
 
 
 
-const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming'];
+const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming', 'Entertainment', 'Culture', 'Food', 'Beauty', 'Automotive', 'Home & Garden', 'Shopping', 'Gaming'];
+const PACKAGE_NICHES = ['General', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming'];
 const RAW_WHATSAPP_SUPPORT_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
 const WHATSAPP_SUPPORT_NUMBER = /^\d{7,15}$/.test(RAW_WHATSAPP_SUPPORT_NUMBER) ? RAW_WHATSAPP_SUPPORT_NUMBER : '';
 const RAW_TELEGRAM_SUPPORT_USERNAME = (process.env.NEXT_PUBLIC_TELEGRAM_USERNAME ?? '').trim().replace(/^@/, '');
@@ -938,7 +939,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-tat`}>Turnaround</label><select id={`${prefix}-tat`} value={tat} onChange={(e) => applyFilter(() => setTat(e.target.value))} className={selectClass}>{['Any Time', '24 Hours', '2-3 Days', '3-5 Days', '5-7 Days'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-tat`}>Turnaround</label><select id={`${prefix}-tat`} value={tat} onChange={(e) => applyFilter(() => setTat(e.target.value))} className={selectClass}>{['Any Time', ...Array.from(new Set(sites.map((site) => site.turnaround))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-sort`}>Sort by</label><select id={`${prefix}-sort`} value={sort} onChange={(e) => onSortSelect(e.target.value)} className={selectClass}>{['Featured', 'Price Low to High', 'Price High to Low', 'Highest DA', 'Highest DR', 'Highest Traffic'].map((v) => <option key={v}>{v}</option>)}</select></div>
         </div>
       </div>
@@ -1368,7 +1369,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">Niche
                     <select value={packageNiche} onChange={(event) => setPackageNiche(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>
-                      {['General', ...CATEGORIES.slice(1)].map((item) => <option key={item}>{item}</option>)}
+                      {PACKAGE_NICHES.map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </label>
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">Country
@@ -1458,6 +1459,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           <th className="px-4 py-3 font-medium"><SortHeader column="dr" label="DR" /></th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="traffic" label="Organic Traffic" /></th>
                           <th className="px-4 py-3 font-medium">Turnaround</th>
+                          <th className="px-4 py-3 font-medium">Link type</th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="price" label="Price" /></th>
                           <th className="px-2 py-3 text-right font-medium">Action</th>
                         </tr>
@@ -1475,6 +1477,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.dr) }} aria-hidden="true" />{site.dr}</span></td>
                               <td className="px-4 py-[18px] text-[14px] font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}<span className="ml-1 text-xs font-normal text-[#6D775F]">/ mo</span></td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-1.5 text-[14px] text-[#59624D]"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span></td>
+                              <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.linkType ?? 'Not listed'}</td>
                               <td className="px-4 py-[18px]"><span className="text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span></td>
                               <td className="px-2 py-[18px] text-right"><AddButton site={site} /></td>
                             </tr>
@@ -1497,7 +1500,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                             <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DR</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{site.dr}</dd></div>
                             <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">Traffic</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}/mo</dd></div>
                           </dl>
-                          <div className="mt-3 flex items-center justify-between gap-3"><span className="inline-flex items-center gap-1.5 text-[13px] text-[#59624D]"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span><AddButton site={site} /></div>
+                          <div className="mt-3 flex items-center justify-between gap-3"><div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#59624D]"><span className="inline-flex items-center gap-1.5"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span><span>{site.linkType ?? 'Not listed'}</span></div><AddButton site={site} /></div>
                         </article>
                       );
                     })}
@@ -1641,7 +1644,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
               <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{detailSite.category}</p><h2 title={detailSite.domain} className="mt-2 max-w-full truncate whitespace-nowrap text-lg font-semibold text-[#26351F]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Category', detailSite.category], ['Price', `$${detailSite.price}`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
+                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Link type', detailSite.linkType ?? 'Not listed'], ['Category', detailSite.category], ['Price', `$${detailSite.price} USD`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
               </div>
               <div className="border-t border-[#E7E8D9] px-5 py-4"><AddButton site={detailSite} full /><button onClick={closeDetail} className={`${secondaryBtn} mt-2 w-full`}>Continue browsing</button></div>
             </div>
