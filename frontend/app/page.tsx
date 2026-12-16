@@ -1602,7 +1602,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
                 <a href="#home" className="mx-auto flex flex-col items-center gap-3 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]" aria-label="GuestPost Pro home">
                   <img src="/icon.svg" alt="" aria-hidden="true" className="h-16 w-16 rounded-[18px] shadow-lg" />
-                  <span className="text-[20px] font-extrabold tracking-[-0.05em] text-white">GuestPost <span className="text-[#B7D7A7]">Pro</span></span>
                 </a>
                 <form className="w-full max-w-md lg:ml-auto" role="search" onSubmit={(event) => { event.preventDefault(); setVisible(12); goToMarketplace(); }}>
                   <label htmlFor="footer-site-search" className="mb-2 block text-sm font-semibold text-white">Search publisher sites</label>
