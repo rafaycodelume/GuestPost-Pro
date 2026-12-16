@@ -294,6 +294,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [syncError, setSyncError] = useState('');
   const [checkoutNote, setCheckoutNote] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [customerSignedIn, setCustomerSignedIn] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
@@ -748,6 +749,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }
   function goToMarketplace() {
     setMobileNav(false);
+    setMobileSearchOpen(false);
     if (window.location.hash !== '#site-listings') window.history.pushState(null, '', '#site-listings');
     // Let the mobile menu collapse before scrolling to the first publisher listing.
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1284,13 +1286,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </button>}
                 <Link href="/account" aria-label={customerSignedIn ? "My Account" : "Sign in"} title={customerSignedIn ? "My Account" : "Sign in"} className={`${secondaryBtn} !inline-flex !h-10 !w-10 !shrink-0 !px-0 !py-0 !text-[13px] min-[360px]:!w-auto min-[360px]:!px-3 sm:!h-auto sm:!w-auto sm:!px-4 sm:!py-2.5`}><UserRound size={15} /><span className="hidden min-[360px]:inline sm:hidden">{customerSignedIn ? "My Account" : "Sign in"}</span><span className="hidden sm:inline">{customerSignedIn ? "My Account" : "Sign in"}</span></Link>
                 <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
-                <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] xl:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
+                <button onClick={() => { setMobileNav(false); setMobileSearchOpen((open) => !open); }} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={mobileSearchOpen ? "Close site search" : "Open site search"} aria-expanded={mobileSearchOpen} aria-controls="mobile-header-search">{mobileSearchOpen ? <X size={18} /> : <Search size={18} />}</button>
+                <button onClick={() => { setMobileSearchOpen(false); setMobileNav((v) => !v); }} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] xl:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
               </div>
             </div>
+            {mobileSearchOpen && <div id="mobile-header-search" className="border-t border-[#E7E8D9] bg-white px-4 py-3 md:hidden"><form className="relative mx-auto max-w-xl" role="search" onSubmit={(event) => { event.preventDefault(); goToMarketplace(); }}><label htmlFor="mobile-header-search-input" className="sr-only">Search publisher sites</label><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input id="mobile-header-search-input" autoFocus value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-10 text-sm text-[#26351F] outline-none placeholder:text-[#7C8573] focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" />{search && <button type="button" onClick={() => setSearch('')} aria-label="Clear site search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-1.5 text-[#59624D] hover:bg-[#EDF6E7]"><X size={13} /></button>}</form></div>}
             {mobileNav && (
               <nav className="border-t border-[#E7E8D9] bg-white px-4 py-3 xl:hidden">
                 <div className="grid gap-1 text-sm font-medium text-[#59624D]">
-                  <label className="relative mb-2 block md:hidden"><span className="sr-only">Search publisher sites</span><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); goToMarketplace(); } }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-4 text-sm outline-none focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" /></label>
                   <a href="#home" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Home</a>
                   <a href="#site-listings" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
