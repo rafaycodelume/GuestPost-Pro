@@ -1305,9 +1305,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           </header>
 
           <main id="home" className={hasOrderItems ? 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-24'}>
-            {lastPaidOrder && <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
+            {lastPaidOrder && <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
             <section className="bg-white">
-              <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">
+              <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 sm:py-20">
                 <p className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full bg-[#FFF8E8] px-3 py-1.5 text-[11px] font-medium text-[#26351F] sm:px-3.5 sm:text-[13px]">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5B52E]" aria-hidden="true" />
                   <span className="sm:hidden">{sites.length} publisher sites <span className="text-[#6D775F]">·</span> Compare</span>
@@ -1354,7 +1354,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               <div className="border-b border-[#E7E8D9]" aria-hidden="true" />
             </section>
 
-            <section id="marketplace" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20">
+            <section id="marketplace" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">Browse guest posting sites</h2>
@@ -1520,7 +1520,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </>
               )}
             </section>
-            <section id="how-it-works" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-24 sm:px-6">
+            <section id="how-it-works" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-24 sm:px-6">
               <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
                 <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">How it works</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Three simple steps from shortlist to live link.</p><a href="#marketplace" className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F]">Browse sites <ArrowRight size={14} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a></div>
                 <div className="relative grid gap-6 sm:grid-cols-3">
@@ -1563,7 +1563,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </div>
             </section>
             <section className="mt-24 bg-[#FFFDF7] py-24">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+              <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
                 <h2 className="max-w-[560px] text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Compare publisher listings</h2>
                 <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Review each publisher’s metrics, delivery estimate and price before building an order.</p>
                 <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -1578,7 +1578,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               </div>
             </section>
-            <section id="faq" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 pt-24 sm:px-6">
+            <section id="faq" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-24 sm:px-6">
               <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
                 <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">Frequently asked questions</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Answers to the questions buyers ask most before choosing a site.</p></div>
                 <div className="divide-y divide-[#E7E8D9] border-y border-[#E7E8D9]">
