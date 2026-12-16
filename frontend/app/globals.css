@@ -85,6 +85,14 @@ select {
 }
 .animate-fade-in { animation: fade-in 0.35s ease both; }
 
+@keyframes publisher-orbit { to { transform: rotate(360deg); } }
+@keyframes publisher-orbit-counter { to { transform: rotate(-360deg); } }
+.publisher-orbit { animation: publisher-orbit 48s linear infinite; }
+.publisher-orbit-counter { animation: publisher-orbit-counter 48s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .publisher-orbit, .publisher-orbit-counter { animation: none; }
+}
+
 .route-progress-overlay {
   position: fixed;
   inset: 0;
