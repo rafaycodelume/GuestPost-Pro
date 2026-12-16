@@ -1530,80 +1530,27 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               </div>
             </section>
-            <section id="reviews" className="mt-24 scroll-mt-24 border-y border-[#E7E8D9] bg-white py-14 sm:py-20">
-              <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-                <div className="mx-auto max-w-[680px] text-center">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-[#E7E8D9] bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F7D32]"><ShieldCheck size={14} /> Trust &amp; reviews</p>
-                  <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-[36px]">A clearer way to choose a publisher</h2>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#59624D]">Compare the details that matter, see your order total, and keep campaign progress together.</p>
-                  <p className="mt-4 inline-flex rounded-full border border-[#F2D6A0] bg-[#FFF8E8] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#805B13]">Demo reviews · Not real customer feedback</p>
-                </div>
-                <div className="mt-8 grid gap-6 rounded-3xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 shadow-[0_10px_34px_rgba(38,53,31,0.06)] sm:p-7 lg:grid-cols-[0.9fr_0.9fr_1.5fr] lg:items-center">
-                  <div className="text-center lg:text-left">
-                    <p className="text-sm font-medium text-[#6D775F]">Demo overall rating</p>
-                    <p className="mt-1 text-5xl font-semibold tracking-[-0.04em] text-[#26351F]">4.8<span className="ml-1 text-2xl font-medium text-[#8A927E]">/5</span></p>
-                    <p className="mt-2 text-xs text-[#6D775F]">Illustrative preview only</p>
-                  </div>
-                  <div className="text-center lg:border-x lg:border-[#EEF0E8] lg:px-5">
-                    <p className="text-sm font-medium text-[#6D775F]">Demo customer rating</p>
-                    <div className="mt-2 text-3xl tracking-[0.12em] text-[#F5B52E]" aria-label="Demo five star rating">★★★★★</div>
-                    <p className="mt-1 text-xs text-[#6D775F]">Not collected from customers</p>
-                  </div>
+            <section id="reviews" className="mt-20 scroll-mt-24 px-4 sm:px-6">
+              <div className="mx-auto max-w-[1120px] overflow-hidden rounded-[28px] border border-[#315522] bg-[#26351F] shadow-[0_18px_48px_rgba(38,53,31,0.14)]">
+                <div className="grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)] lg:items-center lg:gap-10 lg:p-9">
                   <div>
-                    <p className="mb-3 text-sm font-semibold text-[#26351F]">Demo rating breakdown</p>
-                    <div className="space-y-2">
-                      {[['5', '72%'], ['4', '18%'], ['3', '7%'], ['2', '2%'], ['1', '1%']].map(([stars, share]) => (
-                        <div key={stars} className="grid grid-cols-[48px_1fr_24px] items-center gap-2 text-xs text-[#59624D]">
-                          <span>{stars} stars</span>
-                          <span className="h-2 overflow-hidden rounded-full bg-[#F0F2EE]"><span style={{ width: share }} className="block h-full rounded-full bg-[#F5B52E]" /></span>
-                          <span className="text-right text-[#8A927E]">{share}</span>
-                        </div>
-                      ))}
-                    </div>
+                    <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D4E9C8]"><ShieldCheck size={14} /> Independent review profiles</p>
+                    <h2 className="mt-3 max-w-md text-[25px] font-semibold leading-tight tracking-[-0.025em] text-white sm:text-[30px]">See what clients say across the web.</h2>
+                    <p className="mt-2 max-w-md text-sm leading-6 text-white/70">Visit our public profiles to read customer feedback directly on each platform.</p>
                   </div>
-                </div>
-                <div className="mt-5 grid gap-4 md:grid-cols-3">
-                  {[
-                    { title: 'Straightforward ordering', quote: 'The listing details and order total were easy to review before checkout.', name: 'Alex Morgan', age: '2 weeks ago' },
-                    { title: 'Helpful site comparison', quote: 'Comparing country, traffic and authority metrics helped me shortlist publisher sites.', name: 'Sam Taylor', age: '1 month ago' },
-                    { title: 'Order details in one place', quote: 'I could add my campaign requirements and follow the order from my account.', name: 'Jordan Lee', age: '1 month ago' },
-                  ].map((review) => (
-                    <article key={review.title} className="rounded-2xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 shadow-[0_6px_22px_rgba(38,53,31,0.045)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(38,53,31,0.08)]">
-                      <div className="flex items-center justify-between gap-2"><span className="text-[15px] tracking-[0.12em] text-[#F5B52E]" aria-label="Demo five star review">★★★★★</span><span className="text-[11px] text-[#7D8792]">{review.age}</span></div>
-                      <h3 className="mt-4 text-[15px] font-semibold text-[#26351F]">{review.title}</h3>
-                      <p className="mt-2 min-h-12 text-sm leading-relaxed text-[#59624D]">“{review.quote}”</p>
-                      <div className="mt-4 flex items-center gap-2 border-t border-[#EEF0E8] pt-3"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EDF6E7] text-xs font-semibold text-[#4F7D32]">{review.name.split(' ').map((part) => part[0]).join('')}</span><span className="text-xs font-medium text-[#26351F]">{review.name}</span><span className="ml-auto rounded-full bg-[#FFF8E8] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#805B13]">Demo</span></div>
-                    </article>
-                  ))}
-                </div>
-                <div className="mt-5 grid gap-4 md:grid-cols-3">
-                  {[
-                    { icon: Globe, title: 'Compare publisher details', description: 'Review DA, DR, country, estimated traffic, category and delivery time in one place.', mark: '01' },
-                    { icon: BadgeCheck, title: 'Know the price upfront', description: 'See each placement price and review the order total before you continue to checkout.', mark: '02' },
-                    { icon: FileText, title: 'Keep orders organized', description: 'Submit campaign requirements and follow order updates from your account.', mark: '03' },
-                  ].map((item) => (
-                    <article key={item.title} className="rounded-2xl border border-[#E7E8D9] bg-white p-5 shadow-[0_4px_16px_rgba(38,53,31,0.035)] sm:p-6">
-                      <div className="flex items-center justify-between"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF6E7] text-[#4F7D32]"><item.icon size={19} /></span><span className="text-xs font-semibold tracking-[0.12em] text-[#8A927E]">{item.mark}</span></div>
-                      <h3 className="mt-5 text-[16px] font-semibold text-[#26351F]">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#59624D]">{item.description}</p>
-                    </article>
-                  ))}
-                </div>
-                <div className="mt-5 rounded-3xl border border-[#E7E8D9] bg-[#FFFDF7] p-5 shadow-[0_8px_30px_rgba(38,53,31,0.045)] sm:p-7">
-                  <div className="mb-5 text-center"><p className="text-[17px] font-semibold text-[#26351F]">Read our public reviews</p><p className="mt-1 text-sm text-[#6D775F]">See feedback on the platforms you know</p></div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
-                      { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', border: 'hover:border-[#4285F4]', color: 'text-[#4285F4]' },
-                      { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', border: 'hover:border-[#00B67A]', color: 'text-[#00B67A]' },
-                      { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, brand: 'clutch', border: 'hover:border-[#D94A26]', color: 'text-[#17313B]' },
+                      { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', color: 'text-[#4285F4]', bg: 'bg-[#EAF1FF]' },
+                      { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', color: 'text-[#00B67A]', bg: 'bg-[#E7F7F0]' },
+                      { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, brand: 'clutch', color: 'text-[#D94A26]', bg: 'bg-[#FFF0E9]' },
                     ].map((platform) => {
                       const brand = platform.brand === 'google'
                         ? <span className="text-[21px] font-semibold tracking-[-0.07em]" aria-label="Google"><span className="text-[#4285F4]">G</span><span className="text-[#EA4335]">o</span><span className="text-[#FBBC05]">o</span><span className="text-[#4285F4]">g</span><span className="text-[#34A853]">l</span><span className="text-[#EA4335]">e</span></span>
                         : platform.brand === 'trustpilot'
-                          ? <span className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.04em] text-[#26351F]"><svg viewBox="0 0 24 24" className="h-6 w-6 text-[#00B67A]" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg>Trustpilot</span>
-                          : <span className="inline-flex items-center gap-0 text-[19px] font-bold tracking-[-0.06em] text-[#17313B]"><span className="text-[#D94A26]">C</span>lutch</span>;
-                      const content = <><span className="flex min-h-10 flex-1 items-center">{brand}</span><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#26351F]">Read reviews <ArrowUpRight size={14} className={platform.color} /></span></>;
-                      const className = `flex min-h-[76px] flex-col items-start justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-white px-4 py-3.5 transition duration-200 ${platform.border} ${platform.url ? 'hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'cursor-default'}`;
+                          ? <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#00B67A]" aria-label="Trustpilot" role="img"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg>
+                          : <span className="text-[20px] font-bold tracking-[-0.06em]" aria-label="Clutch"><span className="text-[#D94A26]">C</span>lutch</span>;
+                      const content = <><span className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-2 ${platform.bg} ${platform.color}`}>{brand}</span><span className="min-w-0"><span className="block text-sm font-semibold text-white">{platform.name}</span><span className="mt-1 block text-xs font-medium text-white/65">{platform.url ? 'Read public reviews' : 'Profile link coming soon'}</span></span><ArrowUpRight size={16} className="ml-auto shrink-0 text-white/65" /></>;
+                      const className = `flex min-h-[82px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-3.5 py-3 transition duration-200 ${platform.url ? 'hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]' : 'opacity-80'}`;
                       return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a> : <div key={platform.name} aria-disabled="true" className={className}>{content}</div>;
                     })}
                   </div>
