@@ -1553,22 +1553,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
 
                 <div className="relative mx-auto mt-7 max-w-[1080px] md:mt-5">
-                  <svg className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[210px] w-full opacity-90 md:h-[390px]" viewBox="0 0 900 420" fill="none" role="img" aria-label="Dotted illustration of a world map" preserveAspectRatio="xMidYMid meet">
-                    <defs>
-                      <pattern id="coverage-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.1" fill="#C9D7BC" /></pattern>
-                      <clipPath id="coverage-world">
-                        <path d="M55 94 89 68l54-15 46 11 32 23-9 26-28 11-12 30-28 14-7 38-23 16-18-27-3-33-29-10-16-26-29-5-11-22z" />
-                        <path d="m188 231 27 9 26 23 8 34-12 43-19 38-14-20-3-36-18-23-9-34z" />
-                        <path d="m382 95 30-22 44-3 20 17-14 20-35 4-22 13-19-8z" />
-                        <path d="m402 133 29-10 36 17 15 37-12 45-22 48-19 38-20-28 2-40-20-35 4-37-16-22z" />
-                        <path d="m455 89 46-31 74 8 44 20 67 2 45 28-17 26-47 1-25 23-34-6-20 24-32-13-19-27-30 1-25-19-39 2-24-19z" />
-                        <path d="m704 267 34-20 43 11 22 30-12 39-31 17-37-15-20-31z" />
-                        <path d="m805 354 20-12 18 8-5 18-22 4z" />
-                      </clipPath>
-                    </defs>
-                    <rect width="900" height="420" fill="url(#coverage-dots)" clipPath="url(#coverage-world)" />
-                    <circle cx="300" cy="99" r="5" fill="#FFD16A" /><circle cx="572" cy="130" r="5" fill="#4F7D32" /><circle cx="738" cy="285" r="5" fill="#FFD16A" />
-                  </svg>
+                  <Image src="https://upload.wikimedia.org/wikipedia/commons/3/3d/Simplified_World_Map_%28Vector%29.svg" alt="" aria-hidden="true" width={2048} height={1024} unoptimized loading="lazy" className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[210px] w-full object-contain opacity-25 grayscale mix-blend-multiply md:h-[390px]" />
 
                   <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-2 sm:gap-3 md:h-[390px] md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
