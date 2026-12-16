@@ -93,8 +93,10 @@ select {
 }
 .coverage-jelly { transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 240ms ease; }
 .coverage-jelly:hover { animation: coverage-jelly 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.coverage-region-card { transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease; }
-.coverage-region-card:hover { border-color: #D5E2CA; background-color: #FFFFFF; box-shadow: 0 18px 42px rgb(38 53 31 / 16%); }
+.coverage-region-card { position: relative; transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease; }
+.coverage-region-card::before { position: absolute; top: 0; left: 16px; right: 16px; height: 2px; border-radius: 0 0 99px 99px; background: linear-gradient(90deg, #4F7D32, #F5B52E); content: ""; opacity: .28; transform: scaleX(.28); transform-origin: left; transition: opacity 260ms ease, transform 420ms cubic-bezier(.2,.75,.25,1); }
+.coverage-region-card:hover, .coverage-region-card:focus-visible { border-color: #D5E2CA; background-color: #FFFFFF; box-shadow: 0 18px 42px rgb(38 53 31 / 16%); }
+.coverage-region-card:hover::before, .coverage-region-card:focus-visible::before { opacity: .95; transform: scaleX(1); }
 .coverage-country { transition: background-color 180ms ease, box-shadow 220ms ease; }
 .coverage-country:hover { background-color: #EDF6E7; box-shadow: 0 5px 14px rgb(38 53 31 / 12%); }
 .coverage-wire { animation: coverage-wire-flow 2.4s linear infinite; }
@@ -113,6 +115,8 @@ select {
 .coverage-map-marker-halo { fill: #4F7D32; fill-opacity: .13; stroke: #4F7D32; stroke-opacity: .24; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-marker-halo-active { fill: #FFD16A; fill-opacity: .34; stroke: #D99B22; stroke-opacity: .6; }
 .coverage-wire-active { stroke: #BD8E25; stroke-opacity: .96; stroke-width: 2.4; }
+.coverage-wire-particle { fill: #4F7D32; stroke: #FFFFFF; stroke-width: 1.5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgb(79 125 50 / 42%)); }
+.coverage-wire-particle-active { fill: #F5B52E; filter: drop-shadow(0 0 7px rgb(245 181 46 / 72%)); }
 .coverage-region-card:focus-visible { outline: 2px solid #4F7D32; outline-offset: 3px; }
 .coverage-map-tooltip { animation: fade-in .16s ease both; }
 @keyframes coverage-map-pulse {
@@ -122,6 +126,8 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .coverage-jelly, .coverage-jelly:hover, .coverage-map-pulse, .coverage-wire { animation: none; transition: none; }
   .coverage-region-card { transition: none; }
+  .coverage-region-card::before { transition: none; }
+  .coverage-wire-particles { display: none; }
   .coverage-world-country { transition: none; }
   .coverage-map-tooltip { animation: none; }
 }

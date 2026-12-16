@@ -1616,6 +1616,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="2.5" vectorEffect="non-scaling-stroke">
                       {coverageWires.routes.map((route, index) => <circle key={`target-${index}`} cx={route.x} cy={route.y} r="5.5" />)}
                     </g>
+                    <g className="coverage-wire-particles" aria-hidden="true">
+                      {coverageWires.routes.map((route, index) => <circle key={`particle-${index}`} className={activeCoverageRegion === index ? 'coverage-wire-particle coverage-wire-particle-active' : 'coverage-wire-particle'} r="3.2">
+                        <animateMotion dur={`${4.8 + index * 0.45}s`} begin={`${index * 0.55}s`} repeatCount="indefinite" path={route.path} />
+                        <animate attributeName="opacity" values="0.28;1;0.28" dur={`${4.8 + index * 0.45}s`} begin={`${index * 0.55}s`} repeatCount="indefinite" />
+                      </circle>)}
+                    </g>
                   </svg>}
 
                   <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
