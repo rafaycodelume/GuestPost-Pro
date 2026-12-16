@@ -301,7 +301,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const recoveredPaidOrder = useRef(false);
   const explicitCheckoutRequested = useRef(false);
   const coverageMapRef = useRef<HTMLDivElement>(null);
-  const [coverageWires, setCoverageWires] = useState<{ width: number; height: number; routes: Array<{ path: string; x: number; y: number }> } | null>(null);
+  const [coverageWires, setCoverageWires] = useState<{ width: number; height: number; routes: Array<{ path: string; startX: number; startY: number; x: number; y: number }> } | null>(null);
 
   // ---- Checkout state ----
   const [view, setView] = useState<CheckoutView>('marketplace');
@@ -617,7 +617,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         const control2X = startX + dx * 0.68 + normalX;
         const control2Y = startY + dy * 0.68 + normalY;
         const path = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${control1X.toFixed(1)} ${control1Y.toFixed(1)}, ${control2X.toFixed(1)} ${control2Y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
-        return { path, x: endX, y: endY };
+        return { path, startX, startY, x: endX, y: endY };
       });
       setCoverageWires({ width: bounds.width, height: bounds.height, routes });
     };
@@ -1600,25 +1600,31 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
 
                 <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const x = event.clientX - bounds.left; const y = event.clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -14}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -10}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }} onPointerLeave={() => { const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-7 h-[370px] max-w-[1280px] md:mt-5 md:h-[560px]">
-                  <InteractiveWorldMap style={{ transform: 'translate3d(var(--map-x, 0px), var(--map-y, 0px), 0) scale(1.04)', transition: 'transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1)' }} className="absolute left-1/2 top-0 h-[350px] w-[140%] max-w-none -translate-x-1/2 md:h-[570px] md:w-full" />
+                  <InteractiveWorldMap style={{ transform: 'scale(1.04)' }} className="absolute left-1/2 top-0 h-[350px] w-[140%] max-w-none -translate-x-1/2 md:h-[570px] md:w-full" />
                   <div aria-hidden="true" className="pointer-events-none absolute z-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFD16A]/20 blur-3xl transition-[left,top] duration-150 ease-out" style={{ left: 'var(--spot-x, 50%)', top: 'var(--spot-y, 50%)' }} />
                   {coverageWires && <svg aria-hidden="true" viewBox={`0 0 ${coverageWires.width} ${coverageWires.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-[1] hidden h-full w-full overflow-visible md:block">
-                    <g className="coverage-wire" fill="none" stroke="#4F7D32" strokeOpacity=".62" strokeWidth="2.2" strokeDasharray="5 8" strokeLinecap="round">
-                      {coverageWires.routes.map((route, index) => <path key={index} d={route.path} />)}
+                    <g fill="none" stroke="#4F7D32" strokeLinecap="round" vectorEffect="non-scaling-stroke">
+                      {coverageWires.routes.map((route, index) => <path key={`glow-${index}`} d={route.path} strokeWidth="7" strokeOpacity=".09" />)}
+                      <g className="coverage-wire" strokeWidth="1.6" strokeDasharray="4 7" strokeOpacity=".72">
+                        {coverageWires.routes.map((route, index) => <path key={`wire-${index}`} d={route.path} />)}
+                      </g>
                     </g>
-                    <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="3">
-                      {coverageWires.routes.map((route, index) => <circle key={index} cx={route.x} cy={route.y} r="5" />)}
+                    <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="2" vectorEffect="non-scaling-stroke">
+                      {coverageWires.routes.map((route, index) => <circle key={`source-${index}`} cx={route.startX} cy={route.startY} r="3.5" />)}
+                    </g>
+                    <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="2.5" vectorEffect="non-scaling-stroke">
+                      {coverageWires.routes.map((route, index) => <circle key={`target-${index}`} cx={route.x} cy={route.y} r="5.5" />)}
                     </g>
                   </svg>}
 
                   <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
-                      <article key={region.name} data-coverage-region={index} className={`coverage-jelly min-w-0 rounded-2xl border border-white/90 bg-white/95 p-3 shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[4%] md:top-[70%]'}`}>
+                      <article key={region.name} data-coverage-region={index} className={`coverage-region-card min-w-0 rounded-2xl border border-white/95 bg-white/[0.97] p-3 shadow-[0_12px_32px_rgba(38,53,31,0.12)] ring-1 ring-[#26351F]/[0.05] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[1%] md:top-[53%]'}`}>
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
                           <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>
                         </div>
-                        <div className="mt-2 flex flex-wrap gap-1.5">{region.codes.map((code, countryIndex) => <span key={code} title={region.countries[countryIndex]} className="coverage-jelly coverage-country inline-flex cursor-default items-center gap-1.5 rounded-full border border-[#E7E8D9] bg-[#F8FAF6] py-1 pl-1 pr-2 text-[10px] font-medium text-[#46533D] sm:text-[11px]"><span className="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_0_1px_rgba(38,53,31,0.12)]"><span className="text-[11px] leading-none" aria-hidden="true">{countryFlag(code)}</span><Image src={`https://thesvg.org/icons/flag-${code.toLowerCase()}/circle.svg`} alt="" aria-hidden="true" width={24} height={24} unoptimized loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" /></span><span>{region.countries[countryIndex]}</span></span>)}</div>
+                        <div className="mt-2 flex flex-wrap gap-1.5">{region.codes.map((code, countryIndex) => <span key={code} title={region.countries[countryIndex]} className="coverage-country inline-flex cursor-default items-center gap-1.5 rounded-full border border-[#E7E8D9] bg-[#F8FAF6] py-1 pl-1 pr-2 text-[10px] font-medium text-[#46533D] sm:text-[11px]"><span className="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_0_1px_rgba(38,53,31,0.12)]"><span className="text-[11px] leading-none" aria-hidden="true">{countryFlag(code)}</span><Image src={`https://thesvg.org/icons/flag-${code.toLowerCase()}/circle.svg`} alt="" aria-hidden="true" width={24} height={24} unoptimized loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" /></span><span>{region.countries[countryIndex]}</span></span>)}</div>
                       </article>
                     ))}
                     <article className="coverage-jelly col-span-2 mx-auto flex items-center justify-center gap-2 rounded-full border border-white/90 bg-white/95 px-5 py-3 text-xs font-semibold text-[#26351F] shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:py-3.5 md:absolute md:bottom-[1%] md:left-1/2 md:col-span-1 md:-translate-x-1/2">
