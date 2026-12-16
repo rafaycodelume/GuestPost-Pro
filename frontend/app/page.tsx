@@ -1374,50 +1374,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               <div className="border-b border-[#E7E8D9]" aria-hidden="true" />
             </section>
 
-            <section aria-labelledby="coverage-title" className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-6 sm:pt-14">
-              <div className="overflow-hidden rounded-[28px] border border-[#E7E8D9] bg-[#F7F8F3] px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
-                <div className="mx-auto max-w-2xl text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4F7D32]">Publisher coverage</p>
-                  <h2 id="coverage-title" className="mt-2 text-[24px] font-semibold tracking-[-0.025em] text-[#26351F] sm:text-[30px]">Publisher sites across key markets</h2>
-                  <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#59624D] sm:text-[15px]">Browse publisher listings by region, with worldwide options available too.</p>
-                </div>
-
-                <div className="relative mx-auto mt-6 max-w-[1050px] md:mt-4">
-                  <svg className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[220px] w-full md:h-[370px]" viewBox="0 0 900 420" fill="none" role="img" aria-label="Dotted illustration of a world map" preserveAspectRatio="xMidYMid meet">
-                    <defs>
-                      <pattern id="coverage-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.1" fill="#C9D7BC" /></pattern>
-                      <clipPath id="coverage-world">
-                        <path d="M55 94 89 68l54-15 46 11 32 23-9 26-28 11-12 30-28 14-7 38-23 16-18-27-3-33-29-10-16-26-29-5-11-22z" />
-                        <path d="m188 231 27 9 26 23 8 34-12 43-19 38-14-20-3-36-18-23-9-34z" />
-                        <path d="m382 95 30-22 44-3 20 17-14 20-35 4-22 13-19-8z" />
-                        <path d="m402 133 29-10 36 17 15 37-12 45-22 48-19 38-20-28 2-40-20-35 4-37-16-22z" />
-                        <path d="m455 89 46-31 74 8 44 20 67 2 45 28-17 26-47 1-25 23-34-6-20 24-32-13-19-27-30 1-25-19-39 2-24-19z" />
-                        <path d="m704 267 34-20 43 11 22 30-12 39-31 17-37-15-20-31z" />
-                        <path d="m805 354 20-12 18 8-5 18-22 4z" />
-                      </clipPath>
-                    </defs>
-                    <rect width="900" height="420" fill="url(#coverage-dots)" clipPath="url(#coverage-world)" />
-                    <circle cx="300" cy="99" r="4" fill="#FFD16A" /><circle cx="572" cy="130" r="4" fill="#4F7D32" /><circle cx="738" cy="285" r="4" fill="#FFD16A" />
-                  </svg>
-
-                  <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-2 sm:gap-3 md:h-[370px] md:grid-cols-1 md:pt-0">
-                    {coverageRegions.map((region, index) => (
-                      <article key={region.name} className={`min-w-0 rounded-2xl border border-white/90 bg-white/95 p-3 shadow-[0_10px_28px_rgba(38,53,31,0.09)] sm:p-4 md:absolute md:max-w-[260px] ${index === 0 ? 'md:left-[3%] md:top-[22%]' : index === 1 ? 'md:right-[12%] md:top-[4%]' : index === 2 ? 'md:left-[37%] md:top-[48%]' : 'md:right-[8%] md:top-[61%]'}`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
-                          <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2 py-0.5 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>
-                        </div>
-                        <p className="mt-1.5 text-[11px] leading-snug text-[#59624D] sm:text-xs">{region.codes.map((code) => countryFlag(code)).join(' ')} <span className="ml-1">{region.countries.join(', ')}</span></p>
-                      </article>
-                    ))}
-                    <article className="col-span-2 flex items-center justify-center gap-2 rounded-2xl border border-white/90 bg-white/95 px-4 py-3 text-xs font-medium text-[#26351F] shadow-[0_10px_28px_rgba(38,53,31,0.09)] sm:py-3.5 md:absolute md:bottom-[2%] md:left-1/2 md:col-span-1 md:-translate-x-1/2">
-                      <Globe size={15} className="shrink-0 text-[#4F7D32]" /> Worldwide listings <span className="rounded-full bg-[#FFF8E8] px-2 py-0.5 text-[11px] font-semibold text-[#70551B]">{globalListingsCount}</span>
-                    </article>
-                  </div>
-                </div>
-              </div>
-            </section>
-
             <section id="marketplace" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -1585,6 +1541,50 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                 </>
               )}
+            </section>
+            <section aria-labelledby="coverage-title" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-10 sm:px-6 sm:pt-16">
+              <div className="relative isolate overflow-hidden rounded-[28px] border border-[#DDE6D5] bg-gradient-to-br from-[#F2F7EF] via-[#F8F9F5] to-[#FFF9E8] px-4 py-8 shadow-[0_18px_50px_rgba(38,53,31,0.06)] sm:px-8 sm:py-10 lg:px-12">
+                <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-[#FFD16A]/20 blur-3xl" aria-hidden="true" />
+                <div className="mx-auto max-w-2xl text-center">
+                  <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#DDE6D5] bg-white/80 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3D6428]"><Globe size={14} /> Publisher coverage</p>
+                  <h2 id="coverage-title" className="mt-3 text-[25px] font-semibold tracking-[-0.03em] text-[#26351F] sm:text-[32px]">Reach publishers across key markets</h2>
+                  <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#59624D] sm:text-[15px]">Explore publisher listings by region, compare country options and find a fit for your campaign.</p>
+                </div>
+
+                <div className="relative mx-auto mt-7 max-w-[1080px] md:mt-5">
+                  <svg className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[210px] w-full opacity-90 md:h-[390px]" viewBox="0 0 900 420" fill="none" role="img" aria-label="Dotted illustration of a world map" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                      <pattern id="coverage-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.1" fill="#C9D7BC" /></pattern>
+                      <clipPath id="coverage-world">
+                        <path d="M55 94 89 68l54-15 46 11 32 23-9 26-28 11-12 30-28 14-7 38-23 16-18-27-3-33-29-10-16-26-29-5-11-22z" />
+                        <path d="m188 231 27 9 26 23 8 34-12 43-19 38-14-20-3-36-18-23-9-34z" />
+                        <path d="m382 95 30-22 44-3 20 17-14 20-35 4-22 13-19-8z" />
+                        <path d="m402 133 29-10 36 17 15 37-12 45-22 48-19 38-20-28 2-40-20-35 4-37-16-22z" />
+                        <path d="m455 89 46-31 74 8 44 20 67 2 45 28-17 26-47 1-25 23-34-6-20 24-32-13-19-27-30 1-25-19-39 2-24-19z" />
+                        <path d="m704 267 34-20 43 11 22 30-12 39-31 17-37-15-20-31z" />
+                        <path d="m805 354 20-12 18 8-5 18-22 4z" />
+                      </clipPath>
+                    </defs>
+                    <rect width="900" height="420" fill="url(#coverage-dots)" clipPath="url(#coverage-world)" />
+                    <circle cx="300" cy="99" r="5" fill="#FFD16A" /><circle cx="572" cy="130" r="5" fill="#4F7D32" /><circle cx="738" cy="285" r="5" fill="#FFD16A" />
+                  </svg>
+
+                  <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-2 sm:gap-3 md:h-[390px] md:grid-cols-1 md:pt-0">
+                    {coverageRegions.map((region, index) => (
+                      <article key={region.name} className={`min-w-0 rounded-2xl border border-white/90 bg-white/95 p-3 shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:p-4 md:absolute md:w-[270px] ${index === 0 ? 'md:left-[2%] md:top-[22%]' : index === 1 ? 'md:right-[10%] md:top-[3%]' : index === 2 ? 'md:left-[37%] md:top-[48%]' : 'md:right-[6%] md:top-[62%]'}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
+                          <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>
+                        </div>
+                        <p className="mt-1.5 text-[11px] leading-snug text-[#59624D] sm:text-xs"><span className="mr-1.5 whitespace-nowrap">{region.codes.map((code) => countryFlag(code)).join(' ')}</span>{region.countries.join(', ')}</p>
+                      </article>
+                    ))}
+                    <article className="col-span-2 mx-auto flex items-center justify-center gap-2 rounded-full border border-white/90 bg-white/95 px-5 py-3 text-xs font-semibold text-[#26351F] shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:py-3.5 md:absolute md:bottom-[1%] md:left-1/2 md:col-span-1 md:-translate-x-1/2">
+                      <Globe size={15} className="shrink-0 text-[#4F7D32]" /> Worldwide publishers <span className="rounded-full bg-[#FFF2C8] px-2.5 py-1 text-[11px] font-bold text-[#70551B]">{globalListingsCount}</span>
+                    </article>
+                  </div>
+                </div>
+              </div>
             </section>
             <section id="how-it-works" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-24 sm:px-6">
               <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
