@@ -1637,14 +1637,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     ))}
                   </div>
                 </div>
-                <div className="relative z-10 mx-auto mt-5 grid max-w-[900px] grid-cols-2 overflow-hidden rounded-2xl border border-white/90 bg-white/70 shadow-[0_8px_24px_rgba(38,53,31,0.055)] backdrop-blur-md sm:grid-cols-4">
-                  {[
-                    { value: sites.length, label: 'Publisher listings' },
-                    { value: availableCountries.length, label: 'Countries listed' },
-                    { value: coverageRegions.length, label: 'Key regions' },
-                    { value: globalListingsCount, label: 'Global placements' },
-                  ].map((metric, index) => <div key={metric.label} className={`flex items-center gap-3 px-4 py-3 sm:justify-center sm:px-5 sm:py-3.5 ${index % 2 === 1 ? 'border-l border-[#E6EBE0] sm:border-l' : ''} ${index > 1 ? 'border-t border-[#E6EBE0] sm:border-t-0' : ''} ${index === 2 ? 'sm:border-l' : ''}`}><span className="h-2 w-2 shrink-0 rounded-full bg-[#7AA45C] shadow-[0_0_0_4px_rgba(122,164,92,0.12)]" /><span className="grid min-w-0"><strong className="text-[15px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-base">{metric.value.toLocaleString()}</strong><span className="truncate text-[9px] font-medium uppercase tracking-[0.1em] text-[#78816F] sm:text-[10px]">{metric.label}</span></span></div>)}
-                </div>
               </div>
             </section>
             <section id="how-it-works" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-24 sm:px-6">
