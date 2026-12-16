@@ -94,6 +94,8 @@ export type BlogPost = {
   author: string;
   coverImage: string;
   coverAlt: string;
+  coverTitle: string;
+  coverCaption: string;
   metaTitle: string;
   metaDescription: string;
   status: "draft" | "published";

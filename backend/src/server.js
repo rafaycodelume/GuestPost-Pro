@@ -295,6 +295,8 @@ const blogPostSchema = z.object({
   author: z.string().trim().min(2).max(80).default("GuestPost Pro"),
   coverImage: z.string().trim().max(2048).default("").refine((value) => !value || isHttpUrl(value), "Cover image must use an http or https URL."),
   coverAlt: z.string().trim().max(300).default(""),
+  coverTitle: z.string().trim().max(180).default(""),
+  coverCaption: z.string().trim().max(300).default(""),
   metaTitle: z.string().trim().max(70).default(""),
   metaDescription: z.string().trim().max(200).default(""),
   status: z.enum(["draft", "published"]).default("draft"),
