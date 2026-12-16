@@ -292,6 +292,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [saving, setSaving] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const scrolledRef = useRef(false);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState<{ saved: number; remaining: number; error: string | null; reloadError: string | null } | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -405,7 +406,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }, [draftLoaded]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+      if (next === scrolledRef.current) return;
+      scrolledRef.current = next;
+      setScrolled(next);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -1260,7 +1266,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       {/* ============ MARKETPLACE (hidden during checkout / thank you) ============ */}
       {view === 'marketplace' && (
         <>
-          <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white/95 backdrop-blur transition-all duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_8px_24px_rgba(38,53,31,0.04)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
+          <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white transition-[border-color,box-shadow] duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_6px_18px_rgba(38,53,31,0.035)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
               <a href="#home" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
                 <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-[9px] shadow-sm" />
@@ -1424,7 +1430,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
                 <FilterPanel prefix="desk" />
               </div>
-              <div data-safe-area-sticky-top className="sticky z-30 -mx-4 mt-6 border-y border-[#E7E8D9] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 68px)' }}>
+              <div data-safe-area-sticky-top className="sticky z-30 -mx-4 mt-6 border-y border-[#E7E8D9] bg-white px-4 py-3 sm:-mx-6 sm:px-6" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 68px)' }}>
                 <div className="flex items-center gap-2">
                   <button onClick={() => setFiltersOpen(true)} className={`${secondaryBtn} !px-4 !py-2.5 !text-[13px] md:hidden`}><SlidersHorizontal size={14} /> Filters {activePills.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#4F7D32] px-1 text-[11px] font-medium text-white tabular-nums">{activePills.length}</span>}</button>
                   <div className="min-w-0 flex-1"><SearchField id="sticky-search" compact /></div>
@@ -1458,7 +1464,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               ) : (
                 <>
-                  <div className="minimal-scroll mt-6 hidden overflow-x-auto border-y border-[#E7E8D9] bg-white md:block">
+                  <div className="minimal-scroll mt-6 hidden overflow-x-auto border-y border-[#E7E8D9] md:block">
                     <table className="w-full min-w-[1040px] border-collapse bg-white text-left text-sm">
                       <thead>
                         <tr className="border-b border-[#E7E8D9] text-[11px] uppercase tracking-[0.08em] text-[#6D775F]">
@@ -1479,7 +1485,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                         {shown.map((site) => {
                           const added = selectedIds.has(site.domain);
                           return (
-                            <tr key={site.domain} onClick={() => toggleSite(site)} className={`cursor-pointer border-b border-[#F3F3E8] transition duration-200 ease-out hover:bg-[#FFFDF7] ${added ? 'bg-[#F4F8F0]' : ''}`}>
+                            <tr key={site.domain} onClick={() => toggleSite(site)} className={`cursor-pointer border-b border-[#F3F3E8] transition-colors duration-150 ease-out hover:bg-[#FFFDF7] ${added ? 'bg-[#F4F8F0]' : ''}`}>
                               <td className="px-2 py-[18px]"><input type="checkbox" checked={added} onClick={(event) => event.stopPropagation()} onChange={() => toggleSite(site)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} /></td>
                               <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{site.domain[0].toUpperCase()}</span><div className="min-w-0"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-[190px] cursor-pointer truncate whitespace-nowrap rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category}</p></div></div></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.category}</td>
