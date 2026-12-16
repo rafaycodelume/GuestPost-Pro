@@ -10,9 +10,9 @@ import { ApiError, beginCheckout, capturePayPalPayment, clearStoredCustomerToken
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
-  PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
+  PenLine, Link2, RotateCcw, Menu, ArrowUpRight, ArrowUp, ArrowDown,
   ArrowUpDown, SlidersHorizontal, CheckCircle2, ArrowLeft, Loader2, Download,
-  MessageCircle, UserRound,
+  MessageCircle, UserRound, Megaphone, Layers3,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -39,10 +39,11 @@ const TELEGRAM_SUPPORT_USERNAME = /^[A-Za-z0-9_]{5,32}$/.test(RAW_TELEGRAM_SUPPO
 const RAW_TEAMS_SUPPORT_URL = (process.env.NEXT_PUBLIC_TEAMS_SUPPORT_URL ?? '').trim();
 const TEAMS_SUPPORT_URL = (() => { try { const url = new URL(RAW_TEAMS_SUPPORT_URL); return url.protocol === 'https:' ? url.toString() : ''; } catch { return ''; } })();
 const QUICK_FILTERS = [
-  { id: 'high-da', label: 'High DA 60+', icon: TrendingUp },
-  { id: 'under-100', label: 'Under $100', icon: Sparkles },
-  { id: 'fast', label: 'Fast Delivery', icon: Zap },
-  { id: 'high-traffic', label: 'Traffic 100K+', icon: Globe },
+  { id: 'press-release', label: 'Press Release', icon: Megaphone },
+  { id: 'premium', label: 'Premium Sites', icon: BadgeCheck },
+  { id: 'standard', label: 'Standard Sites', icon: Layers3 },
+  { id: 'basic', label: 'Basic Sites', icon: FileText },
+  { id: 'global', label: 'Global Sites', icon: Globe },
 ] as const;
 type QuickId = typeof QUICK_FILTERS[number]['id'];
 
@@ -559,10 +560,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       if (price === '$200-$500' && (s.price < 200 || s.price > 500)) return false;
       if (price === '$500+' && s.price < 500) return false;
       if (tat !== 'Any Time' && s.turnaround !== tat) return false;
-      if (quick.includes('high-da') && s.da < 60) return false;
-      if (quick.includes('under-100') && s.price >= 100) return false;
-      if (quick.includes('fast') && !['24 Hours', '2-3 Days'].includes(s.turnaround)) return false;
-      if (quick.includes('high-traffic') && s.traffic < 100000) return false;
+      const authorityFloor = Math.min(s.da, s.dr);
+      if (quick.includes('press-release') && !/press[\s-]?releases?/i.test(s.category)) return false;
+      if (quick.includes('premium') && authorityFloor < 80) return false;
+      if (quick.includes('standard') && (authorityFloor < 50 || authorityFloor >= 80)) return false;
+      if (quick.includes('basic') && authorityFloor >= 50) return false;
+      if (quick.includes('global') && s.country !== 'Global') return false;
       return true;
     });
     const sorted = [...list];
@@ -662,7 +665,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }
   function applyFilter(fn: () => void) { fn(); setVisible(12); }
   function toggleQuick(id: QuickId) {
-    setQuick((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+    setQuick((prev) => prev.includes(id) ? [] : [id]);
     setVisible(12);
   }
   function handleSort(column: 'da' | 'dr' | 'traffic' | 'price') {
