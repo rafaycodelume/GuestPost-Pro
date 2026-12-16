@@ -1626,18 +1626,24 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
                   <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
-                      <article key={region.name} data-coverage-region={index} tabIndex={0} onPointerEnter={() => setActiveCoverageRegion(index)} onPointerLeave={() => setActiveCoverageRegion(null)} onFocus={() => setActiveCoverageRegion(index)} onBlur={() => setActiveCoverageRegion(null)} className={`coverage-region-card min-w-0 rounded-2xl border border-white/95 bg-white/[0.97] p-3 shadow-[0_12px_32px_rgba(38,53,31,0.12)] ring-1 ring-[#26351F]/[0.05] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[1%] md:top-[53%]'}`}>
+                      <article key={region.name} data-coverage-region={index} tabIndex={0} onPointerEnter={() => setActiveCoverageRegion(index)} onPointerLeave={() => setActiveCoverageRegion(null)} onFocus={() => setActiveCoverageRegion(index)} onBlur={() => setActiveCoverageRegion(null)} className={`coverage-region-card min-w-0 rounded-2xl border border-white/95 bg-white/[0.97] p-3 shadow-[0_12px_32px_rgba(38,53,31,0.12)] ring-1 ring-[#26351F]/[0.05] sm:p-4 md:absolute md:w-[300px] ${activeCoverageRegion === index ? 'coverage-region-card-active' : ''} ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[1%] md:top-[53%]'}`}>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
+                          <div className="flex min-w-0 items-center gap-2.5"><span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#DFE9D8] bg-gradient-to-br from-white to-[#EDF4E8] text-[10px] font-bold tracking-[0.06em] text-[#557944] shadow-[inset_0_1px_0_#fff]">0{index + 1}</span><div className="min-w-0"><span className="block text-[8px] font-semibold uppercase tracking-[0.14em] text-[#859078]">Regional coverage</span><h3 className="truncate text-[13px] font-semibold leading-tight text-[#26351F] sm:text-sm">{region.name}</h3></div></div>
                           <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>
                         </div>
+                        <div className="ml-10 mt-2 text-[9px] font-medium uppercase tracking-[0.09em] text-[#75806A]">{region.codes.length} featured countries</div>
                         <div className="mt-2 flex flex-wrap gap-1.5">{region.codes.map((code, countryIndex) => <span key={code} title={region.countries[countryIndex]} className="coverage-country inline-flex cursor-default items-center gap-1.5 rounded-full border border-[#E7E8D9] bg-[#F8FAF6] py-1 pl-1 pr-2 text-[10px] font-medium text-[#46533D] sm:text-[11px]"><span className="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_0_1px_rgba(38,53,31,0.12)]"><span className="text-[11px] leading-none" aria-hidden="true">{countryFlag(code)}</span><Image src={`https://thesvg.org/icons/flag-${code.toLowerCase()}/circle.svg`} alt="" aria-hidden="true" width={24} height={24} unoptimized loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" /></span><span>{region.countries[countryIndex]}</span></span>)}</div>
                       </article>
                     ))}
-                    <article className="coverage-jelly col-span-2 mx-auto flex items-center justify-center gap-2 rounded-full border border-white/90 bg-white/95 px-5 py-3 text-xs font-semibold text-[#26351F] shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:py-3.5 md:absolute md:bottom-[1%] md:left-1/2 md:col-span-1 md:-translate-x-1/2">
-                      <Globe size={15} className="shrink-0 text-[#4F7D32]" /> Worldwide publishers <span className="rounded-full bg-[#FFF2C8] px-2.5 py-1 text-[11px] font-bold text-[#70551B]">{globalListingsCount}</span>
-                    </article>
                   </div>
+                </div>
+                <div className="relative z-10 mx-auto mt-2 grid max-w-[900px] grid-cols-2 overflow-hidden rounded-2xl border border-white/90 bg-white/70 shadow-[0_8px_24px_rgba(38,53,31,0.055)] backdrop-blur-md sm:grid-cols-4">
+                  {[
+                    { value: sites.length, label: 'Publisher listings' },
+                    { value: availableCountries.length, label: 'Countries listed' },
+                    { value: coverageRegions.length, label: 'Key regions' },
+                    { value: globalListingsCount, label: 'Global placements' },
+                  ].map((metric, index) => <div key={metric.label} className={`flex items-center gap-3 px-4 py-3 sm:justify-center sm:px-5 sm:py-3.5 ${index % 2 === 1 ? 'border-l border-[#E6EBE0] sm:border-l' : ''} ${index > 1 ? 'border-t border-[#E6EBE0] sm:border-t-0' : ''} ${index === 2 ? 'sm:border-l' : ''}`}><span className="h-2 w-2 shrink-0 rounded-full bg-[#7AA45C] shadow-[0_0_0_4px_rgba(122,164,92,0.12)]" /><span className="grid min-w-0"><strong className="text-[15px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] sm:text-base">{metric.value.toLocaleString()}</strong><span className="truncate text-[9px] font-medium uppercase tracking-[0.1em] text-[#78816F] sm:text-[10px]">{metric.label}</span></span></div>)}
                 </div>
               </div>
             </section>
