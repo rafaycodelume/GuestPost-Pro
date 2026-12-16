@@ -80,8 +80,8 @@ export default function InteractiveWorldMap(props: HTMLAttributes<HTMLDivElement
           <circle className="coverage-map-pulse" cx="1400" cy="400" r="10" /><circle className="coverage-map-pulse" cx="1700" cy="730" r="10" />
         </g>
         <g className="coverage-map-markers" aria-hidden="true">
-          <circle cx="490" cy="340" r="8" /><circle cx="1020" cy="260" r="8" />
-          <circle cx="1400" cy="400" r="8" /><circle cx="1700" cy="730" r="8" />
+          <circle data-coverage-pin="north-america" cx="490" cy="340" r="8" /><circle data-coverage-pin="europe" cx="1020" cy="260" r="8" />
+          <circle data-coverage-pin="asia" cx="1400" cy="400" r="8" /><circle data-coverage-pin="oceania" cx="1700" cy="730" r="8" />
         </g>
       </svg>
       {hoveredCountry && <div ref={tooltipRef} className="coverage-map-tooltip pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-white/90 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#26351F] shadow-[0_8px_24px_rgba(38,53,31,0.16)]">{hoveredCountry}</div>}
