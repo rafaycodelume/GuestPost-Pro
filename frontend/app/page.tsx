@@ -1590,14 +1590,34 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </div>
             </section>
           </main>
-          <footer className="border-t border-[#E7E8D9] bg-white">
-            <div className="mx-auto grid max-w-[1200px] grid-cols-2 items-stretch gap-3 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-4 md:gap-8 md:py-12">
-              <div className="col-span-2 rounded-2xl border border-[#E7E8D9] bg-[#F7F8F3] p-4 md:col-span-1 md:rounded-none md:border-0 md:bg-transparent md:p-0"><p className="text-[17px]"><BrandWordmark /></p><p className="mt-2 max-w-xs text-sm leading-relaxed text-[#59624D]">Compare guest-post publisher listings, prices and delivery estimates.</p></div>
-              <div className="rounded-2xl border border-[#E7E8D9] bg-white p-4 md:rounded-none md:border-0 md:p-0"><p className="text-sm font-semibold text-[#26351F]">Marketplace</p><ul className="mt-3 space-y-2.5 text-sm text-[#59624D]"><li><a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Browse Sites</a></li><li><a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a></li><li><a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a></li><li><a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a></li></ul></div>
-              <div className="rounded-2xl border border-[#E7E8D9] bg-white p-4 md:rounded-none md:border-0 md:p-0"><p className="text-sm font-semibold text-[#26351F]">Company</p><ul className="mt-3 space-y-2.5 text-sm text-[#59624D]"><li><Link href="/about" className="transition duration-200 ease-out hover:text-[#26351F]">About</Link></li><li><Link href="/contact" className="transition duration-200 ease-out hover:text-[#26351F]">Contact</Link></li><li><Link href="/blogs" className="transition duration-200 ease-out hover:text-[#26351F]">Blog</Link></li></ul></div>
-              <div className="col-span-2 rounded-2xl border border-[#E7E8D9] bg-white p-4 md:col-span-1 md:rounded-none md:border-0 md:p-0"><p className="text-sm font-semibold text-[#26351F]">Policies</p><ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-sm text-[#59624D] md:grid-cols-1"><li><Link href="/privacy" className="transition duration-200 ease-out hover:text-[#26351F]">Privacy Policy</Link></li><li><Link href="/terms" className="transition duration-200 ease-out hover:text-[#26351F]">Terms &amp; Conditions</Link></li><li><Link href="/disclaimer" className="transition duration-200 ease-out hover:text-[#26351F]">Disclaimer</Link></li></ul></div>
+          <footer className="mt-20 bg-[#202D1B] text-white">
+            <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+              <div className="grid items-center gap-8 border-b border-white/10 py-10 sm:py-14 lg:grid-cols-[1fr_auto_1fr] lg:gap-12 lg:py-16">
+                <div className="max-w-sm">
+                  <p className="text-lg font-semibold tracking-tight text-white">Guest posting, made clearer.</p>
+                  <p className="mt-2 text-sm leading-6 text-white/65">Compare publisher metrics, countries and pricing before you choose a placement.</p>
+                  <a href="#marketplace" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#D4E9C8] transition hover:text-white">Explore the marketplace <ArrowRight size={15} /></a>
+                </div>
+                <a href="#home" className="mx-auto flex flex-col items-center gap-3 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]" aria-label="GuestPost Pro home">
+                  <img src="/icon.svg" alt="" aria-hidden="true" className="h-12 w-12 rounded-[14px] shadow-lg" />
+                  <span className="text-[17px] font-extrabold tracking-[-0.05em] text-white">GuestPost <span className="text-[#B7D7A7]">Pro</span></span>
+                </a>
+                <form className="w-full max-w-md lg:ml-auto" role="search" onSubmit={(event) => { event.preventDefault(); setVisible(12); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                  <label htmlFor="footer-site-search" className="mb-2 block text-sm font-semibold text-white">Search publisher sites</label>
+                  <div className="flex gap-2 rounded-full border border-white/15 bg-white/[0.07] p-1.5 transition focus-within:border-[#B7D7A7] focus-within:ring-2 focus-within:ring-[#B7D7A7]/20">
+                    <Search size={17} className="ml-2.5 mt-2 shrink-0 text-white/55" />
+                    <input id="footer-site-search" value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Type a website domain…" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-white outline-none placeholder:text-white/45" />
+                    <button type="submit" className="shrink-0 rounded-full bg-[#4F7D32] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5D8F3C]">Search</button>
+                  </div>
+                </form>
+              </div>
+              <div className="grid gap-7 border-b border-white/10 py-8 sm:grid-cols-3 sm:gap-10 sm:py-9">
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/80">Marketplace</p><ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60"><li><a href="#marketplace" className="transition hover:text-white">Browse sites</a></li><li><a href="#how-it-works" className="transition hover:text-white">How it works</a></li><li><a href="#reviews" className="transition hover:text-white">Reviews</a></li><li><a href="#faq" className="transition hover:text-white">FAQ</a></li></ul></div>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/80">Company</p><ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60"><li><Link href="/about" className="transition hover:text-white">About</Link></li><li><Link href="/contact" className="transition hover:text-white">Contact</Link></li><li><Link href="/blogs" className="transition hover:text-white">Blog</Link></li></ul></div>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/80">Policies</p><ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60"><li><Link href="/privacy" className="transition hover:text-white">Privacy</Link></li><li><Link href="/terms" className="transition hover:text-white">Terms</Link></li><li><Link href="/disclaimer" className="transition hover:text-white">Disclaimer</Link></li></ul></div>
+              </div>
+              <p className="py-4 text-center text-xs text-white/45">© {new Date().getFullYear()} GuestPost Pro. All rights reserved.</p>
             </div>
-            <p className="border-t border-[#E7E8D9] py-4 text-center text-xs text-[#6D775F]">© {new Date().getFullYear()} GuestPost Pro. All rights reserved.</p>
           </footer>
         </>
       )}
