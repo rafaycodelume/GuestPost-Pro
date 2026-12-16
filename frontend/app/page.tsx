@@ -1658,25 +1658,33 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </div>
             </section>
             <section id="reviews" className="mt-20 scroll-mt-24 px-4 sm:px-6">
-              <div className="mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#E7E8D9] bg-[#F7F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
-                <div className="mx-auto max-w-2xl text-center">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F7D32]"><ShieldCheck size={14} /> Independent review profiles</span>
-                  <h2 className="mt-4 text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#26351F] sm:text-[34px]">Find us on the platforms you trust.</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#59624D] sm:text-[15px]">Read feedback directly from our public profiles. Ratings and reviews stay on their original platforms.</p>
+              <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#E7E8D9] bg-[#F7F8F3] px-5 py-7 sm:px-8 sm:py-9 lg:px-11 lg:py-10">
+                <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-[#E7E8D9]/80" aria-hidden="true" />
+                <div className="pointer-events-none absolute -right-8 -top-16 h-52 w-52 rounded-full border border-[#E7E8D9]/70" aria-hidden="true" />
+                <div className="relative grid items-end gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+                  <div className="max-w-xl">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F7D32]"><ShieldCheck size={14} /> Independent review profiles</span>
+                    <h2 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.035em] text-[#26351F] sm:text-[36px]">A closer look at the experience.</h2>
+                    <p className="mt-3 max-w-lg text-sm leading-6 text-[#59624D] sm:text-[15px]">Explore our profiles on trusted review platforms. Read customer feedback where it was originally posted.</p>
+                  </div>
+                  <div className="flex items-center gap-3 rounded-2xl border border-[#E7E8D9] bg-white/80 px-4 py-3.5 shadow-[0_5px_18px_rgba(38,53,31,.035)] sm:px-5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDF5E7] text-[#4F7D32]"><ArrowUpRight size={18} /></span>
+                    <p className="text-[13px] leading-5 text-[#59624D] sm:text-sm">Reviews and ratings are shown on each platform’s own profile.</p>
+                  </div>
                 </div>
-                <div className="mt-7 grid gap-3 md:grid-cols-3 md:gap-4">
+                <div className="relative mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
                   {[
-                    { name: 'Google Business Profile', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', action: 'Open Google profile' },
-                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', action: 'Open Trustpilot profile' },
-                    { name: 'G2', url: process.env.NEXT_PUBLIC_G2_PROFILE_URL, brand: 'g2', action: 'Open G2 profile' },
+                    { name: 'Google Business Profile', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', action: 'Read Google reviews', accent: 'border-l-[#4285F4]', logoWrap: 'bg-[#EEF4FF]' },
+                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', action: 'Read Trustpilot reviews', accent: 'border-l-[#00B67A]', logoWrap: 'bg-[#EAF8F2]' },
+                    { name: 'G2', url: process.env.NEXT_PUBLIC_G2_PROFILE_URL, brand: 'g2', action: 'Read G2 reviews', accent: 'border-l-[#FF492C]', logoWrap: 'bg-[#FFF0ED]' },
                   ].map((platform) => {
                     const logo = platform.brand === 'google'
-                      ? <GoogleBusinessProfile className="h-14 w-14 shrink-0" role="img" aria-label="Google Business Profile logo" />
+                      ? <GoogleBusinessProfile className="h-9 w-9 shrink-0" role="img" aria-label="Google Business Profile logo" />
                       : platform.brand === 'trustpilot'
-                        ? <Trustpilot className="h-10 w-[164px] max-w-full shrink-0" role="img" aria-label="Trustpilot logo" />
-                        : <G2 className="h-14 w-14 shrink-0" role="img" aria-label="G2 logo" />;
-                    const card = <><span className="flex h-[92px] items-center justify-center">{logo}</span>{platform.brand !== 'trustpilot' && <span className="mt-4 block text-center text-[15px] font-semibold tracking-[-0.01em] text-[#26351F]">{platform.name}</span>}<span className="mt-1.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={14} />}</span></>;
-                    const className = `group rounded-2xl border border-[#E7E8D9] bg-white px-4 py-5 shadow-[0_5px_20px_rgba(38,53,31,.035)] transition duration-200 ${platform.url ? 'hover:-translate-y-1 hover:border-[#B7C9A9] hover:shadow-[0_12px_28px_rgba(38,53,31,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'opacity-90'}`;
+                        ? <Trustpilot className="h-7 w-[116px] max-w-full shrink-0" role="img" aria-label="Trustpilot logo" />
+                        : <G2 className="h-9 w-9 shrink-0" role="img" aria-label="G2 logo" />;
+                    const card = <><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${platform.logoWrap}`}>{logo}</span><span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold tracking-[-0.015em] text-[#26351F]">{platform.name}</span><span className="mt-1 flex items-center gap-1 text-[12px] font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />}</span></span></>;
+                    const className = `group flex min-h-[94px] items-center gap-3.5 rounded-2xl border border-[#E7E8D9] border-l-[3px] ${platform.accent} bg-white px-4 py-4 shadow-[0_5px_18px_rgba(38,53,31,.035)] transition duration-200 sm:px-5 ${platform.url ? 'hover:-translate-y-1 hover:border-[#C9D8BD] hover:shadow-[0_14px_30px_rgba(38,53,31,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'opacity-90'}`;
                     return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{card}</a> : <div key={platform.name} aria-disabled="true" className={className}>{card}</div>;
                   })}
                 </div>
