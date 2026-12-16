@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { GoogleBusinessProfile, Trustpilot, G2, Gmail2026, Telegram, Whatsapp, MicrosoftTeams } from '@thesvg/react';
 import BrandWordmark from './_components/BrandWordmark';
 import { ApiError, beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
@@ -1576,7 +1577,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
                           <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>
                         </div>
-                        <p className="mt-1.5 text-[11px] leading-snug text-[#59624D] sm:text-xs"><span className="mr-1.5 whitespace-nowrap">{region.codes.map((code) => countryFlag(code)).join(' ')}</span>{region.countries.join(', ')}</p>
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-snug text-[#59624D] sm:text-xs"><span className="inline-flex shrink-0 items-center gap-1" aria-label={`${region.countries.join(', ')} flags`}>{region.codes.map((code, countryIndex) => <span key={code} title={region.countries[countryIndex]} className="relative inline-flex h-3.5 w-5 overflow-hidden rounded-[3px] bg-white align-middle shadow-[0_0_0_1px_rgba(38,53,31,0.12)]"><span className="text-[11px] leading-none" aria-hidden="true">{countryFlag(code)}</span><Image src={`https://thesvg.org/icons/flag-${code.toLowerCase()}/default.svg`} alt={region.countries[countryIndex]} width={24} height={16} unoptimized loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" /></span>)}</span><span>{region.countries.join(', ')}</span></p>
                       </article>
                     ))}
                     <article className="col-span-2 mx-auto flex items-center justify-center gap-2 rounded-full border border-white/90 bg-white/95 px-5 py-3 text-xs font-semibold text-[#26351F] shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:py-3.5 md:absolute md:bottom-[1%] md:left-1/2 md:col-span-1 md:-translate-x-1/2">
