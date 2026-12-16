@@ -302,6 +302,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const explicitCheckoutRequested = useRef(false);
   const coverageMapRef = useRef<HTMLDivElement>(null);
   const [coverageWires, setCoverageWires] = useState<{ width: number; height: number; routes: Array<{ path: string; startX: number; startY: number; x: number; y: number }> } | null>(null);
+  const [activeCoverageRegion, setActiveCoverageRegion] = useState<number | null>(null);
 
   // ---- Checkout state ----
   const [view, setView] = useState<CheckoutView>('marketplace');
@@ -1600,13 +1601,13 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
 
                 <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const x = event.clientX - bounds.left; const y = event.clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -14}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -10}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }} onPointerLeave={() => { const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-7 h-[370px] max-w-[1280px] md:mt-5 md:h-[560px]">
-                  <InteractiveWorldMap style={{ transform: 'scale(1.04)' }} className="absolute left-1/2 top-0 h-[350px] w-[140%] max-w-none -translate-x-1/2 md:h-[570px] md:w-full" />
+                  <InteractiveWorldMap activeRegion={activeCoverageRegion} style={{ transform: 'scale(1.04)' }} className="absolute left-1/2 top-0 h-[350px] w-[140%] max-w-none -translate-x-1/2 md:h-[570px] md:w-full" />
                   <div aria-hidden="true" className="pointer-events-none absolute z-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFD16A]/20 blur-3xl transition-[left,top] duration-150 ease-out" style={{ left: 'var(--spot-x, 50%)', top: 'var(--spot-y, 50%)' }} />
                   {coverageWires && <svg aria-hidden="true" viewBox={`0 0 ${coverageWires.width} ${coverageWires.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-[1] hidden h-full w-full overflow-visible md:block">
                     <g fill="none" stroke="#4F7D32" strokeLinecap="round" vectorEffect="non-scaling-stroke">
                       {coverageWires.routes.map((route, index) => <path key={`glow-${index}`} d={route.path} strokeWidth="7" strokeOpacity=".09" />)}
                       <g className="coverage-wire" strokeWidth="1.6" strokeDasharray="4 7" strokeOpacity=".72">
-                        {coverageWires.routes.map((route, index) => <path key={`wire-${index}`} d={route.path} />)}
+                        {coverageWires.routes.map((route, index) => <path key={`wire-${index}`} className={activeCoverageRegion === index ? 'coverage-wire-active' : ''} d={route.path} />)}
                       </g>
                     </g>
                     <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="2" vectorEffect="non-scaling-stroke">
@@ -1619,7 +1620,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
                   <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
-                      <article key={region.name} data-coverage-region={index} className={`coverage-region-card min-w-0 rounded-2xl border border-white/95 bg-white/[0.97] p-3 shadow-[0_12px_32px_rgba(38,53,31,0.12)] ring-1 ring-[#26351F]/[0.05] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[1%] md:top-[53%]'}`}>
+                      <article key={region.name} data-coverage-region={index} tabIndex={0} onPointerEnter={() => setActiveCoverageRegion(index)} onPointerLeave={() => setActiveCoverageRegion(null)} onFocus={() => setActiveCoverageRegion(index)} onBlur={() => setActiveCoverageRegion(null)} className={`coverage-region-card min-w-0 rounded-2xl border border-white/95 bg-white/[0.97] p-3 shadow-[0_12px_32px_rgba(38,53,31,0.12)] ring-1 ring-[#26351F]/[0.05] sm:p-4 md:absolute md:w-[300px] ${index === 0 ? 'md:left-[1%] md:top-[20%]' : index === 1 ? 'md:left-[58%] md:top-[1%]' : index === 2 ? 'md:left-[35%] md:top-[42%]' : 'md:right-[1%] md:top-[53%]'}`}>
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="truncate text-[13px] font-semibold text-[#26351F] sm:text-sm">{region.name}</h3>
                           <span className="shrink-0 rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-semibold text-[#3D6428] sm:text-[11px]">{region.count} {region.count === 1 ? 'site' : 'sites'}</span>

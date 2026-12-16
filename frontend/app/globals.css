@@ -103,11 +103,17 @@ select {
 .coverage-world-grid { fill: none; stroke: #AFC2A1; stroke-width: 1; stroke-opacity: .2; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-contours { fill: none; stroke: #8EA47C; stroke-width: 1.15; stroke-opacity: .22; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-world-country { cursor: crosshair; transform-box: fill-box; transform-origin: center; transition: fill .18s ease, stroke .18s ease, stroke-width .18s ease, transform .22s cubic-bezier(.2,.75,.25,1), filter .22s ease; }
+.coverage-world-country-related { fill: #DDE9D2; stroke: #91AA7D; stroke-width: 2; }
 .coverage-world-country:hover, .coverage-world-country:focus-visible { fill: #FFD16A; stroke: #4F7D32; stroke-width: 2.8; transform: translateY(-3px) scale(1.018); filter: url(#coverage-hover-shadow); outline: none; }
 .coverage-world-continent-labels { fill: #536748; font-size: 18px; font-weight: 700; letter-spacing: 3px; opacity: .4; pointer-events: none; text-anchor: middle; }
 .coverage-map-marker-pulses circle { fill: #4F7D32; fill-opacity: .24; pointer-events: none; }
+.coverage-map-pulse-active { animation-duration: 1.35s; fill-opacity: .48 !important; }
 .coverage-map-markers [data-coverage-pin] { fill: #4F7D32; stroke: #FFFFFF; stroke-width: 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.coverage-map-markers .coverage-map-pin-active { fill: #F5B52E; filter: drop-shadow(0 0 6px rgb(245 181 46 / 55%)); }
 .coverage-map-marker-halo { fill: #4F7D32; fill-opacity: .13; stroke: #4F7D32; stroke-opacity: .24; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.coverage-map-marker-halo-active { fill: #FFD16A; fill-opacity: .34; stroke: #D99B22; stroke-opacity: .6; }
+.coverage-wire-active { stroke: #BD8E25; stroke-opacity: .96; stroke-width: 2.4; }
+.coverage-region-card:focus-visible { outline: 2px solid #4F7D32; outline-offset: 3px; }
 .coverage-map-tooltip { animation: fade-in .16s ease both; }
 @keyframes coverage-map-pulse {
   0% { transform: scale(0.55); opacity: 0.75; }

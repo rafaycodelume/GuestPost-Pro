@@ -4,11 +4,19 @@ import countries, { VIEW_BOX } from "world-map-country-shapes";
 import { useRef, useState, type HTMLAttributes } from "react";
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+const regionCountries = [
+  new Set(["US", "CA"]),
+  new Set(["GB", "DE", "FR", "ES", "NL"]),
+  new Set(["AE", "IN", "PK", "SG", "TH", "ID"]),
+  new Set(["AU"]),
+];
 
-export default function InteractiveWorldMap(props: HTMLAttributes<HTMLDivElement>) {
+type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null };
+
+export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
   const [hoveredCountry, setHoveredCountry] = useState("");
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const { className, style, ...containerProps } = props;
+  const { className, style, activeRegion = null, ...containerProps } = props;
   return (
     <div {...containerProps} className={className} style={style}>
       <svg
@@ -19,8 +27,8 @@ export default function InteractiveWorldMap(props: HTMLAttributes<HTMLDivElement
         onPointerMove={(event) => {
           if (!tooltipRef.current) return;
           const bounds = event.currentTarget.getBoundingClientRect();
-          const x = Math.max(12, Math.min(event.clientX - bounds.left + 14, bounds.width - 128));
-          const y = Math.max(10, Math.min(event.clientY - bounds.top + 14, bounds.height - 46));
+          const x = Math.max(12, Math.min(event.clientX - bounds.left + 16, bounds.width - 202));
+          const y = Math.max(10, Math.min(event.clientY - bounds.top + 16, bounds.height - 62));
           tooltipRef.current.style.left = `${x}px`;
           tooltipRef.current.style.top = `${y}px`;
         }}
@@ -64,7 +72,7 @@ export default function InteractiveWorldMap(props: HTMLAttributes<HTMLDivElement
               <path
                 key={id}
                 d={shape}
-                className="coverage-world-country"
+                className={`coverage-world-country${activeRegion !== null && regionCountries[activeRegion]?.has(id) ? " coverage-world-country-related" : ""}`}
                 fill="url(#coverage-country-texture)"
                 stroke="#FFFFFF"
                 strokeWidth="1.65"
@@ -96,17 +104,17 @@ export default function InteractiveWorldMap(props: HTMLAttributes<HTMLDivElement
           <text x="1690" y="620">OCEANIA</text>
         </g>
         <g className="coverage-map-marker-pulses" aria-hidden="true">
-          <circle className="coverage-map-pulse" cx="490" cy="340" r="10" /><circle className="coverage-map-pulse" cx="1020" cy="260" r="10" />
-          <circle className="coverage-map-pulse" cx="1400" cy="400" r="10" /><circle className="coverage-map-pulse" cx="1700" cy="730" r="10" />
+          <circle className={`coverage-map-pulse${activeRegion === 0 ? " coverage-map-pulse-active" : ""}`} cx="490" cy="340" r="10" /><circle className={`coverage-map-pulse${activeRegion === 1 ? " coverage-map-pulse-active" : ""}`} cx="1020" cy="260" r="10" />
+          <circle className={`coverage-map-pulse${activeRegion === 2 ? " coverage-map-pulse-active" : ""}`} cx="1400" cy="400" r="10" /><circle className={`coverage-map-pulse${activeRegion === 3 ? " coverage-map-pulse-active" : ""}`} cx="1700" cy="730" r="10" />
         </g>
         <g className="coverage-map-markers" aria-hidden="true">
-          <circle className="coverage-map-marker-halo" cx="490" cy="340" r="15" /><circle data-coverage-pin="north-america" cx="490" cy="340" r="7" />
-          <circle className="coverage-map-marker-halo" cx="1020" cy="260" r="15" /><circle data-coverage-pin="europe" cx="1020" cy="260" r="7" />
-          <circle className="coverage-map-marker-halo" cx="1400" cy="400" r="15" /><circle data-coverage-pin="asia" cx="1400" cy="400" r="7" />
-          <circle className="coverage-map-marker-halo" cx="1700" cy="730" r="15" /><circle data-coverage-pin="oceania" cx="1700" cy="730" r="7" />
+          <circle className={`coverage-map-marker-halo${activeRegion === 0 ? " coverage-map-marker-halo-active" : ""}`} cx="490" cy="340" r="15" /><circle className={activeRegion === 0 ? "coverage-map-pin-active" : ""} data-coverage-pin="north-america" cx="490" cy="340" r="7" />
+          <circle className={`coverage-map-marker-halo${activeRegion === 1 ? " coverage-map-marker-halo-active" : ""}`} cx="1020" cy="260" r="15" /><circle className={activeRegion === 1 ? "coverage-map-pin-active" : ""} data-coverage-pin="europe" cx="1020" cy="260" r="7" />
+          <circle className={`coverage-map-marker-halo${activeRegion === 2 ? " coverage-map-marker-halo-active" : ""}`} cx="1400" cy="400" r="15" /><circle className={activeRegion === 2 ? "coverage-map-pin-active" : ""} data-coverage-pin="asia" cx="1400" cy="400" r="7" />
+          <circle className={`coverage-map-marker-halo${activeRegion === 3 ? " coverage-map-marker-halo-active" : ""}`} cx="1700" cy="730" r="15" /><circle className={activeRegion === 3 ? "coverage-map-pin-active" : ""} data-coverage-pin="oceania" cx="1700" cy="730" r="7" />
         </g>
       </svg>
-      {hoveredCountry && <div ref={tooltipRef} className="coverage-map-tooltip pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-white/90 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#26351F] shadow-[0_8px_24px_rgba(38,53,31,0.16)]">{hoveredCountry}</div>}
+      {hoveredCountry && <div ref={tooltipRef} className="coverage-map-tooltip pointer-events-none absolute left-3 top-3 z-20 flex min-w-[174px] items-center gap-2.5 rounded-xl border border-white/90 bg-white/95 px-3 py-2.5 text-[#26351F] shadow-[0_10px_28px_rgba(38,53,31,0.18)] backdrop-blur-sm"><span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDF6E7]"><span className="h-2 w-2 rounded-full bg-[#4F7D32] shadow-[0_0_0_4px_rgba(79,125,50,0.12)]" /></span><span className="grid gap-0.5"><span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7B856F]">Country / territory</span><span className="text-xs font-semibold leading-tight">{hoveredCountry}</span></span></div>}
     </div>
   );
 }
