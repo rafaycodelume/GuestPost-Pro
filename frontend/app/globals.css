@@ -85,6 +85,25 @@ select {
 }
 .animate-fade-in { animation: fade-in 0.35s ease both; }
 
+@keyframes coverage-jelly {
+  0% { transform: translateY(0) scale(1); }
+  42% { transform: translateY(-8px) scale(1.055, 1.035); }
+  68% { transform: translateY(-3px) scale(0.99, 1.015); }
+  100% { transform: translateY(-5px) scale(1.025); }
+}
+.coverage-jelly { transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 240ms ease; }
+.coverage-jelly:hover { animation: coverage-jelly 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.coverage-country { transition: background-color 180ms ease, box-shadow 220ms ease; }
+.coverage-country:hover { background-color: #EDF6E7; box-shadow: 0 5px 14px rgb(38 53 31 / 12%); }
+.coverage-map-pulse { transform-box: fill-box; transform-origin: center; animation: coverage-map-pulse 2.4s ease-out infinite; }
+@keyframes coverage-map-pulse {
+  0% { transform: scale(0.55); opacity: 0.75; }
+  80%, 100% { transform: scale(2.3); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coverage-jelly, .coverage-jelly:hover, .coverage-map-pulse { animation: none; transition: none; }
+}
+
 .route-progress-overlay {
   position: fixed;
   inset: 0;
