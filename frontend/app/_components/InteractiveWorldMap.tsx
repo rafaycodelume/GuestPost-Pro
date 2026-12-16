@@ -4,6 +4,12 @@ import countries, { VIEW_BOX } from "world-map-country-shapes";
 import { useRef, useState, type HTMLAttributes } from "react";
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+const regionCountries = [
+  new Set(["US", "CA"]),
+  new Set(["GB", "DE", "FR", "ES", "NL"]),
+  new Set(["AE", "IN", "PK", "SG", "TH", "ID"]),
+  new Set(["AU"]),
+];
 
 type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null };
 
@@ -76,7 +82,7 @@ export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
               <path
                 key={id}
                 d={shape}
-                className="coverage-world-country"
+                className={`coverage-world-country${activeRegion !== null && regionCountries[activeRegion]?.has(id) ? " coverage-world-country-related" : ""}`}
                 fill="url(#coverage-country-texture)"
                 stroke="#FFFFFF"
                 strokeWidth="1.65"

@@ -109,6 +109,7 @@ select {
 .coverage-map-scan { pointer-events: none; }
 .coverage-map-scan rect { opacity: .72; }
 .coverage-world-country { cursor: crosshair; transform-box: fill-box; transform-origin: center; transition: fill .18s ease, stroke .18s ease, stroke-width .18s ease, transform .22s cubic-bezier(.2,.75,.25,1), filter .22s ease; }
+.coverage-world-country-related { fill: #DDE9D2; stroke: #91AA7D; stroke-width: 2; }
 .coverage-world-country:hover, .coverage-world-country:focus-visible { fill: #FFD16A; stroke: #4F7D32; stroke-width: 2.8; transform: translateY(-3px) scale(1.018); filter: url(#coverage-hover-shadow); outline: none; }
 .coverage-world-continent-labels { fill: #536748; font-size: 18px; font-weight: 700; letter-spacing: 3px; opacity: .4; pointer-events: none; text-anchor: middle; }
 .coverage-map-marker-pulses circle { fill: #4F7D32; fill-opacity: .24; pointer-events: none; }
