@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { GoogleBusinessProfile, Trustpilot, G2 } from '@thesvg/react';
 import BrandWordmark from './_components/BrandWordmark';
 import { beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
@@ -1549,14 +1550,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   {[
                     { name: 'Google Business Profile', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', action: 'Open Google profile' },
                     { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', action: 'Open Trustpilot profile' },
-                    { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, brand: 'clutch', action: 'Open Clutch profile' },
+                    { name: 'G2', url: process.env.NEXT_PUBLIC_G2_PROFILE_URL, brand: 'g2', action: 'Open G2 profile' },
                   ].map((platform) => {
                     const logo = platform.brand === 'google'
-                      ? <svg viewBox="0 0 192 192" className="h-[58px] w-[58px] shrink-0" role="img" aria-label="Google Business Profile logo"><rect x="8" y="8" width="176" height="176" rx="38" fill="#4285F4"/><path fill="#7BAAF7" d="M32 40h128l12 46H20z"/><path fill="#3F51B5" d="M20 86h152v5c0 12-9 22-20 22s-20-10-20-22c0 12-9 22-20 22s-20-10-20-22c0 12-9 22-20 22s-20-10-20-22c0 12-9 22-20 22S32 103 32 91z"/><path fill="#4285F4" d="M38 113h116v49H38z"/><text x="96" y="151" fill="#FFF" fontFamily="Arial,sans-serif" fontSize="42" fontWeight="700" textAnchor="middle">G</text></svg>
+                      ? <GoogleBusinessProfile className="h-14 w-14 shrink-0" role="img" aria-label="Google Business Profile logo" />
                       : platform.brand === 'trustpilot'
-                        ? <span className="inline-flex min-w-0 items-center gap-2.5" aria-label="Trustpilot logo"><svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0 text-[#00B67A]" role="img" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg><span className="whitespace-nowrap text-[21px] font-bold tracking-[-0.055em] text-[#202124]">Trustpilot</span></span>
-                        : <svg viewBox="0 0 406 115" className="h-12 w-[150px] shrink-0" role="img" aria-label="Clutch logo"><circle cx="299" cy="75" r="13" fill="#E62415"/><text x="5" y="88" fill="#17313B" fontFamily="Arial,sans-serif" fontSize="82" fontWeight="700" letterSpacing="-6"><tspan fill="#D94A26">C</tspan><tspan>lutch</tspan></text></svg>;
-                    const card = <><span className="flex h-[92px] items-center justify-center">{logo}</span><span className="mt-4 block text-center text-[15px] font-semibold tracking-[-0.01em] text-[#26351F]">{platform.name}</span><span className="mt-1.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={14} />}</span></>;
+                        ? <Trustpilot className="h-10 w-[164px] max-w-full shrink-0" role="img" aria-label="Trustpilot logo" />
+                        : <G2 className="h-14 w-14 shrink-0" role="img" aria-label="G2 logo" />;
+                    const card = <><span className="flex h-[92px] items-center justify-center">{logo}</span>{platform.brand !== 'trustpilot' && <span className="mt-4 block text-center text-[15px] font-semibold tracking-[-0.01em] text-[#26351F]">{platform.name}</span>}<span className="mt-1.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={14} />}</span></>;
                     const className = `group rounded-2xl border border-[#E7E8D9] bg-white px-4 py-5 shadow-[0_5px_20px_rgba(38,53,31,.035)] transition duration-200 ${platform.url ? 'hover:-translate-y-1 hover:border-[#B7C9A9] hover:shadow-[0_12px_28px_rgba(38,53,31,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'opacity-90'}`;
                     return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{card}</a> : <div key={platform.name} aria-disabled="true" className={className}>{card}</div>;
                   })}
