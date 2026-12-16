@@ -299,6 +299,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const toastTimer = useRef<number | null>(null);
   const recoveredPaidOrder = useRef(false);
   const explicitCheckoutRequested = useRef(false);
+  const coverageMapRef = useRef<HTMLDivElement>(null);
 
   // ---- Checkout state ----
   const [view, setView] = useState<CheckoutView>('marketplace');
@@ -1552,8 +1553,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#59624D] sm:text-[15px]">Explore publisher listings by region, compare country options and find a fit for your campaign.</p>
                 </div>
 
-                <div className="relative mx-auto mt-7 max-w-[1080px] md:mt-5">
-                  <svg className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[210px] w-full md:h-[390px]" viewBox="0 0 960 480" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+                <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const x = event.clientX - bounds.left; const y = event.clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -12}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -9}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }} onPointerLeave={() => { const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-7 h-[330px] max-w-[1180px] md:mt-5 md:h-[480px]">
+                  <svg style={{ transform: 'translate3d(var(--map-x, 0px), var(--map-y, 0px), 0) scale(1.025)', transition: 'transform 220ms ease-out' }} className="pointer-events-none absolute left-1/2 top-0 h-[310px] w-[132%] max-w-none -translate-x-1/2 md:h-[490px] md:w-full" viewBox="0 0 960 480" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
                     <defs>
                       <linearGradient id="world-land" x1="190" y1="40" x2="760" y2="440" gradientUnits="userSpaceOnUse"><stop stopColor="#F7FAF4" /><stop offset="0.55" stopColor="#E5EEDF" /><stop offset="1" stopColor="#D9E5CF" /></linearGradient>
                       <radialGradient id="world-glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 214 -420 0 475 196)" gradientUnits="userSpaceOnUse"><stop stopColor="#FFD16A" stopOpacity=".28" /><stop offset="1" stopColor="#FFD16A" stopOpacity="0" /></radialGradient>
@@ -1589,8 +1590,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     </g>
                     <g fill="#FFD16A"><circle cx="176" cy="154" r="2.5" /><circle cx="498" cy="158" r="2.5" /><circle cx="628" cy="195" r="2.5" /><circle cx="804" cy="357" r="2.5" /></g>
                   </svg>
+                  <div aria-hidden="true" className="pointer-events-none absolute z-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFD16A]/20 blur-3xl transition-[left,top] duration-150 ease-out" style={{ left: 'var(--spot-x, 50%)', top: 'var(--spot-y, 50%)' }} />
 
-                  <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-2 sm:gap-3 md:h-[390px] md:grid-cols-1 md:pt-0">
+                  <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
                       <article key={region.name} className={`min-w-0 rounded-2xl border border-white/90 bg-white/95 p-3 shadow-[0_12px_32px_rgba(38,53,31,0.11)] ring-1 ring-[#26351F]/[0.035] sm:p-4 md:absolute md:w-[270px] ${index === 0 ? 'md:left-[2%] md:top-[22%]' : index === 1 ? 'md:right-[10%] md:top-[3%]' : index === 2 ? 'md:left-[37%] md:top-[48%]' : 'md:right-[6%] md:top-[62%]'}`}>
                         <div className="flex items-center justify-between gap-2">
