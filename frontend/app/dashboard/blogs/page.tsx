@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowUpRight, BadgeCheck, BookOpenText, Check, CircleAlert, Eye, FileImage, FilePlus2, Loader2, LogOut, Plus, Save, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, BookOpenText, Check, CircleAlert, Eye, FileImage, FilePlus2, Loader2, LogOut, Plus, Save, Send, Trash2, Upload } from "lucide-react";
 import BrandWordmark from "../../_components/BrandWordmark";
 import BlogContent from "../../_components/BlogContent";
-import { adminBlogLogin, adminDeleteBlog, adminListBlogs, adminSaveBlog, type BlogPost, type BlogPostInput } from "@/lib/api";
+import { adminBlogLogin, adminDeleteBlog, adminListBlogs, adminSaveBlog, adminUploadBlogImage, type BlogPost, type BlogPostInput } from "@/lib/api";
 
 type EditorForm = Omit<BlogPostInput, "tags"> & { tags: string };
 
@@ -30,6 +30,7 @@ export default function AdminBlogsPage() {
   const [showPreview, setShowPreview] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [imageAlt, setImageAlt] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -84,6 +85,26 @@ export default function AdminBlogsPage() {
   function editPost(post: BlogPost) { setPostId(post.id); setForm(toEditor(post)); setError(""); setNotice(""); setShowPreview(false); }
   function changeTitle(title: string) { setForm((current) => ({ ...current, title, slug: postId ? current.slug : slugify(title) })); }
 
+  async function uploadImage(file: File, target: "cover" | "article") {
+    setError(""); setNotice("");
+    if (file.size > 5 * 1024 * 1024) { setError("Images must be 5 MB or smaller."); return; }
+    if (target === "article" && !imageAlt.trim()) { setError("Add an image description before uploading an article image."); return; }
+    setUploading(true);
+    try {
+      const { image } = await adminUploadBlogImage(token, file);
+      if (target === "cover") {
+        setForm((current) => ({ ...current, coverImage: image.url }));
+        setNotice("Featured image uploaded. Add its alt text before publishing.");
+      } else {
+        const markdownImage = `![${imageAlt.trim()}](${image.url})`;
+        setForm((current) => ({ ...current, content: `${current.content}${current.content.trim() ? "\n\n" : ""}${markdownImage}\n\n` }));
+        setImageAlt("");
+        setNotice("Article image uploaded and added to the article.");
+      }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Image upload failed."); }
+    finally { setUploading(false); }
+  }
+
   async function savePost(status: "draft" | "published") {
     if (!token) return;
     setSaving(true); setError(""); setNotice("");
@@ -127,8 +148,8 @@ export default function AdminBlogsPage() {
             <label className="block"><span className={labelClass}>Article title *</span><input required maxLength={180} value={form.title} onChange={(event) => changeTitle(event.target.value)} className={inputClass} placeholder="Write a clear, useful headline" /></label>
             <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px]"><label className="block"><span className={labelClass}>URL slug *</span><div className="flex min-h-11 items-center rounded-xl border border-[#E7E8D9] bg-[#F7F8F3] px-3.5 text-sm"><span className="shrink-0 text-[#8A927F]">/blogs/</span><input required value={form.slug} onChange={(event) => setForm((current) => ({ ...current, slug: slugify(event.target.value) }))} className="min-w-0 flex-1 bg-transparent outline-none" placeholder="your-article-slug" /></div></label><label className="block"><span className={labelClass}>Category</span><input maxLength={80} value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} className={inputClass} placeholder="SEO Guides" /></label></div>
             <label className="block"><span className={labelClass}>Short summary</span><textarea rows={2} maxLength={320} value={form.excerpt} onChange={(event) => setForm((current) => ({ ...current, excerpt: event.target.value }))} className={`${inputClass} resize-y`} placeholder="A useful summary shown on the blog listing and in search snippets." /><span className="mt-1 block text-right text-[11px] text-[#8A927F]">{form.excerpt.length}/320</span></label>
-            <div className="grid gap-3 rounded-xl border border-[#E7E8D9] bg-[#FCFDFB] p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"><label className="block"><span className={labelClass}>Image URL</span><input type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} className={inputClass} placeholder="https://.../image.jpg" /></label><label className="block"><span className={labelClass}>Image description</span><input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} className={inputClass} placeholder="Describe the image" /></label><button type="button" onClick={insertImage} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3 text-sm font-semibold text-[#3D6428] hover:bg-[#EDF6E7]"><FilePlus2 size={15} /> Insert</button><p className="text-xs leading-5 text-[#6D775F] sm:col-span-3"><FileImage size={13} className="mr-1 inline" />Use a publicly accessible image URL. Images added here are inserted into the article with alt text.</p></div>
-            <label className="block"><span className={labelClass}>Featured image URL</span><input type="url" value={form.coverImage} onChange={(event) => setForm((current) => ({ ...current, coverImage: event.target.value }))} className={inputClass} placeholder="https://.../featured-image.jpg" /></label>
+            <div className="grid gap-3 rounded-xl border border-[#E7E8D9] bg-[#FCFDFB] p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"><label className="block"><span className={labelClass}>Image URL</span><input type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} className={inputClass} placeholder="https://.../image.jpg" /></label><label className="block"><span className={labelClass}>Image description</span><input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} className={inputClass} placeholder="Describe the image" /></label><button type="button" onClick={insertImage} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3 text-sm font-semibold text-[#3D6428] hover:bg-[#EDF6E7]"><FilePlus2 size={15} /> Insert URL</button><label className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3 text-sm font-semibold text-[#3D6428] hover:bg-[#EDF6E7] sm:col-span-3 sm:w-fit ${uploading || !imageAlt.trim() ? "cursor-not-allowed opacity-60" : ""}`}><Upload size={15} />{uploading ? "Uploading…" : "Upload article image"}<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" disabled={uploading || !imageAlt.trim()} className="sr-only" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadImage(file, "article"); }} /></label><p className="text-xs leading-5 text-[#6D775F] sm:col-span-3"><FileImage size={13} className="mr-1 inline" />Upload a JPG, PNG, GIF, WebP or AVIF file up to 5 MB, or insert an existing image URL. Images are added with alt text.</p></div>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><label className="block"><span className={labelClass}>Featured image URL</span><input type="url" value={form.coverImage} onChange={(event) => setForm((current) => ({ ...current, coverImage: event.target.value }))} className={inputClass} placeholder="Paste an image URL or upload a file" /></label><label className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-4 text-sm font-semibold text-[#3D6428] hover:bg-[#EDF6E7] ${uploading ? "cursor-not-allowed opacity-60" : ""}`}><Upload size={15} />{uploading ? "Uploading…" : "Upload featured image"}<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" disabled={uploading} className="sr-only" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadImage(file, "cover"); }} /></label></div>
             {form.coverImage && <div className="grid gap-3 rounded-xl border border-[#E7E8D9] bg-[#FCFDFB] p-3 sm:grid-cols-[120px_minmax(0,1fr)]"><img src={form.coverImage} alt={form.coverAlt || "Featured image preview"} className="h-24 w-full rounded-lg bg-[#F1F4EC] object-cover sm:w-[120px]" /><label className="block"><span className={labelClass}>Featured image alt text *</span><input value={form.coverAlt} onChange={(event) => setForm((current) => ({ ...current, coverAlt: event.target.value }))} className={inputClass} placeholder="Describe what the image shows" /></label></div>}
             <label className="block"><span className={labelClass}>Article body * · Markdown supported</span><textarea required rows={20} maxLength={100000} value={form.content} onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))} className={`${inputClass} min-h-[380px] resize-y font-mono text-[13px] leading-6`} placeholder={"Start with a useful introduction…\n\n## Add a section heading\n\nWrite clear paragraphs, use **bold text**, add links as [descriptive text](https://example.com), and create bullet points with - ."} /><span className="mt-1 block text-right text-xs text-[#6D775F]">{words.toLocaleString()} words</span></label>
           </div>

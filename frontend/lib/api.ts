@@ -334,6 +334,15 @@ export function adminDeleteBlog(token: string, id: string) {
   return adminRequest<{ deleted: boolean }>(`/admin/blogs/${encodeURIComponent(id)}`, token, { method: "DELETE" });
 }
 
+export async function adminUploadBlogImage(token: string, file: File) {
+  const result = await adminRequest<{ image: { url: string; fileName: string; size: number } }>("/admin/blog-media", token, {
+    method: "POST",
+    headers: { "content-type": file.type },
+    body: file,
+  });
+  return { ...result, image: { ...result.image, url: new URL(result.image.url, API_URL).toString() } };
+}
+
 export function adminUpdateOrder(token: string, id: string, status: AdminStatus, message: string, links: string[]) {
   return adminRequest<{ order: AdminOrder; emailConfigured: boolean }>(`/admin/orders/${encodeURIComponent(id)}`, token, {
     method: "PATCH",

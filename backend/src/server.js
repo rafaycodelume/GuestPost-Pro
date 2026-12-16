@@ -1,5 +1,8 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -58,6 +61,7 @@ import {
 const app = express();
 app.set("trust proxy", process.env.TRUST_PROXY_HOPS ? Number(process.env.TRUST_PROXY_HOPS) : process.env.NODE_ENV === "production" ? 1 : false);
 const port = Number(process.env.PORT) || 4000;
+const blogMediaDirectory = resolve(process.env.BLOG_MEDIA_DIR || fileURLToPath(new URL("../data/blog-media", import.meta.url)));
 const allowedOrigins = new Set(
   (process.env.FRONTEND_ORIGIN ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:3000,http://localhost:3001"))
     .split(",")
@@ -150,6 +154,14 @@ app.post("/api/webhooks/stripe", express.raw({ type: "application/json", limit: 
 });
 
 app.use(express.json({ limit: "1mb" }));
+app.use("/media/blog", express.static(blogMediaDirectory, {
+  maxAge: "1y",
+  immutable: true,
+  setHeaders(res) {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  }
+}));
 
 const sessionSchema = z.string().uuid();
 const emailSchema = z.string().trim().email().max(254);
@@ -292,6 +304,34 @@ const blogPostSchema = z.object({
   }
 });
 const publicBlogPost = (post) => ({ ...post });
+
+function blogImageExtension(mimeType, buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) return "";
+  if (mimeType === "image/jpeg" && buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return ".jpg";
+  if (mimeType === "image/png" && buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return ".png";
+  if (mimeType === "image/gif" && buffer.length >= 6 && ["GIF87a", "GIF89a"].includes(buffer.toString("ascii", 0, 6))) return ".gif";
+  if (mimeType === "image/webp" && buffer.length >= 12 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") return ".webp";
+  if (mimeType === "image/avif" && buffer.length >= 12 && buffer.toString("ascii", 4, 8) === "ftyp" && ["avif", "avis"].includes(buffer.toString("ascii", 8, 12))) return ".avif";
+  return "";
+}
+
+app.post("/api/admin/blog-media", (req, res, next) => {
+  if (requireBlogAdmin(req, res)) next();
+}, express.raw({ type: ["image/jpeg", "image/png", "image/gif", "image/webp", "image/avif"], limit: "5mb" }), async (req, res) => {
+  if (process.env.NODE_ENV === "production" && !process.env.BLOG_MEDIA_DIR) {
+    return res.status(503).json({ error: "Persistent blog image storage is not configured. Attach a Render disk and set BLOG_MEDIA_DIR." });
+  }
+  const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+  if (!rateLimitAllowed("blog-media-upload", ip, 60, 60 * 60 * 1000)) return res.status(429).json({ error: "Upload limit reached. Try again later." });
+  const extension = blogImageExtension(req.get("content-type")?.split(";")[0].trim().toLowerCase(), req.body);
+  if (!extension) return res.status(415).json({ error: "Upload a valid JPG, PNG, GIF, WebP or AVIF image. SVG files are not supported." });
+  try {
+    await mkdir(blogMediaDirectory, { recursive: true });
+    const fileName = `${randomUUID()}${extension}`;
+    await writeFile(resolve(blogMediaDirectory, fileName), req.body, { flag: "wx" });
+    return res.status(201).json({ data: { image: { url: `/media/blog/${fileName}`, fileName, size: req.body.length } } });
+  } catch (error) { return sendError(res, error); }
+});
 
 app.get("/api/blogs", async (_req, res) => {
   try {

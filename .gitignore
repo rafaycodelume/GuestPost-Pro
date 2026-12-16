@@ -10,5 +10,6 @@ coverage/
 .env.*.local
 !**/.env.example
 backend/data/*.json
+backend/data/blog-media/
 !backend/data/.gitkeep
 frontend/next-env.d.ts.tmp
