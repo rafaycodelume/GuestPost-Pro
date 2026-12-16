@@ -1260,32 +1260,38 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       {view === 'marketplace' && (
         <>
           <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white/95 backdrop-blur transition-all duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_8px_24px_rgba(38,53,31,0.04)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
-            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
-              <a href="#home" className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
-                <BrandWordmark className="text-[19px]" />
+            <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
+              <a href="#home" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
+                <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-[9px] shadow-sm" />
+                <BrandWordmark className="text-[18px]" />
               </a>
-              <nav className="hidden items-center gap-8 text-[14px] font-medium text-[#59624D] lg:flex" aria-label="Primary">
+              <nav className="hidden shrink-0 items-center gap-5 text-[13px] font-medium text-[#59624D] xl:flex 2xl:gap-7 2xl:text-[14px]" aria-label="Primary">
                 <a href="#home" className="text-[#26351F] transition duration-200 ease-out hover:text-[#26351F]">Home</a>
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
-                <a href="#how-it-works" className="transition duration-200 ease-out hover:text-[#26351F]">How it works</a>
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
                 <a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a>
                 <Link href="/blogs" className="transition duration-200 ease-out hover:text-[#26351F]">Blog</Link>
-                <a href="#faq" className="transition duration-200 ease-out hover:text-[#26351F]">FAQ</a>
               </nav>
-              <div className="flex items-center gap-2">
+              <form className="relative mx-auto hidden w-full max-w-[380px] flex-1 md:block" role="search" onSubmit={(event) => { event.preventDefault(); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                <label className="sr-only" htmlFor="header-site-search">Search publisher sites</label>
+                <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7C8573]" />
+                <input id="header-site-search" value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-11 pr-10 text-sm text-[#26351F] outline-none transition placeholder:text-[#7C8573] hover:border-[#D5DDCB] focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" />
+                {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear site search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-1.5 text-[#59624D] transition hover:bg-[#EDF6E7] hover:text-[#26351F]"><X size={13} /></button>}
+              </form>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
                 {hasOrderItems && <button type="button" onClick={openCheckout} className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E7E8D9] bg-white text-[#26351F] transition duration-200 ease-out hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`View cart, ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`} title={`Cart · ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}>
                   <ShoppingCart size={18} />
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#4F7D32] px-1 text-[10px] font-semibold leading-none text-white tabular-nums">{cartItemCount > 99 ? '99+' : cartItemCount}</span>
                 </button>}
                 <Link href="/account" aria-label={customerSignedIn ? "My Account" : "Sign in"} title={customerSignedIn ? "My Account" : "Sign in"} className={`${secondaryBtn} !inline-flex !h-10 !w-10 !shrink-0 !px-0 !py-0 !text-[13px] min-[360px]:!w-auto min-[360px]:!px-3 sm:!h-auto sm:!w-auto sm:!px-4 sm:!py-2.5`}><UserRound size={15} /><span className="hidden min-[360px]:inline sm:hidden">{customerSignedIn ? "My Account" : "Sign in"}</span><span className="hidden sm:inline">{customerSignedIn ? "My Account" : "Sign in"}</span></Link>
                 <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
-                <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
+                <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] xl:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Toggle navigation" aria-expanded={mobileNav}><Menu size={18} /></button>
               </div>
             </div>
             {mobileNav && (
-              <nav className="border-t border-[#E7E8D9] bg-white px-4 py-3 lg:hidden">
+              <nav className="border-t border-[#E7E8D9] bg-white px-4 py-3 xl:hidden">
                 <div className="grid gap-1 text-sm font-medium text-[#59624D]">
+                  <label className="relative mb-2 block md:hidden"><span className="sr-only">Search publisher sites</span><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-4 text-sm outline-none focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" /></label>
                   <a href="#home" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Home</a>
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
