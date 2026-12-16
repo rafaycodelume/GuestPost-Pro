@@ -1553,7 +1553,42 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
 
                 <div className="relative mx-auto mt-7 max-w-[1080px] md:mt-5">
-                  <Image src="https://upload.wikimedia.org/wikipedia/commons/3/3d/Simplified_World_Map_%28Vector%29.svg" alt="" aria-hidden="true" width={2048} height={1024} unoptimized loading="lazy" className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[210px] w-full object-contain opacity-25 grayscale mix-blend-multiply md:h-[390px]" />
+                  <svg className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[210px] w-full md:h-[390px]" viewBox="0 0 960 480" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                      <linearGradient id="world-land" x1="190" y1="40" x2="760" y2="440" gradientUnits="userSpaceOnUse"><stop stopColor="#F7FAF4" /><stop offset="0.55" stopColor="#E5EEDF" /><stop offset="1" stopColor="#D9E5CF" /></linearGradient>
+                      <radialGradient id="world-glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 214 -420 0 475 196)" gradientUnits="userSpaceOnUse"><stop stopColor="#FFD16A" stopOpacity=".28" /><stop offset="1" stopColor="#FFD16A" stopOpacity="0" /></radialGradient>
+                      <pattern id="world-dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#75965E" fillOpacity=".42" /></pattern>
+                      <filter id="world-shadow" x="24" y="28" width="920" height="440" colorInterpolationFilters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9" /></filter>
+                      <clipPath id="world-land-mask">
+                        <path d="m73 119 15-27 22-9 18-25 34-10 22 13 24-6 25 13 22-3 18 16 26 1 12 19-10 15-25 2-8 17-25 7-10 20-20 6-8 25-18 4-12 21-18-7-9-20-22-5-11-19-26 1-18-14-23 3-18-15z" />
+                        <path d="m284 81 18-21 25-8 18 13 23 5 13 16-12 14-21-5-17 11-26-7z" />
+                        <path d="m285 250 24 10 18 19 1 23 18 23-10 26-10 31-16 31-10 36-13 14-12-24-2-28-12-22 4-24-15-23 3-24-11-21 8-27-3-18z" />
+                        <path d="m432 111 20-15 25 1 18-10 27 6 17-8 22 11 22-5 22 9 28-8 22 8 30-2 22 12 27-1 18 12 33-3 22 13 25-3 19 16-13 15-25 2-16 14-24-3-14 18-28-4-16 14-24-5-17 11-25-3-16 12-22-6-13 16-22-5-9 18-17 3-7-18-20-2-10-15-21 1-12-18-21 3-15-17-24 1-16-14-22 4-13-14-23 4-16-12-25 3-18-15z" />
+                        <path d="m459 204 24-13 27 6 17 15 21 7 17 24-10 22-10 30-19 24-12 33-15 35-17 19-12-23-1-29-13-25 2-25-10-21 9-19-9-20 11-17z" />
+                        <path d="m591 239 15 10 12 22-7 25-12 6-11-17-8-23z" />
+                        <path d="m642 248 10 5 6 17-9 14-10-10z" />
+                        <path d="m684 259 9 6 2 15-8 7-7-13z" />
+                        <path d="m710 271 10 6 3 13-9 4-7-11z" />
+                        <path d="m746 340 25-10 28 5 19 17 17 4 14 21-11 19-22 7-20 20-26-8-17-19-20-6-9-18 7-17z" />
+                        <path d="m839 399 11-7 13 4 5 10-12 6-13-4z" />
+                        <path d="m921 300 8-3 4 8-6 8-8-5z" />
+                      </clipPath>
+                    </defs>
+                    <ellipse cx="490" cy="225" rx="385" ry="186" fill="url(#world-glow)" />
+                    <g filter="url(#world-shadow)" opacity=".17"><rect x="56" y="52" width="840" height="360" fill="#304D25" clipPath="url(#world-land-mask)" /></g>
+                    <g clipPath="url(#world-land-mask)">
+                      <rect x="24" y="28" width="920" height="430" fill="url(#world-land)" />
+                      <rect x="24" y="28" width="920" height="430" fill="url(#world-dots)" />
+                      <path d="M46 170c146-48 261-45 379-5 112 38 238 43 497-14M62 209c170-50 289-42 402-3 124 43 273 45 429-2M125 260c124-30 228-19 331 15 118 40 231 42 360 8" stroke="#789267" strokeOpacity=".26" strokeWidth="1.2" />
+                    </g>
+                    <g clipPath="url(#world-land-mask)" stroke="#789267" strokeOpacity=".34" strokeWidth="1.2" strokeLinecap="round">
+                      <path d="m119 87 8 28-10 31 18 22-8 27m49-133-5 29 21 16-4 25 23 18m-125-4 26 3 21 25 29-1m-12-34 28 8 18-11 17 15m187-34 20 18-8 27 19 17-6 24m26-69 23 20-12 24 18 19-7 22m52-132 3 26 26 11-4 24 22 20m24-66 12 22-9 21 18 18m35-67-6 25 16 14-12 26 17 12m35-61 4 22 20 9-9 28m-201 39 18 8 10 27-8 22 11 19m-60-43 21 10 6 25-12 20m89-61 20 12 3 27-12 17m-260 42 17 14-6 22 12 15-11 32m-31-66 17 13-2 24 11 16m-78-155 15 12 23-4 16 12 25-7" />
+                    </g>
+                    <g fill="#4F7D32" stroke="#fff" strokeWidth="4">
+                      <circle cx="176" cy="154" r="7" /><circle cx="498" cy="158" r="7" /><circle cx="628" cy="195" r="7" /><circle cx="804" cy="357" r="7" />
+                    </g>
+                    <g fill="#FFD16A"><circle cx="176" cy="154" r="2.5" /><circle cx="498" cy="158" r="2.5" /><circle cx="628" cy="195" r="2.5" /><circle cx="804" cy="357" r="2.5" /></g>
+                  </svg>
 
                   <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-2 sm:gap-3 md:h-[390px] md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
