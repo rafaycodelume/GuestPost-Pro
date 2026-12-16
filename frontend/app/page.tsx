@@ -1263,14 +1263,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
               <a href="#home" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
                 <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-[9px] shadow-sm" />
-                <BrandWordmark className="text-[18px]" />
               </a>
               <nav className="hidden shrink-0 items-center gap-5 text-[13px] font-medium text-[#59624D] xl:flex 2xl:gap-7 2xl:text-[14px]" aria-label="Primary">
                 <a href="#home" className="text-[#26351F] transition duration-200 ease-out hover:text-[#26351F]">Home</a>
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
                 <a href="#marketplace" className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
                 <a href="#reviews" className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a>
-                <Link href="/blogs" className="transition duration-200 ease-out hover:text-[#26351F]">Blog</Link>
               </nav>
               <form className="relative mx-auto hidden w-full max-w-[380px] flex-1 md:block" role="search" onSubmit={(event) => { event.preventDefault(); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); }}>
                 <label className="sr-only" htmlFor="header-site-search">Search publisher sites</label>
@@ -1297,7 +1295,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <a href="#how-it-works" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
                   <a href="#marketplace" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
                   <a href="#reviews" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Reviews</a>
-                  <Link href="/blogs" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Blog</Link>
                   <a href="#faq" onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">FAQ</a>
                   <Link href="/account" onClick={() => setMobileNav(false)} className={`${secondaryBtn} mt-1 w-full`}>{customerSignedIn ? "My Account" : "Sign in"} <UserRound size={15} /></Link>
                   <a href="#marketplace" onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} mt-1`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
