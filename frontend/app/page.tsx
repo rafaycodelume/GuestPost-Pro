@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { GoogleBusinessProfile, Trustpilot, G2 } from '@thesvg/react';
+import { GoogleBusinessProfile, Trustpilot, G2, Gmail2026, Telegram, Whatsapp, MicrosoftTeams } from '@thesvg/react';
 import BrandWordmark from './_components/BrandWordmark';
 import { beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
@@ -10,7 +10,7 @@ import {
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
   PenLine, Link2, RotateCcw, Menu, Sparkles, ArrowUpRight, ArrowUp, ArrowDown,
   ArrowUpDown, SlidersHorizontal, CheckCircle2, ArrowLeft, Loader2, Download,
-  MessageCircle, UserRound, Mail,
+  MessageCircle, UserRound,
 } from 'lucide-react';
 
 type SelectedSite = {
@@ -33,6 +33,8 @@ const RAW_WHATSAPP_SUPPORT_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? 
 const WHATSAPP_SUPPORT_NUMBER = /^\d{7,15}$/.test(RAW_WHATSAPP_SUPPORT_NUMBER) ? RAW_WHATSAPP_SUPPORT_NUMBER : '';
 const RAW_TELEGRAM_SUPPORT_USERNAME = (process.env.NEXT_PUBLIC_TELEGRAM_USERNAME ?? '').trim().replace(/^@/, '');
 const TELEGRAM_SUPPORT_USERNAME = /^[A-Za-z0-9_]{5,32}$/.test(RAW_TELEGRAM_SUPPORT_USERNAME) ? RAW_TELEGRAM_SUPPORT_USERNAME : '';
+const RAW_TEAMS_SUPPORT_URL = (process.env.NEXT_PUBLIC_TEAMS_SUPPORT_URL ?? '').trim();
+const TEAMS_SUPPORT_URL = (() => { try { const url = new URL(RAW_TEAMS_SUPPORT_URL); return url.protocol === 'https:' ? url.toString() : ''; } catch { return ''; } })();
 const QUICK_FILTERS = [
   { id: 'high-da', label: 'High DA 60+', icon: TrendingUp },
   { id: 'under-100', label: 'Under $100', icon: Sparkles },
@@ -53,23 +55,6 @@ function dotColor(value: number) {
 function countryFlag(countryCode?: string) {
   if (!countryCode || !/^[a-z]{2}$/i.test(countryCode)) return '🌐';
   return [...countryCode.toUpperCase()].map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0))).join('');
-}
-function WhatsAppIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 720 720" className={className}>
-      <path fill="#25d366" d="M360 0C161.18 0 0 161.18 0 360c0 65.41 17.45 126.75 47.94 179.61L0 720l187.02-44.21C238.36 703.97 297.3 720 360 720c198.82 0 360-161.18 360-360S558.82 0 360 0m0 655.52c-60.17 0-116.13-17.98-162.82-48.87L86.69 634.79l30.99-105.61c-33.53-47.93-53.2-106.26-53.2-169.19C64.48 196.78 196.79 64.47 360 64.47s295.52 132.31 295.52 295.52S523.21 655.51 360 655.51Z" />
-      <path d="m444.35 407.52 87.1 41.06c4 1.88 6.56 5.94 6.2 10.34-.94 11.46-5.54 34.43-26.13 55.02-58.12 58.12-162.49-7.64-166.74-10.18-25.67-13.79-50.06-32.24-73.19-55.36-23.12-23.12-41.58-47.52-55.37-73.19-2.55-4.24-68.31-108.61-10.18-166.74 20.59-20.59 43.56-25.19 55.02-26.13 4.41-.36 8.46 2.2 10.34 6.2l41.07 87.1c1.94 4.12 1.09 9.02-2.13 12.24l-30.61 30.61c-6.62 6.62-8.56 16.93-4 25.11 11.17 20.03 26.19 39.32 43.59 57.07 17.75 17.4 37.04 32.43 57.07 43.59 8.18 4.56 18.48 2.62 25.11-4l30.61-30.61c3.22-3.22 8.12-4.08 12.24-2.13" />
-    </svg>
-  );
-}
-function TelegramIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid" className={className}>
-      <defs><linearGradient id="telegram-gradient" x1="50%" x2="50%" y1="0%" y2="100%"><stop offset="0%" stopColor="#2AABEE" /><stop offset="100%" stopColor="#229ED9" /></linearGradient></defs>
-      <path fill="url(#telegram-gradient)" d="M128 0C94.06 0 61.48 13.494 37.5 37.49A128.038 128.038 0 0 0 0 128c0 33.934 13.5 66.514 37.5 90.51C61.48 242.506 94.06 256 128 256s66.52-13.494 90.5-37.49c24-23.996 37.5-56.576 37.5-90.51 0-33.934-13.5-66.514-37.5-90.51C194.52 13.494 161.94 0 128 0Z" />
-      <path fill="#FFF" d="M57.94 126.648c37.32-16.256 62.2-26.974 74.64-32.152 35.56-14.786 42.94-17.354 47.76-17.441 1.06-.017 3.42.245 4.96 1.49 1.28 1.05 1.64 2.47 1.82 3.467.16.996.38 3.266.2 5.038-1.92 20.24-10.26 69.356-14.5 92.026-1.78 9.592-5.32 12.808-8.74 13.122-7.44.684-13.08-4.912-20.28-9.63-11.26-7.386-17.62-11.982-28.56-19.188-12.64-8.328-4.44-12.906 2.76-20.386 1.88-1.958 34.64-31.748 35.26-34.45.08-.338.16-1.598-.6-2.262-.74-.666-1.84-.438-2.64-.258-1.14.256-19.12 12.152-54 35.686-5.1 3.508-9.72 5.218-13.88 5.128-4.56-.098-13.36-2.584-19.9-4.708-8-2.606-14.38-3.984-13.82-8.41.28-2.304 3.46-4.662 9.52-7.072Z" />
-    </svg>
-  );
 }
 const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K', '50K to 100K', '100K to 500K', '500K to 1M'];
@@ -1705,16 +1690,21 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               <p className="mt-1 text-sm text-[#59624D]">Choose a channel to reach our team.</p>
               <div className="mt-4 space-y-2">
                 {WHATSAPP_SUPPORT_NUMBER ? (
-                  <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#25D366] hover:bg-[#F4FFF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                  <a href={`https://wa.me/${WHATSAPP_SUPPORT_NUMBER}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#25D366] hover:bg-[#F4FFF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><Whatsapp className="h-[21px] w-[21px] shrink-0" role="img" aria-label="WhatsApp logo" /><span className="flex-1">WhatsApp</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
                 ) : (
-                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><WhatsAppIcon className="h-[19px] w-[19px] shrink-0 text-[#25D366]" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
+                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><Whatsapp className="h-[21px] w-[21px] shrink-0" role="img" aria-label="WhatsApp logo" /><span className="flex-1">WhatsApp</span><span className="text-xs">Not configured</span></div>
                 )}
                 {TELEGRAM_SUPPORT_USERNAME ? (
-                  <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#229ED9] hover:bg-[#F3FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                  <a href={`https://t.me/${TELEGRAM_SUPPORT_USERNAME}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#229ED9] hover:bg-[#F3FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"><Telegram className="h-5 w-5 shrink-0" role="img" aria-label="Telegram logo" /><span className="flex-1">Telegram</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
                 ) : (
-                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><TelegramIcon className="h-5 w-5 shrink-0" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
+                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><Telegram className="h-5 w-5 shrink-0" role="img" aria-label="Telegram logo" /><span className="flex-1">Telegram</span><span className="text-xs">Not configured</span></div>
                 )}
-                <button type="button" onClick={() => { setContactMode('email'); setContactFeedback(null); }} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-left text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#F4F8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><Mail size={18} className="shrink-0 text-[#4F7D32]" /><span className="flex-1">Email support</span><ArrowUpRight size={15} className="text-[#6D775F]" /></button>
+                {TEAMS_SUPPORT_URL ? (
+                  <a href={TEAMS_SUPPORT_URL} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm font-medium text-[#26351F] transition hover:border-[#6264A7] hover:bg-[#F5F5FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6264A7]"><MicrosoftTeams className="h-5 w-5 shrink-0" role="img" aria-label="Microsoft Teams logo" /><span className="flex-1">Microsoft Teams</span><ArrowUpRight size={15} className="text-[#6D775F]" /></a>
+                ) : (
+                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-sm text-[#6D775F]"><MicrosoftTeams className="h-5 w-5 shrink-0" role="img" aria-label="Microsoft Teams logo" /><span className="flex-1">Microsoft Teams</span><span className="text-xs">Not configured</span></div>
+                )}
+                <button type="button" onClick={() => { setContactMode('email'); setContactFeedback(null); }} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#E7E8D9] px-3 text-left text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#F4F8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><Gmail2026 className="h-5 w-5 shrink-0" role="img" aria-label="Gmail logo" /><span className="flex-1">Email support</span><ArrowUpRight size={15} className="text-[#6D775F]" /></button>
               </div>
             </>}
           </section>
