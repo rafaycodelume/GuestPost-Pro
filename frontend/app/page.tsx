@@ -1658,33 +1658,35 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </div>
             </section>
             <section id="reviews" className="mt-20 scroll-mt-24 px-4 sm:px-6">
-              <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#E7E8D9] bg-[#F7F8F3] px-5 py-7 sm:px-8 sm:py-9 lg:px-11 lg:py-10">
-                <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-[#E7E8D9]/80" aria-hidden="true" />
-                <div className="pointer-events-none absolute -right-8 -top-16 h-52 w-52 rounded-full border border-[#E7E8D9]/70" aria-hidden="true" />
-                <div className="relative grid items-end gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
-                  <div className="max-w-xl">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F7D32]"><ShieldCheck size={14} /> Independent review profiles</span>
-                    <h2 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.035em] text-[#26351F] sm:text-[36px]">A closer look at the experience.</h2>
-                    <p className="mt-3 max-w-lg text-sm leading-6 text-[#59624D] sm:text-[15px]">Explore our profiles on trusted review platforms. Read customer feedback where it was originally posted.</p>
+              <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#3D5432] bg-[#26351F] px-5 py-7 shadow-[0_24px_70px_rgba(38,53,31,.16)] sm:px-8 sm:py-9 lg:px-11 lg:py-10">
+                <div className="pointer-events-none absolute -right-28 -top-44 h-[420px] w-[420px] rounded-full border border-white/[0.09]" aria-hidden="true" />
+                <div className="pointer-events-none absolute -right-8 -top-24 h-[280px] w-[280px] rounded-full border border-white/[0.08]" aria-hidden="true" />
+                <div className="pointer-events-none absolute bottom-0 right-[27%] h-40 w-40 rounded-full bg-[#F5B52E]/[0.08] blur-3xl" aria-hidden="true" />
+                <div className="relative grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+                  <div className="max-w-2xl">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6E8C8]"><ShieldCheck size={14} /> Independent review profiles</span>
+                    <h2 className="mt-4 text-[29px] font-semibold leading-[1.1] tracking-[-0.035em] text-white sm:text-[38px]">A closer look at the experience.</h2>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px]">Explore our profiles on trusted review platforms. Read customer feedback where it was originally posted.</p>
                   </div>
-                  <div className="flex items-center gap-3 rounded-2xl border border-[#E7E8D9] bg-white/80 px-4 py-3.5 shadow-[0_5px_18px_rgba(38,53,31,.035)] sm:px-5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDF5E7] text-[#4F7D32]"><ArrowUpRight size={18} /></span>
-                    <p className="text-[13px] leading-5 text-[#59624D] sm:text-sm">Reviews and ratings are shown on each platform’s own profile.</p>
+                  <div className="flex max-w-[310px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3.5 text-white/80 sm:px-5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5B52E] text-[#26351F]"><ArrowUpRight size={18} /></span>
+                    <p className="text-[13px] leading-5 sm:text-sm">Reviews and ratings are shown on each platform’s own profile.</p>
                   </div>
                 </div>
-                <div className="relative mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
+                <div className="relative mt-7 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-rows-2">
                   {[
-                    { name: 'Google Business Profile', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', action: 'Read Google reviews', accent: 'border-l-[#4285F4]', logoWrap: 'bg-[#EEF4FF]' },
-                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', action: 'Read Trustpilot reviews', accent: 'border-l-[#00B67A]', logoWrap: 'bg-[#EAF8F2]' },
-                    { name: 'G2', url: process.env.NEXT_PUBLIC_G2_PROFILE_URL, brand: 'g2', action: 'Read G2 reviews', accent: 'border-l-[#FF492C]', logoWrap: 'bg-[#FFF0ED]' },
-                  ].map((platform) => {
+                    { name: 'Google Business Profile', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', action: 'Read Google reviews', accent: 'border-[#4285F4]', logoWrap: 'bg-[#EEF4FF]' },
+                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', action: 'Read Trustpilot reviews', accent: 'border-[#00B67A]', logoWrap: 'bg-[#EAF8F2]' },
+                    { name: 'G2', url: process.env.NEXT_PUBLIC_G2_PROFILE_URL, brand: 'g2', action: 'Read G2 reviews', accent: 'border-[#FF492C]', logoWrap: 'bg-[#FFF0ED]' },
+                  ].map((platform, index) => {
+                    const featured = index === 0;
                     const logo = platform.brand === 'google'
-                      ? <GoogleBusinessProfile className="h-9 w-9 shrink-0" role="img" aria-label="Google Business Profile logo" />
+                      ? <GoogleBusinessProfile className={featured ? 'h-14 w-14 shrink-0' : 'h-10 w-10 shrink-0'} role="img" aria-label="Google Business Profile logo" />
                       : platform.brand === 'trustpilot'
-                        ? <Trustpilot className="h-7 w-[116px] max-w-full shrink-0" role="img" aria-label="Trustpilot logo" />
-                        : <G2 className="h-9 w-9 shrink-0" role="img" aria-label="G2 logo" />;
-                    const card = <><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${platform.logoWrap}`}>{logo}</span><span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold tracking-[-0.015em] text-[#26351F]">{platform.name}</span><span className="mt-1 flex items-center gap-1 text-[12px] font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />}</span></span></>;
-                    const className = `group flex min-h-[94px] items-center gap-3.5 rounded-2xl border border-[#E7E8D9] border-l-[3px] ${platform.accent} bg-white px-4 py-4 shadow-[0_5px_18px_rgba(38,53,31,.035)] transition duration-200 sm:px-5 ${platform.url ? 'hover:-translate-y-1 hover:border-[#C9D8BD] hover:shadow-[0_14px_30px_rgba(38,53,31,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'opacity-90'}`;
+                        ? <Trustpilot className="h-8 w-[136px] max-w-full shrink-0" role="img" aria-label="Trustpilot logo" />
+                        : <G2 className={featured ? 'h-11 w-11 shrink-0' : 'h-10 w-10 shrink-0'} role="img" aria-label="G2 logo" />;
+                    const className = `group relative flex min-h-[104px] items-center gap-4 overflow-hidden rounded-2xl border bg-white px-4 py-4 text-left shadow-[0_9px_25px_rgba(0,0,0,.12)] transition duration-300 sm:px-5 ${platform.accent} ${featured ? 'md:row-span-2 md:min-h-[220px] md:flex-col md:items-start md:justify-between md:p-6' : 'hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(0,0,0,.19)]'} ${platform.url ? 'hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B52E]' : 'opacity-90'}`;
+                    const card = <><span className={`flex shrink-0 items-center justify-center rounded-2xl ${featured ? 'h-[72px] w-[72px]' : 'h-14 w-14'} ${platform.logoWrap}`}>{logo}</span><span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold tracking-[-0.015em] text-[#26351F]">{platform.name}</span><span className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />}</span></span>{featured && <span className="absolute bottom-0 right-0 hidden h-28 w-28 translate-x-5 translate-y-8 rounded-full border-[14px] border-[#EEF4FF] md:block" aria-hidden="true" />}</>;
                     return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{card}</a> : <div key={platform.name} aria-disabled="true" className={className}>{card}</div>;
                   })}
                 </div>
