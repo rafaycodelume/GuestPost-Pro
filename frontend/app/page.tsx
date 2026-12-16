@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { GoogleBusinessProfile, Trustpilot, G2, Gmail2026, Telegram, Whatsapp, MicrosoftTeams } from '@thesvg/react';
 import BrandWordmark from './_components/BrandWordmark';
-import { beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
+import { ApiError, beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
   TrendingUp, Zap, FileText, Filter, ArrowRight, Clock, Globe, ShieldCheck,
@@ -296,6 +296,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [bulkResult, setBulkResult] = useState<{ saved: number; remaining: number; error: string | null; reloadError: string | null } | null>(null);
   const toastTimer = useRef<number | null>(null);
   const recoveredPaidOrder = useRef(false);
+  const explicitCheckoutRequested = useRef(false);
 
   // ---- Checkout state ----
   const [view, setView] = useState<CheckoutView>('marketplace');
@@ -339,7 +340,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [draftLoaded, setDraftLoaded] = useState(false);
 
   useEffect(() => {
-    const checkoutRequested = new URLSearchParams(window.location.search).get('checkout') === '1';
+    const params = new URLSearchParams(window.location.search);
+    const checkoutRequested = params.get('checkout') === '1';
+    explicitCheckoutRequested.current = checkoutRequested;
+    if (checkoutRequested) {
+      params.delete('checkout');
+      const query = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+    }
     try {
       const lastPaid = localStorage.getItem('guestpost-pro.last-paid');
       if (lastPaid) setLastPaidOrder(JSON.parse(lastPaid));
@@ -364,13 +372,13 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         if (typeof draft.agree === 'boolean') setAgree(draft.agree);
         if (draft.view === 'checkout' && [1, 2, 3].includes(draft.step)) {
           if (getStoredCustomerToken()) { setView('checkout'); setStep(draft.step); }
-          else window.location.replace('/account?returnTo=checkout');
         }
         if (draft.activeOrderId) setActiveOrderId(draft.activeOrderId);
         if (draft.paidReceipt) setPaidReceipt(draft.paidReceipt);
       }
     } catch { localStorage.removeItem('guestpost-pro.checkout-draft'); }
     if (checkoutRequested && getStoredCustomerToken()) { setView('checkout'); setStep(1); }
+    else if (checkoutRequested) { window.location.replace('/account?returnTo=checkout'); }
     setDraftLoaded(true);
   }, []);
 
@@ -386,10 +394,13 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       setCustomerSignedIn(true);
       setCheckoutAccount(user);
       setDetails((current) => ({ ...current, fullName: current.fullName || user.fullName, email: user.email }));
-    }).catch(() => {
+    }).catch((error: unknown) => {
       setCustomerSignedIn(false);
-      clearStoredCustomerToken();
-      window.location.replace('/account?returnTo=checkout');
+      if (error instanceof ApiError && error.status === 401) {
+        clearStoredCustomerToken();
+        if (explicitCheckoutRequested.current) window.location.replace('/account?returnTo=checkout');
+        else setView('marketplace');
+      }
     });
   }, [draftLoaded]);
 
