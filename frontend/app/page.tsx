@@ -1557,6 +1557,18 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const x = event.clientX - bounds.left; const y = event.clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -14}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -10}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }} onPointerLeave={() => { const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-7 h-[370px] max-w-[1280px] md:mt-5 md:h-[560px]">
                   <InteractiveWorldMap style={{ transform: 'translate3d(var(--map-x, 0px), var(--map-y, 0px), 0) scale(1.04)', transition: 'transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1)' }} className="absolute left-1/2 top-0 h-[350px] w-[140%] max-w-none -translate-x-1/2 md:h-[570px] md:w-full" />
                   <div aria-hidden="true" className="pointer-events-none absolute z-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFD16A]/20 blur-3xl transition-[left,top] duration-150 ease-out" style={{ left: 'var(--spot-x, 50%)', top: 'var(--spot-y, 50%)' }} />
+                  <svg aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-[1] hidden h-full w-full overflow-visible md:block">
+                    <g className="coverage-wire" fill="none" stroke="#4F7D32" strokeOpacity=".62" strokeWidth="2.2" strokeDasharray="5 8" strokeLinecap="round">
+                      <path d="M244 294 C258 294 261 322 274 345" />
+                      <path d="M580 205 C559 220 533 250 510 261" />
+                      <path d="M580 420 C615 407 646 400 680 400" />
+                      <path d="M726 778 C758 757 785 738 810 735" />
+                    </g>
+                    <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="3">
+                      <circle cx="274" cy="345" r="6" /><circle cx="510" cy="261" r="6" />
+                      <circle cx="680" cy="400" r="6" /><circle cx="810" cy="735" r="6" />
+                    </g>
+                  </svg>
 
                   <div className="relative z-10 grid h-full grid-cols-2 content-start gap-2.5 pt-2 sm:gap-3 md:grid-cols-1 md:pt-0">
                     {coverageRegions.map((region, index) => (
