@@ -1539,29 +1539,27 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </div>
             </section>
             <section id="reviews" className="mt-20 scroll-mt-24 px-4 sm:px-6">
-              <div className="mx-auto max-w-[1120px] overflow-hidden rounded-[28px] border border-[#315522] bg-[#26351F] shadow-[0_18px_48px_rgba(38,53,31,0.14)]">
-                <div className="grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)] lg:items-center lg:gap-10 lg:p-9">
-                  <div>
-                    <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D4E9C8]"><ShieldCheck size={14} /> Independent review profiles</p>
-                    <h2 className="mt-3 max-w-md text-[25px] font-semibold leading-tight tracking-[-0.025em] text-white sm:text-[30px]">See what clients say across the web.</h2>
-                    <p className="mt-2 max-w-md text-sm leading-6 text-white/70">Visit our public profiles to read customer feedback directly on each platform.</p>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      { name: 'Google', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', color: 'text-[#4285F4]', bg: 'bg-[#EAF1FF]' },
-                      { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', color: 'text-[#00B67A]', bg: 'bg-[#E7F7F0]' },
-                      { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, brand: 'clutch', color: 'text-[#D94A26]', bg: 'bg-[#FFF0E9]' },
-                    ].map((platform) => {
-                      const brand = platform.brand === 'google'
-                        ? <span className="text-[21px] font-semibold tracking-[-0.07em]" aria-label="Google"><span className="text-[#4285F4]">G</span><span className="text-[#EA4335]">o</span><span className="text-[#FBBC05]">o</span><span className="text-[#4285F4]">g</span><span className="text-[#34A853]">l</span><span className="text-[#EA4335]">e</span></span>
-                        : platform.brand === 'trustpilot'
-                          ? <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#00B67A]" aria-label="Trustpilot" role="img"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg>
-                          : <span className="text-[20px] font-bold tracking-[-0.06em]" aria-label="Clutch"><span className="text-[#D94A26]">C</span>lutch</span>;
-                      const content = <><span className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-2 ${platform.bg} ${platform.color}`}>{brand}</span><span className="min-w-0"><span className="block text-sm font-semibold text-white">{platform.name}</span><span className="mt-1 block text-xs font-medium text-white/65">{platform.url ? 'Read public reviews' : 'Profile link coming soon'}</span></span><ArrowUpRight size={16} className="ml-auto shrink-0 text-white/65" /></>;
-                      const className = `flex min-h-[82px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-3.5 py-3 transition duration-200 ${platform.url ? 'hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]' : 'opacity-80'}`;
-                      return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a> : <div key={platform.name} aria-disabled="true" className={className}>{content}</div>;
-                    })}
-                  </div>
+              <div className="mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#E7E8D9] bg-[#F7F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
+                <div className="mx-auto max-w-2xl text-center">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#D9E8CE] bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F7D32]"><ShieldCheck size={14} /> Independent review profiles</span>
+                  <h2 className="mt-4 text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#26351F] sm:text-[34px]">Find us on the platforms you trust.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#59624D] sm:text-[15px]">Read feedback directly from our public profiles. Ratings and reviews stay on their original platforms.</p>
+                </div>
+                <div className="mt-7 grid gap-3 md:grid-cols-3 md:gap-4">
+                  {[
+                    { name: 'Google Business Profile', url: process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL, brand: 'google', action: 'Open Google profile' },
+                    { name: 'Trustpilot', url: process.env.NEXT_PUBLIC_TRUSTPILOT_PROFILE_URL, brand: 'trustpilot', action: 'Open Trustpilot profile' },
+                    { name: 'Clutch', url: process.env.NEXT_PUBLIC_CLUTCH_PROFILE_URL, brand: 'clutch', action: 'Open Clutch profile' },
+                  ].map((platform) => {
+                    const logo = platform.brand === 'google'
+                      ? <svg viewBox="0 0 192 192" className="h-[58px] w-[58px] shrink-0" role="img" aria-label="Google Business Profile logo"><rect x="8" y="8" width="176" height="176" rx="38" fill="#4285F4"/><path fill="#7BAAF7" d="M32 40h128l12 46H20z"/><path fill="#3F51B5" d="M20 86h152v5c0 12-9 22-20 22s-20-10-20-22c0 12-9 22-20 22s-20-10-20-22c0 12-9 22-20 22s-20-10-20-22c0 12-9 22-20 22S32 103 32 91z"/><path fill="#4285F4" d="M38 113h116v49H38z"/><text x="96" y="151" fill="#FFF" fontFamily="Arial,sans-serif" fontSize="42" fontWeight="700" textAnchor="middle">G</text></svg>
+                      : platform.brand === 'trustpilot'
+                        ? <span className="inline-flex min-w-0 items-center gap-2.5" aria-label="Trustpilot logo"><svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0 text-[#00B67A]" role="img" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.45 7.54h7.93l-6.42 4.66 2.45 7.54L12 16.88l-6.41 4.66 2.45-7.54-6.42-4.66h7.93z"/><path fill="#005128" d="m16.5 15.25-1.75-1.27-2.75 2v.9l3.62 2.63z"/></svg><span className="whitespace-nowrap text-[21px] font-bold tracking-[-0.055em] text-[#202124]">Trustpilot</span></span>
+                        : <svg viewBox="0 0 406 115" className="h-12 w-[150px] shrink-0" role="img" aria-label="Clutch logo"><circle cx="299" cy="75" r="13" fill="#E62415"/><text x="5" y="88" fill="#17313B" fontFamily="Arial,sans-serif" fontSize="82" fontWeight="700" letterSpacing="-6"><tspan fill="#D94A26">C</tspan><tspan>lutch</tspan></text></svg>;
+                    const card = <><span className="flex h-[92px] items-center justify-center">{logo}</span><span className="mt-4 block text-center text-[15px] font-semibold tracking-[-0.01em] text-[#26351F]">{platform.name}</span><span className="mt-1.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[#4F7D32]">{platform.url ? platform.action : 'Profile link coming soon'}{platform.url && <ArrowUpRight size={14} />}</span></>;
+                    const className = `group rounded-2xl border border-[#E7E8D9] bg-white px-4 py-5 shadow-[0_5px_20px_rgba(38,53,31,.035)] transition duration-200 ${platform.url ? 'hover:-translate-y-1 hover:border-[#B7C9A9] hover:shadow-[0_12px_28px_rgba(38,53,31,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]' : 'opacity-90'}`;
+                    return platform.url ? <a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className={className}>{card}</a> : <div key={platform.name} aria-disabled="true" className={className}>{card}</div>;
+                  })}
                 </div>
               </div>
             </section>
