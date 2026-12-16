@@ -1339,9 +1339,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </ul>
                 <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6 lg:gap-x-0">
                   {[
-                    [String(sites.length), 'Publisher listings'],
                     [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
                     [sites.length ? `DR ${Math.max(...sites.map((site) => site.dr))}` : '—', 'Highest listed DR'],
+                    [String(sites.length), 'Publisher listings'],
                     [String(CATEGORIES.length - 1), 'Marketplace categories'],
                     [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest price per link'],
                     [sites.length ? '$' + Math.max(...sites.map((site) => site.price)) : '—', 'Highest price per link'],
