@@ -1310,39 +1310,34 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <main id="home" className={hasOrderItems ? 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-24'}>
             {lastPaidOrder && <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
             <section className="bg-white">
-              <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-                <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(420px,0.98fr)] lg:gap-10 xl:gap-16">
-                  <div className="max-w-[650px]">
-                    <p className="inline-flex items-center gap-2 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#59624D] sm:text-xs"><span className="h-2 w-2 rounded-full bg-[#F5B52E]" aria-hidden="true" />Guest posting marketplace</p>
-                    <h1 className="mt-6 text-[clamp(2.45rem,5vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.045em] text-[#26351F]">Find the right publisher for <span className="serif-accent text-[#4F7D32]">your next campaign</span></h1>
-                    <p className="mt-5 max-w-[570px] text-[16px] leading-7 text-[#59624D] sm:text-[18px] sm:leading-8">Compare publisher sites by DA, DR, country, traffic and price. Build your shortlist and know the placement details before checkout.</p>
-                    <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#59624D]">
-                      {['DA & DR metrics', 'Country and traffic filters', 'Clear per-link pricing'].map((item) => <span key={item} className="inline-flex items-center gap-2"><Check size={15} className="shrink-0 text-[#4F7D32]" />{item}</span>)}
-                    </div>
-                    <button type="button" onClick={goToMarketplace} className={`${primaryBtn} mt-8`}>Explore publisher sites <ArrowRight size={16} /></button>
+              <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 sm:py-20">
+                <p className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full bg-[#FFF8E8] px-3 py-1.5 text-[11px] font-medium text-[#26351F] sm:px-3.5 sm:text-[13px]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5B52E]" aria-hidden="true" />
+                  <span className="sm:hidden">{sites.length} publisher sites <span className="text-[#6D775F]">·</span> Compare</span>
+                  <span className="hidden sm:inline">{sites.length} publisher listings <span className="text-[#6D775F]">•</span> Compare before ordering</span>
+                </p>
+                <h1 className="mt-6 max-w-[820px] text-[clamp(2.4rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#26351F]">
+                  Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span>
+                </h1>
+                <p className="mt-5 max-w-[620px] text-[18px] leading-relaxed text-[#59624D]">
+                  Compare DA and DR scores separately, plus estimated monthly traffic, turnaround and per-link price. Choose sites that fit your niche and budget.
+                </p>
+                <form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); goToMarketplace(); }}>
+                  <label className="sr-only" htmlFor="hero-search">Search websites</label>
+                  <div className="relative flex-1">
+                    <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6D775F]" />
+                    <input id="hero-search" value={search} onChange={(e) => { setSearch(e.target.value); setVisible(12); }} placeholder="Search by domain, e.g. techdailyhub.com" className="w-full rounded-full border border-[#E7E8D9] bg-white py-3 pl-11 pr-10 text-[15px] text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere]" />
+                    {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#FFF8E8] p-1 text-[#59624D] hover:text-[#26351F]"><X size={13} /></button>}
                   </div>
-                  <div className="relative mx-auto flex h-[350px] w-full max-w-[590px] items-center justify-center overflow-hidden rounded-[30px] bg-[radial-gradient(ellipse_at_center,_#F3F8EF_0%,_#F7F8F3_52%,_#FFFFFF_100%)] sm:h-[440px]">
-                    <div className="pointer-events-none absolute left-1/2 top-1/2 h-[275px] w-[275px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#B7C9A9] sm:h-[360px] sm:w-[360px]" aria-hidden="true" />
-                    <div className="publisher-orbit pointer-events-none absolute left-1/2 top-1/2 h-[275px] w-[275px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[360px] sm:w-[360px]" aria-hidden="true">
-                      <span className="publisher-orbit-counter absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2"><span className="flex h-12 min-w-12 items-center justify-center rounded-2xl border border-[#E7E8D9] bg-white px-3 text-[17px] font-extrabold tracking-[-0.08em] text-[#26351F] shadow-[0_8px_24px_rgba(38,53,31,.08)]">msn</span></span>
-                      <span className="publisher-orbit-counter absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2"><span className="flex h-12 min-w-12 items-center justify-center rounded-2xl border border-[#E7E8D9] bg-white px-3 text-[18px] font-black italic tracking-[-0.08em] text-[#C8102E] shadow-[0_8px_24px_rgba(38,53,31,.08)]">CNN</span></span>
-                      <span className="publisher-orbit-counter absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2"><span className="flex h-12 items-center justify-center gap-0.5 rounded-2xl border border-[#E7E8D9] bg-white px-3 shadow-[0_8px_24px_rgba(38,53,31,.08)]"><span className="bg-[#202124] px-1 text-[15px] font-black tracking-wide text-white">B</span><span className="bg-[#202124] px-1 text-[15px] font-black tracking-wide text-white">B</span><span className="bg-[#202124] px-1 text-[15px] font-black tracking-wide text-white">C</span></span></span>
-                      <span className="publisher-orbit-counter absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2"><span className="flex h-12 max-w-[138px] items-center justify-center rounded-2xl border border-[#E7E8D9] bg-white px-3 text-center text-[11px] font-bold leading-tight tracking-[-0.02em] text-[#243A2C] shadow-[0_8px_24px_rgba(38,53,31,.08)] sm:text-xs">Business<br />Insider</span></span>
-                    </div>
-                    <div className="relative z-10 w-[min(82%,330px)] rounded-3xl border border-[#E7E8D9] bg-white p-4 shadow-[0_20px_60px_rgba(38,53,31,.12)] sm:p-5">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-[#EDF6E7] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#3D6428]"><Search size={12} /> Find a publisher</span>
-                      <form className="mt-3 flex gap-2" role="search" onSubmit={(event) => { event.preventDefault(); goToMarketplace(); }}>
-                        <label htmlFor="hero-search" className="sr-only">Search publisher sites</label>
-                        <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input id="hero-search" value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search by domain…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-3 text-[13px] text-[#26351F] outline-none transition placeholder:text-[#7C8573] focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" /></div>
-                        <button type="submit" aria-label="Search publisher sites" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4F7D32] text-white transition hover:bg-[#3D6428] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2"><ArrowRight size={17} /></button>
-                      </form>
-                      <p className="mt-2 px-1 text-[11px] leading-5 text-[#6D775F]">Search the catalog to check current listing availability.</p>
-                    </div>
-                    <span className="pointer-events-none absolute left-[18%] top-[20%] h-2 w-2 rounded-full bg-[#F5B52E]" aria-hidden="true" />
-                    <span className="pointer-events-none absolute bottom-[17%] right-[18%] h-2.5 w-2.5 rounded-full bg-[#A9C296]" aria-hidden="true" />
-                  </div>
-                </div>
-                <dl className="mt-8 grid grid-cols-2 gap-2.5 sm:mt-12 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6 lg:gap-x-0">
+                  <button type="submit" className={primaryBtn}>Browse Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button>
+                </form>
+                <p className="mt-2 max-w-[620px] pl-3 text-xs text-[#6D775F]">Search matches website domains. Use marketplace filters for country, category, DA/DR and traffic.</p>
+                <ul className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
+                  {['DA/DR scores', 'Est. traffic', 'Delivery time', 'Price / link'].map((t) => (
+                    <li key={t} className="inline-flex min-h-8 w-full min-w-0 items-center gap-1 rounded-xl border border-[#E7E8D9] bg-white px-2 py-1.5 text-[11px] leading-none text-[#59624D] sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13px] sm:leading-normal"><Check size={12} className="shrink-0 text-[#4F7D32]" /><span className="whitespace-nowrap">{t}</span></li>
+                  ))}
+                </ul>
+                <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6 lg:gap-x-0">
                   {[
                     [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
                     [sites.length ? `DR ${Math.max(...sites.map((site) => site.dr))}` : '—', 'Highest listed DR'],
