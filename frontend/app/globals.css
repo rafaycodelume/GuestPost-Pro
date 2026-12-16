@@ -97,13 +97,16 @@ select {
 .coverage-region-card::before { position: absolute; top: 0; left: 16px; right: 16px; height: 2px; border-radius: 0 0 99px 99px; background: linear-gradient(90deg, #4F7D32, #F5B52E); content: ""; opacity: .28; transform: scaleX(.28); transform-origin: left; transition: opacity 260ms ease, transform 420ms cubic-bezier(.2,.75,.25,1); }
 .coverage-region-card:hover, .coverage-region-card:focus-visible { border-color: #D5E2CA; background-color: #FFFFFF; box-shadow: 0 18px 42px rgb(38 53 31 / 16%); }
 .coverage-region-card:hover::before, .coverage-region-card:focus-visible::before { opacity: .95; transform: scaleX(1); }
-.coverage-country { transition: background-color 180ms ease, box-shadow 220ms ease; }
-.coverage-country:hover { background-color: #EDF6E7; box-shadow: 0 5px 14px rgb(38 53 31 / 12%); }
+.coverage-country { transition: background-color 180ms ease, box-shadow 220ms ease, transform 180ms ease; }
+.coverage-country:hover { background-color: #EDF6E7; box-shadow: 0 5px 14px rgb(38 53 31 / 12%); transform: translateY(-1px) scale(1.025); }
 .coverage-wire { animation: coverage-wire-flow 2.4s linear infinite; }
 @keyframes coverage-wire-flow { to { stroke-dashoffset: -26; } }
 .coverage-map-pulse { transform-box: fill-box; transform-origin: center; animation: coverage-map-pulse 2.4s ease-out infinite; }
 .coverage-world-grid { fill: none; stroke: #AFC2A1; stroke-width: 1; stroke-opacity: .2; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-contours { fill: none; stroke: #8EA47C; stroke-width: 1.15; stroke-opacity: .22; vector-effect: non-scaling-stroke; pointer-events: none; }
+.coverage-map-coordinate-labels { fill: #75846A; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; opacity: .58; pointer-events: none; }
+.coverage-map-scan { pointer-events: none; }
+.coverage-map-scan rect { opacity: .72; }
 .coverage-world-country { cursor: crosshair; transform-box: fill-box; transform-origin: center; transition: fill .18s ease, stroke .18s ease, stroke-width .18s ease, transform .22s cubic-bezier(.2,.75,.25,1), filter .22s ease; }
 .coverage-world-country-related { fill: #DDE9D2; stroke: #91AA7D; stroke-width: 2; }
 .coverage-world-country:hover, .coverage-world-country:focus-visible { fill: #FFD16A; stroke: #4F7D32; stroke-width: 2.8; transform: translateY(-3px) scale(1.018); filter: url(#coverage-hover-shadow); outline: none; }
@@ -113,7 +116,8 @@ select {
 .coverage-map-markers [data-coverage-pin] { fill: #4F7D32; stroke: #FFFFFF; stroke-width: 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-markers .coverage-map-pin-active { fill: #F5B52E; filter: drop-shadow(0 0 6px rgb(245 181 46 / 55%)); }
 .coverage-map-marker-halo { fill: #4F7D32; fill-opacity: .13; stroke: #4F7D32; stroke-opacity: .24; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
-.coverage-map-marker-halo-active { fill: #FFD16A; fill-opacity: .34; stroke: #D99B22; stroke-opacity: .6; }
+.coverage-map-marker-halo-active { fill: #FFD16A; fill-opacity: .34; stroke: #D99B22; stroke-opacity: .6; transform-box: fill-box; transform-origin: center; animation: coverage-halo-breathe 1.8s ease-in-out infinite alternate; }
+@keyframes coverage-halo-breathe { from { transform: scale(.84); opacity: .64; } to { transform: scale(1.28); opacity: 1; } }
 .coverage-wire-active { stroke: #BD8E25; stroke-opacity: .96; stroke-width: 2.4; }
 .coverage-wire-particle { fill: #4F7D32; stroke: #FFFFFF; stroke-width: 1.5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgb(79 125 50 / 42%)); }
 .coverage-wire-particle-active { fill: #F5B52E; filter: drop-shadow(0 0 7px rgb(245 181 46 / 72%)); }
@@ -125,9 +129,12 @@ select {
 }
 @media (prefers-reduced-motion: reduce) {
   .coverage-jelly, .coverage-jelly:hover, .coverage-map-pulse, .coverage-wire { animation: none; transition: none; }
+  .coverage-country { transition: none; }
   .coverage-region-card { transition: none; }
   .coverage-region-card::before { transition: none; }
   .coverage-wire-particles { display: none; }
+  .coverage-map-scan { display: none; }
+  .coverage-map-marker-halo-active { animation: none; }
   .coverage-world-country { transition: none; }
   .coverage-map-tooltip { animation: none; }
 }

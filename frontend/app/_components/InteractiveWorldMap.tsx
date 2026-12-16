@@ -57,6 +57,12 @@ export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
             <stop offset=".72" stopColor="#F4F6EF" stopOpacity=".32" />
             <stop offset="1" stopColor="#E7EEE2" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="coverage-map-scan-gradient" x1="0" y1="0" x2="1" y2="0">
+            <stop stopColor="#4F7D32" stopOpacity="0" />
+            <stop offset=".5" stopColor="#4F7D32" stopOpacity=".12" />
+            <stop offset="1" stopColor="#F5B52E" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="coverage-map-scan-clip"><ellipse cx="1000" cy="505" rx="925" ry="470" /></clipPath>
         </defs>
 
         <ellipse cx="1000" cy="505" rx="960" ry="500" fill="url(#coverage-map-ocean)" />
@@ -64,6 +70,10 @@ export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
         <g className="coverage-world-grid" aria-hidden="true">
           <path d="M65 500h1870M120 400h1760M240 300h1520M420 200h1160M240 600h1520M420 700h1160" />
           <path d="M1000 62c-190 170-190 830 0 878m0-878c190 170 190 830 0 878M760 77c-110 170-110 800 0 848m480-848c110 170 110 800 0 848" />
+        </g>
+        <g className="coverage-map-coordinate-labels" aria-hidden="true">
+          <text x="112" y="190">60° N</text><text x="112" y="510">0°</text><text x="112" y="830">60° S</text>
+          <text x="975" y="940">0° LONGITUDE</text>
         </g>
         <g>
           {countries.map(({ id, shape }) => {
@@ -94,6 +104,11 @@ export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
           <path d="M922 385c68-55 145-59 208-10s76 119 33 187-108 100-174 82-99-73-81-152m45-74c54-35 111-32 153 8s46 86 15 126-76 59-119 42-64-55-49-104" />
           <path d="M1194 220c102-64 218-57 302 16s96 164 37 233-157 83-247 37-126-140-92-252m85 12c77-41 158-27 210 39s52 126 6 166-115 47-174 9-80-105-42-214m92 8c50-18 100-4 128 39s22 85-10 108-73 20-105-8-37-77-13-139" />
           <path d="M1570 617c54-32 119-22 162 25s44 98 9 132-92 35-138 1-59-91-33-158m45 8c43-18 85-7 111 29s23 70-2 91-62 21-91-4-37-64-18-116" />
+        </g>
+        <g className="coverage-map-scan" clipPath="url(#coverage-map-scan-clip)" aria-hidden="true">
+          <rect x="-80" y="0" width="160" height="1000" fill="url(#coverage-map-scan-gradient)">
+            <animateTransform attributeName="transform" type="translate" from="-150 0" to="2150 0" dur="24s" repeatCount="indefinite" />
+          </rect>
         </g>
         <g className="coverage-world-continent-labels" aria-hidden="true">
           <text x="435" y="294">NORTH AMERICA</text>
