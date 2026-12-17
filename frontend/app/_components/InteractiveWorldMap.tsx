@@ -1,7 +1,7 @@
 "use client";
 
 import countries, { VIEW_BOX } from "world-map-country-shapes";
-import { memo, useRef, useState, type HTMLAttributes } from "react";
+import { memo, useRef, type HTMLAttributes } from "react";
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
 const regionCountries = [
@@ -11,14 +11,23 @@ const regionCountries = [
   new Set(["AU"]),
 ];
 
-type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null };
+type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null; isVisible?: boolean };
 
 function InteractiveWorldMap(props: InteractiveWorldMapProps) {
-  const [hoveredCountry, setHoveredCountry] = useState("");
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const { className, style, activeRegion = null, ...containerProps } = props;
+  const countryNameRef = useRef<HTMLSpanElement>(null);
+  const { className, style, activeRegion = null, isVisible = true, ...containerProps } = props;
+  const showCountry = (name: string) => {
+    if (countryNameRef.current) countryNameRef.current.textContent = name;
+    tooltipRef.current?.classList.remove("invisible", "opacity-0");
+    tooltipRef.current?.classList.add("visible", "opacity-100");
+  };
+  const hideCountry = () => {
+    tooltipRef.current?.classList.add("invisible", "opacity-0");
+    tooltipRef.current?.classList.remove("visible", "opacity-100");
+  };
   return (
-    <div {...containerProps} className={className} style={style}>
+    <div {...containerProps} className={`${className ?? ""}${isVisible ? "" : " coverage-map-paused"}`} style={style}>
       <svg
         viewBox={VIEW_BOX}
         className="h-full w-full overflow-visible"
@@ -32,7 +41,7 @@ function InteractiveWorldMap(props: InteractiveWorldMapProps) {
           tooltipRef.current.style.left = `${x}px`;
           tooltipRef.current.style.top = `${y}px`;
         }}
-        onPointerLeave={() => setHoveredCountry("")}
+        onPointerLeave={hideCountry}
       >
         <defs>
           <linearGradient id="coverage-land-gradient" x1="0" y1="0" x2="1" y2="1">
@@ -88,9 +97,9 @@ function InteractiveWorldMap(props: InteractiveWorldMapProps) {
                 strokeWidth="1.65"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
-                onPointerEnter={() => setHoveredCountry(name)}
-                onFocus={() => setHoveredCountry(name)}
-                onBlur={() => setHoveredCountry("")}
+                onPointerEnter={() => showCountry(name)}
+                onFocus={() => showCountry(name)}
+                onBlur={hideCountry}
               >
                 <title>{name}</title>
               </path>
@@ -105,11 +114,11 @@ function InteractiveWorldMap(props: InteractiveWorldMapProps) {
           <path d="M1194 220c102-64 218-57 302 16s96 164 37 233-157 83-247 37-126-140-92-252m85 12c77-41 158-27 210 39s52 126 6 166-115 47-174 9-80-105-42-214m92 8c50-18 100-4 128 39s22 85-10 108-73 20-105-8-37-77-13-139" />
           <path d="M1570 617c54-32 119-22 162 25s44 98 9 132-92 35-138 1-59-91-33-158m45 8c43-18 85-7 111 29s23 70-2 91-62 21-91-4-37-64-18-116" />
         </g>
-        <g className="coverage-map-scan" clipPath="url(#coverage-map-scan-clip)" aria-hidden="true">
+        {isVisible && <g className="coverage-map-scan" clipPath="url(#coverage-map-scan-clip)" aria-hidden="true">
           <rect x="-80" y="0" width="160" height="1000" fill="url(#coverage-map-scan-gradient)">
             <animateTransform attributeName="transform" type="translate" from="-150 0" to="2150 0" dur="24s" repeatCount="indefinite" />
           </rect>
-        </g>
+        </g>}
         <g className="coverage-world-continent-labels" aria-hidden="true">
           <text x="435" y="294">NORTH AMERICA</text>
           <text x="630" y="676">SOUTH AMERICA</text>
@@ -129,7 +138,7 @@ function InteractiveWorldMap(props: InteractiveWorldMapProps) {
           <circle className={`coverage-map-marker-halo${activeRegion === 3 ? " coverage-map-marker-halo-active" : ""}`} cx="1700" cy="730" r="15" /><circle className={activeRegion === 3 ? "coverage-map-pin-active" : ""} data-coverage-pin="oceania" cx="1700" cy="730" r="7" />
         </g>
       </svg>
-      {hoveredCountry && <div ref={tooltipRef} className="coverage-map-tooltip pointer-events-none absolute left-3 top-3 z-20 flex min-w-[174px] items-center gap-2.5 rounded-xl border border-white/90 bg-white/95 px-3 py-2.5 text-[#26351F] shadow-[0_10px_28px_rgba(38,53,31,0.18)] backdrop-blur-sm"><span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDF6E7]"><span className="h-2 w-2 rounded-full bg-[#4F7D32] shadow-[0_0_0_4px_rgba(79,125,50,0.12)]" /></span><span className="grid gap-0.5"><span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7B856F]">Country / territory</span><span className="text-xs font-semibold leading-tight">{hoveredCountry}</span></span></div>}
+      <div ref={tooltipRef} className="coverage-map-tooltip pointer-events-none invisible absolute left-3 top-3 z-20 flex min-w-[174px] items-center gap-2.5 rounded-xl border border-white/90 bg-white/95 px-3 py-2.5 text-[#26351F] opacity-0 shadow-[0_10px_28px_rgba(38,53,31,0.18)] backdrop-blur-sm transition-opacity duration-150"><span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDF6E7]"><span className="h-2 w-2 rounded-full bg-[#4F7D32] shadow-[0_0_0_4px_rgba(79,125,50,0.12)]" /></span><span className="grid gap-0.5"><span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7B856F]">Country / territory</span><span ref={countryNameRef} className="text-xs font-semibold leading-tight" /></span></div>
     </div>
   );
 }
