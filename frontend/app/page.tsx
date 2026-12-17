@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 
 const InteractiveWorldMap = dynamic(() => import('./_components/InteractiveWorldMap'), { ssr: false });
-const COVERAGE_MAP_STYLE = { transform: 'scale(1.04)' };
 
 type SelectedSite = {
   domain: string;
@@ -305,10 +304,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const recoveredPaidOrder = useRef(false);
   const explicitCheckoutRequested = useRef(false);
   const coverageMapRef = useRef<HTMLDivElement>(null);
-  const coveragePointerFrame = useRef<number | null>(null);
-  const coveragePointerPosition = useRef({ x: 0, y: 0 });
   const [coverageMapEnabled, setCoverageMapEnabled] = useState(false);
-  const [coverageMapInView, setCoverageMapInView] = useState(false);
   const [coverageWires, setCoverageWires] = useState<{ width: number; height: number; routes: Array<{ path: string; startX: number; startY: number; x: number; y: number }> } | null>(null);
   const [activeCoverageRegion, setActiveCoverageRegion] = useState<number | null>(null);
 
@@ -587,18 +583,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   const shown = filtered.slice(0, visible);
   const availableCountries = useMemo(() => [...new Set(sites.map((site) => site.country).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b)), [sites]);
-  const countryCodesByName = useMemo(() => {
-    const codes = new Map<string, string>();
-    for (const site of sites) if (site.country && site.countryCode && !codes.has(site.country)) codes.set(site.country, site.countryCode);
-    return codes;
-  }, [sites]);
-  const siteMetrics = useMemo(() => sites.reduce((metrics, site) => ({
-    highestDa: Math.max(metrics.highestDa, site.da),
-    highestDr: Math.max(metrics.highestDr, site.dr),
-    lowestPrice: Math.min(metrics.lowestPrice, site.price),
-    highestPrice: Math.max(metrics.highestPrice, site.price),
-    globalCount: metrics.globalCount + Number(site.country === 'Global'),
-  }), { highestDa: 0, highestDr: 0, lowestPrice: Number.POSITIVE_INFINITY, highestPrice: 0, globalCount: 0 }), [sites]);
   const coverageRegions = useMemo(() => {
     const regions = [
       { name: 'North America', countries: ['United States', 'Canada'], codes: ['US', 'CA'] },
@@ -619,14 +603,15 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       observer = null;
       if (!desktop.matches) {
         setCoverageMapEnabled(false);
-        setCoverageMapInView(false);
         return;
       }
       const host = coverageMapRef.current;
       if (!host) return;
       observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) setCoverageMapEnabled(true);
-        setCoverageMapInView(entry.isIntersecting);
+        if (entry.isIntersecting) {
+          setCoverageMapEnabled(true);
+          observer?.disconnect();
+        }
       }, { rootMargin: '320px 0px' });
       observer.observe(host);
     };
@@ -677,9 +662,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     const observer = new ResizeObserver(measure);
     observer.observe(host);
     host.querySelectorAll('[data-coverage-region], svg').forEach((element) => observer.observe(element));
-    const mapObserver = new MutationObserver((records) => {
-      const mapWasInserted = records.some((record) => Array.from(record.addedNodes).some((node) => node instanceof Element && (node.matches('svg[aria-label^="Interactive world map"]') || node.querySelector('svg[aria-label^="Interactive world map"]'))));
-      if (mapWasInserted) measure();
+    const mapObserver = new MutationObserver(() => {
+      if (host.querySelector('svg[aria-label^="Interactive world map"]')) measure();
     });
     mapObserver.observe(host, { childList: true, subtree: true });
     window.addEventListener('resize', measure);
@@ -689,8 +673,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       window.removeEventListener('resize', measure);
     };
   }, [coverageMapEnabled]);
-  const globalListingsCount = siteMetrics.globalCount;
-  const selectedIds = useMemo(() => new Set(selected.map((s) => s.domain)), [selected]);
+  const globalListingsCount = sites.filter((site) => site.country === 'Global').length;
+  const selectedIds = new Set(selected.map((s) => s.domain));
   const total = selected.reduce((sum, s) => sum + s.price, 0);
   const packagePrice = packageLinkPrice(packageNiche, packageCountry, packageAuthorityTier, packageTrafficTier);
   const packageAuthoritySteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(packageAuthorityTier));
@@ -1070,7 +1054,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <SearchField id={`${prefix}-search`} />
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(countryCodesByName.get(value))} {value}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
@@ -1461,12 +1445,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </ul>
                 <dl className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6 lg:gap-x-0">
                   {[
-                    [sites.length ? `DA ${siteMetrics.highestDa}` : '—', 'Highest listed DA'],
-                    [sites.length ? `DR ${siteMetrics.highestDr}` : '—', 'Highest listed DR'],
+                    [sites.length ? `DA ${Math.max(...sites.map((site) => site.da))}` : '—', 'Highest listed DA'],
+                    [sites.length ? `DR ${Math.max(...sites.map((site) => site.dr))}` : '—', 'Highest listed DR'],
                     [String(sites.length), 'Publisher listings'],
                     [String(CATEGORIES.length - 1), 'Marketplace categories'],
-                    [sites.length ? '$' + siteMetrics.lowestPrice : '—', 'Lowest price per link'],
-                    [sites.length ? '$' + siteMetrics.highestPrice : '—', 'Highest price per link'],
+                    [sites.length ? '$' + Math.min(...sites.map((site) => site.price)) : '—', 'Lowest price per link'],
+                    [sites.length ? '$' + Math.max(...sites.map((site) => site.price)) : '—', 'Highest price per link'],
                   ].map(([v, l], i) => (
                     <div key={l} className={`min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
                       <dt className="sr-only">{l}</dt>
@@ -1508,7 +1492,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     </select>
                   </label>
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">Country
-                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(countryCodesByName.get(item))} {item}</option>)}</select>
+                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
                   </label>
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">DA / DR
                     <select value={packageAuthorityTier} onChange={(event) => setPackageAuthorityTier(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>{PACKAGE_AUTHORITY_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
@@ -1656,13 +1640,13 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#59624D] sm:text-[15px]">Explore publisher listings by region, compare country options and find a fit for your campaign.</p>
                 </div>
 
-                <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; coveragePointerPosition.current = { x: event.clientX, y: event.clientY }; if (coveragePointerFrame.current !== null) return; coveragePointerFrame.current = requestAnimationFrame(() => { coveragePointerFrame.current = null; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const { x: clientX, y: clientY } = coveragePointerPosition.current; const x = clientX - bounds.left; const y = clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -14}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -10}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }); }} onPointerLeave={() => { if (coveragePointerFrame.current !== null) cancelAnimationFrame(coveragePointerFrame.current); coveragePointerFrame.current = null; const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-6 max-w-[1280px] overflow-hidden sm:mt-7 md:mt-5 xl:h-[680px] xl:overflow-visible">
-                  {coverageMapEnabled && <InteractiveWorldMap activeRegion={activeCoverageRegion} isVisible={coverageMapInView} style={COVERAGE_MAP_STYLE} className="absolute left-1/2 top-0 h-[250px] w-[175%] max-w-none -translate-x-1/2 sm:h-[330px] sm:w-[150%] md:h-[420px] md:w-[140%] xl:h-[670px] xl:w-full" />}
+                <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const x = event.clientX - bounds.left; const y = event.clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -14}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -10}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }} onPointerLeave={() => { const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-6 max-w-[1280px] overflow-hidden sm:mt-7 md:mt-5 xl:h-[680px] xl:overflow-visible">
+                  {coverageMapEnabled && <InteractiveWorldMap activeRegion={activeCoverageRegion} style={{ transform: 'scale(1.04)' }} className="absolute left-1/2 top-0 h-[250px] w-[175%] max-w-none -translate-x-1/2 sm:h-[330px] sm:w-[150%] md:h-[420px] md:w-[140%] xl:h-[670px] xl:w-full" />}
                   <div aria-hidden="true" className="pointer-events-none absolute z-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFD16A]/20 blur-3xl transition-[left,top] duration-150 ease-out" style={{ left: 'var(--spot-x, 50%)', top: 'var(--spot-y, 50%)' }} />
                   {coverageWires && <svg aria-hidden="true" viewBox={`0 0 ${coverageWires.width} ${coverageWires.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-[1] hidden h-full w-full overflow-visible xl:block">
                     <g fill="none" stroke="#4F7D32" strokeLinecap="round" vectorEffect="non-scaling-stroke">
                       {coverageWires.routes.map((route, index) => <path key={`glow-${index}`} d={route.path} strokeWidth="7" strokeOpacity=".09" />)}
-                      <g className={coverageMapInView ? 'coverage-wire' : ''} strokeWidth="1.6" strokeDasharray="4 7" strokeOpacity=".72">
+                      <g className="coverage-wire" strokeWidth="1.6" strokeDasharray="4 7" strokeOpacity=".72">
                         {coverageWires.routes.map((route, index) => <path key={`wire-${index}`} className={activeCoverageRegion === index ? 'coverage-wire-active' : ''} d={route.path} />)}
                       </g>
                     </g>
@@ -1672,12 +1656,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="2.5" vectorEffect="non-scaling-stroke">
                       {coverageWires.routes.map((route, index) => <circle key={`target-${index}`} cx={route.x} cy={route.y} r="5.5" />)}
                     </g>
-                    {coverageMapInView && <g className="coverage-wire-particles" aria-hidden="true">
+                    <g className="coverage-wire-particles" aria-hidden="true">
                       {coverageWires.routes.map((route, index) => <circle key={`particle-${index}`} className={activeCoverageRegion === index ? 'coverage-wire-particle coverage-wire-particle-active' : 'coverage-wire-particle'} r="3.2">
                         <animateMotion dur={`${4.8 + index * 0.45}s`} begin={`${index * 0.55}s`} repeatCount="indefinite" path={route.path} />
                         <animate attributeName="opacity" values="0.28;1;0.28" dur={`${4.8 + index * 0.45}s`} begin={`${index * 0.55}s`} repeatCount="indefinite" />
                       </circle>)}
-                    </g>}
+                    </g>
                   </svg>}
 
                   <div className="relative z-10 mt-[250px] grid grid-cols-1 content-start gap-3 pb-2 sm:mt-[340px] sm:grid-cols-2 sm:gap-3 md:mt-[430px] xl:mt-0 xl:h-full xl:grid-cols-1 xl:pb-0">
