@@ -1,7 +1,7 @@
 "use client";
 
 import countries, { VIEW_BOX } from "world-map-country-shapes";
-import { useRef, useState, type HTMLAttributes } from "react";
+import { memo, useRef, useState, type HTMLAttributes } from "react";
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
 const regionCountries = [
@@ -13,7 +13,7 @@ const regionCountries = [
 
 type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null };
 
-export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
+function InteractiveWorldMap(props: InteractiveWorldMapProps) {
   const [hoveredCountry, setHoveredCountry] = useState("");
   const tooltipRef = useRef<HTMLDivElement>(null);
   const { className, style, activeRegion = null, ...containerProps } = props;
@@ -133,3 +133,5 @@ export default function InteractiveWorldMap(props: InteractiveWorldMapProps) {
     </div>
   );
 }
+
+export default memo(InteractiveWorldMap);
