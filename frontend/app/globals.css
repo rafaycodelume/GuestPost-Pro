@@ -95,10 +95,8 @@ select {
 .coverage-jelly:hover { animation: coverage-jelly 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .coverage-region-card { position: relative; transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease; }
 @media (min-width: 80rem) { .coverage-region-card { position: absolute; } }
-.coverage-region-card::before { position: absolute; top: 0; left: 16px; right: 16px; height: 2px; border-radius: 0 0 99px 99px; background: linear-gradient(90deg, #4F7D32, #F5B52E); content: ""; opacity: .28; transform: scaleX(.28); transform-origin: left; transition: opacity 260ms ease, transform 420ms cubic-bezier(.2,.75,.25,1); }
 .coverage-region-card:hover, .coverage-region-card:focus-visible { border-color: #D5E2CA; background-color: #FFFFFF; box-shadow: 0 18px 42px rgb(38 53 31 / 16%); }
 .coverage-region-card-active { border-color: #C7D8BA; box-shadow: 0 18px 42px rgb(38 53 31 / 15%), 0 0 0 3px rgb(122 164 92 / 9%); }
-.coverage-region-card:hover::before, .coverage-region-card:focus-visible::before, .coverage-region-card-active::before { opacity: .95; transform: scaleX(1); }
 .coverage-country { transition: background-color 180ms ease, box-shadow 220ms ease, transform 180ms ease; }
 .coverage-country:hover { background-color: #EDF6E7; box-shadow: 0 5px 14px rgb(38 53 31 / 12%); transform: translateY(-1px) scale(1.025); }
 .coverage-wire { animation: coverage-wire-flow 2.4s linear infinite; }
@@ -133,7 +131,6 @@ select {
   .coverage-jelly, .coverage-jelly:hover, .coverage-map-pulse, .coverage-wire { animation: none; transition: none; }
   .coverage-country { transition: none; }
   .coverage-region-card { transition: none; }
-  .coverage-region-card::before { transition: none; }
   .coverage-wire-particles { display: none; }
   .coverage-map-scan { display: none; }
   .coverage-map-marker-halo-active { animation: none; }
