@@ -308,7 +308,6 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const coveragePointerFrame = useRef<number | null>(null);
   const coveragePointerPosition = useRef({ x: 0, y: 0 });
   const [coverageMapEnabled, setCoverageMapEnabled] = useState(false);
-  const [coverageMapInView, setCoverageMapInView] = useState(false);
   const [coverageWires, setCoverageWires] = useState<{ width: number; height: number; routes: Array<{ path: string; startX: number; startY: number; x: number; y: number }> } | null>(null);
   const [activeCoverageRegion, setActiveCoverageRegion] = useState<number | null>(null);
 
@@ -619,14 +618,15 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       observer = null;
       if (!desktop.matches) {
         setCoverageMapEnabled(false);
-        setCoverageMapInView(false);
         return;
       }
       const host = coverageMapRef.current;
       if (!host) return;
       observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) setCoverageMapEnabled(true);
-        setCoverageMapInView(entry.isIntersecting);
+        if (entry.isIntersecting) {
+          setCoverageMapEnabled(true);
+          observer?.disconnect();
+        }
       }, { rootMargin: '320px 0px' });
       observer.observe(host);
     };
@@ -1657,12 +1657,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
 
                 <div ref={coverageMapRef} onPointerMove={(event) => { if (event.pointerType !== 'mouse') return; coveragePointerPosition.current = { x: event.clientX, y: event.clientY }; if (coveragePointerFrame.current !== null) return; coveragePointerFrame.current = requestAnimationFrame(() => { coveragePointerFrame.current = null; const map = coverageMapRef.current; if (!map) return; const bounds = map.getBoundingClientRect(); const { x: clientX, y: clientY } = coveragePointerPosition.current; const x = clientX - bounds.left; const y = clientY - bounds.top; map.style.setProperty('--map-x', `${((x / bounds.width) - 0.5) * -14}px`); map.style.setProperty('--map-y', `${((y / bounds.height) - 0.5) * -10}px`); map.style.setProperty('--spot-x', `${x}px`); map.style.setProperty('--spot-y', `${y}px`); }); }} onPointerLeave={() => { if (coveragePointerFrame.current !== null) cancelAnimationFrame(coveragePointerFrame.current); coveragePointerFrame.current = null; const map = coverageMapRef.current; if (!map) return; map.style.setProperty('--map-x', '0px'); map.style.setProperty('--map-y', '0px'); map.style.setProperty('--spot-x', '50%'); map.style.setProperty('--spot-y', '50%'); }} className="relative mx-auto mt-6 max-w-[1280px] overflow-hidden sm:mt-7 md:mt-5 xl:h-[680px] xl:overflow-visible">
-                  {coverageMapEnabled && <InteractiveWorldMap activeRegion={activeCoverageRegion} isVisible={coverageMapInView} style={COVERAGE_MAP_STYLE} className="absolute left-1/2 top-0 h-[250px] w-[175%] max-w-none -translate-x-1/2 sm:h-[330px] sm:w-[150%] md:h-[420px] md:w-[140%] xl:h-[670px] xl:w-full" />}
+                  {coverageMapEnabled && <InteractiveWorldMap activeRegion={activeCoverageRegion} style={COVERAGE_MAP_STYLE} className="absolute left-1/2 top-0 h-[250px] w-[175%] max-w-none -translate-x-1/2 sm:h-[330px] sm:w-[150%] md:h-[420px] md:w-[140%] xl:h-[670px] xl:w-full" />}
                   <div aria-hidden="true" className="pointer-events-none absolute z-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFD16A]/20 blur-3xl transition-[left,top] duration-150 ease-out" style={{ left: 'var(--spot-x, 50%)', top: 'var(--spot-y, 50%)' }} />
                   {coverageWires && <svg aria-hidden="true" viewBox={`0 0 ${coverageWires.width} ${coverageWires.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-[1] hidden h-full w-full overflow-visible xl:block">
                     <g fill="none" stroke="#4F7D32" strokeLinecap="round" vectorEffect="non-scaling-stroke">
                       {coverageWires.routes.map((route, index) => <path key={`glow-${index}`} d={route.path} strokeWidth="7" strokeOpacity=".09" />)}
-                      <g className={coverageMapInView ? 'coverage-wire' : ''} strokeWidth="1.6" strokeDasharray="4 7" strokeOpacity=".72">
+                      <g className="coverage-wire" strokeWidth="1.6" strokeDasharray="4 7" strokeOpacity=".72">
                         {coverageWires.routes.map((route, index) => <path key={`wire-${index}`} className={activeCoverageRegion === index ? 'coverage-wire-active' : ''} d={route.path} />)}
                       </g>
                     </g>
@@ -1672,12 +1672,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                     <g fill="#FFFFFF" stroke="#4F7D32" strokeWidth="2.5" vectorEffect="non-scaling-stroke">
                       {coverageWires.routes.map((route, index) => <circle key={`target-${index}`} cx={route.x} cy={route.y} r="5.5" />)}
                     </g>
-                    {coverageMapInView && <g className="coverage-wire-particles" aria-hidden="true">
+                    <g className="coverage-wire-particles" aria-hidden="true">
                       {coverageWires.routes.map((route, index) => <circle key={`particle-${index}`} className={activeCoverageRegion === index ? 'coverage-wire-particle coverage-wire-particle-active' : 'coverage-wire-particle'} r="3.2">
                         <animateMotion dur={`${4.8 + index * 0.45}s`} begin={`${index * 0.55}s`} repeatCount="indefinite" path={route.path} />
                         <animate attributeName="opacity" values="0.28;1;0.28" dur={`${4.8 + index * 0.45}s`} begin={`${index * 0.55}s`} repeatCount="indefinite" />
                       </circle>)}
-                    </g>}
+                    </g>
                   </svg>}
 
                   <div className="relative z-10 mt-[250px] grid grid-cols-1 content-start gap-3 pb-2 sm:mt-[340px] sm:grid-cols-2 sm:gap-3 md:mt-[430px] xl:mt-0 xl:h-full xl:grid-cols-1 xl:pb-0">

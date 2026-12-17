@@ -11,12 +11,12 @@ const regionCountries = [
   new Set(["AU"]),
 ];
 
-type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null; isVisible?: boolean };
+type InteractiveWorldMapProps = HTMLAttributes<HTMLDivElement> & { activeRegion?: number | null };
 
 function InteractiveWorldMap(props: InteractiveWorldMapProps) {
   const tooltipRef = useRef<HTMLDivElement>(null);
   const countryNameRef = useRef<HTMLSpanElement>(null);
-  const { className, style, activeRegion = null, isVisible = true, ...containerProps } = props;
+  const { className, style, activeRegion = null, ...containerProps } = props;
   const showCountry = (name: string) => {
     if (countryNameRef.current) countryNameRef.current.textContent = name;
     tooltipRef.current?.classList.remove("invisible", "opacity-0");
@@ -27,7 +27,7 @@ function InteractiveWorldMap(props: InteractiveWorldMapProps) {
     tooltipRef.current?.classList.remove("visible", "opacity-100");
   };
   return (
-    <div {...containerProps} className={`${className ?? ""}${isVisible ? "" : " coverage-map-paused"}`} style={style}>
+    <div {...containerProps} className={className} style={style}>
       <svg
         viewBox={VIEW_BOX}
         className="h-full w-full overflow-visible"
@@ -114,11 +114,11 @@ function InteractiveWorldMap(props: InteractiveWorldMapProps) {
           <path d="M1194 220c102-64 218-57 302 16s96 164 37 233-157 83-247 37-126-140-92-252m85 12c77-41 158-27 210 39s52 126 6 166-115 47-174 9-80-105-42-214m92 8c50-18 100-4 128 39s22 85-10 108-73 20-105-8-37-77-13-139" />
           <path d="M1570 617c54-32 119-22 162 25s44 98 9 132-92 35-138 1-59-91-33-158m45 8c43-18 85-7 111 29s23 70-2 91-62 21-91-4-37-64-18-116" />
         </g>
-        {isVisible && <g className="coverage-map-scan" clipPath="url(#coverage-map-scan-clip)" aria-hidden="true">
+        <g className="coverage-map-scan" clipPath="url(#coverage-map-scan-clip)" aria-hidden="true">
           <rect x="-80" y="0" width="160" height="1000" fill="url(#coverage-map-scan-gradient)">
             <animateTransform attributeName="transform" type="translate" from="-150 0" to="2150 0" dur="24s" repeatCount="indefinite" />
           </rect>
-        </g>}
+        </g>
         <g className="coverage-world-continent-labels" aria-hidden="true">
           <text x="435" y="294">NORTH AMERICA</text>
           <text x="630" y="676">SOUTH AMERICA</text>
