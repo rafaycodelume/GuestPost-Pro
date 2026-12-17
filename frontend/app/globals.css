@@ -102,6 +102,9 @@ select {
 .coverage-wire { animation: coverage-wire-flow 2.4s linear infinite; }
 @keyframes coverage-wire-flow { to { stroke-dashoffset: -26; } }
 .coverage-map-pulse { transform-box: fill-box; transform-origin: center; animation: coverage-map-pulse 2.4s ease-out infinite; }
+.coverage-map-paused .coverage-map-pulse, .coverage-map-paused .coverage-map-marker-halo-active { animation: none !important; }
+.coverage-map-paused .coverage-map-scan { display: none; }
+.coverage-map-paused .coverage-map-pulse, .coverage-map-paused .coverage-map-marker-halo-active { animation: none !important; }
 .coverage-world-grid { fill: none; stroke: #AFC2A1; stroke-width: 1; stroke-opacity: .2; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-contours { fill: none; stroke: #8EA47C; stroke-width: 1.15; stroke-opacity: .22; vector-effect: non-scaling-stroke; pointer-events: none; }
 .coverage-map-coordinate-labels { fill: #75846A; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; opacity: .58; pointer-events: none; }
