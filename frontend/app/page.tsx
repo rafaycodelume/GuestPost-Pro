@@ -1692,18 +1692,18 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               </div>
             </section>
             <section id="reviews" className="mt-20 scroll-mt-24 px-4 sm:px-6">
-              <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#3D5432] bg-[#26351F] px-5 py-7 shadow-[0_24px_70px_rgba(38,53,31,.16)] sm:px-8 sm:py-9 lg:px-11 lg:py-10">
-                <div className="pointer-events-none absolute -right-28 -top-44 h-[420px] w-[420px] rounded-full border border-white/[0.09]" aria-hidden="true" />
-                <div className="pointer-events-none absolute -right-8 -top-24 h-[280px] w-[280px] rounded-full border border-white/[0.08]" aria-hidden="true" />
-                <div className="pointer-events-none absolute bottom-0 right-[27%] h-40 w-40 rounded-full bg-[#F5B52E]/[0.08] blur-3xl" aria-hidden="true" />
+              <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[30px] border border-[#E4E8D8] bg-[#F6F8F1] px-5 py-7 shadow-[0_22px_60px_rgba(38,53,31,.08)] sm:px-8 sm:py-9 lg:px-11 lg:py-10">
+                <div className="pointer-events-none absolute -right-28 -top-44 h-[420px] w-[420px] rounded-full border border-[#DDE5D3]/70" aria-hidden="true" />
+                <div className="pointer-events-none absolute -right-8 -top-24 h-[280px] w-[280px] rounded-full border border-[#E3E9DC]/80" aria-hidden="true" />
+                <div className="pointer-events-none absolute bottom-0 right-[27%] h-40 w-40 rounded-full bg-[#F5B52E]/[0.12] blur-3xl" aria-hidden="true" />
                 <div className="relative grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
                   <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6E8C8]"><ShieldCheck size={14} /> Independent review profiles</span>
-                    <h2 className="mt-4 text-[29px] font-semibold leading-[1.1] tracking-[-0.035em] text-white sm:text-[38px]">Find us on trusted review platforms.</h2>
-                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px]">Choose a platform to read customer feedback at its original source.</p>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#DCE6D3] bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F7D32]"><ShieldCheck size={14} /> Independent review profiles</span>
+                    <h2 className="mt-4 text-[29px] font-semibold leading-[1.1] tracking-[-0.035em] text-[#26351F] sm:text-[38px]">Find us on trusted review platforms.</h2>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-[#59624D] sm:text-[15px]">Choose a platform to read customer feedback at its original source.</p>
                   </div>
-                  <div className="flex max-w-[310px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3.5 text-white/80 sm:px-5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5B52E] text-[#26351F]"><ArrowUpRight size={18} /></span>
+                  <div className="flex max-w-[310px] items-center gap-3 rounded-2xl border border-[#E4E8D8] bg-white/85 px-4 py-3.5 text-[#59624D] shadow-sm sm:px-5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF3D0] text-[#4F7D32]"><ArrowUpRight size={18} /></span>
                     <p className="text-[13px] leading-5 sm:text-sm">Reviews and ratings are shown on each platform’s own profile.</p>
                   </div>
                 </div>
