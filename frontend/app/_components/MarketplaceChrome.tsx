@@ -20,11 +20,10 @@ export function MarketplaceHeader({ isHome = true, scrolled, search, setSearch, 
   return (
           <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white transition-[border-color,box-shadow] duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_6px_18px_rgba(38,53,31,0.035)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
             <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
-              <a href={homeLink("#home")} className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
+              <a href="/" aria-label="Guest Postings home" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
                 <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-[9px] shadow-sm" />
               </a>
               <nav className="hidden shrink-0 items-center gap-5 text-[13px] font-medium text-[#59624D] xl:flex 2xl:gap-7 2xl:text-[14px]" aria-label="Primary">
-                <a href={homeLink("#home")} className="text-[#26351F] transition duration-200 ease-out hover:text-[#26351F]">Home</a>
                 <a href={homeLink("#site-listings")} onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
                 <a href={homeLink("#marketplace")} className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
                 <a href={homeLink("#reviews")} className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a>
@@ -50,7 +49,6 @@ export function MarketplaceHeader({ isHome = true, scrolled, search, setSearch, 
             {mobileNav && (
               <nav id="mobile-navigation" className="border-t border-[#E7E8D9] bg-white px-4 py-3 xl:hidden">
                 <div className="grid gap-1 text-sm font-medium text-[#59624D]">
-                  <a href={homeLink("#home")} onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Home</a>
                   <a href={homeLink("#site-listings")} onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Marketplace</a>
                   <a href={homeLink("#how-it-works")} onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">How it works</a>
                   <a href={homeLink("#marketplace")} onClick={() => setMobileNav(false)} className="rounded-lg px-2 py-2 transition duration-200 ease-out hover:bg-[#FFFDF7] hover:text-[#26351F]">Pricing</a>
