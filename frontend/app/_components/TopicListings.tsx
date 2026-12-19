@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { createSelection, listSelections, type Site } from "@/lib/api";
+import { useTopicCart } from "./TopicChrome";
 
 export default function TopicListings({ sites }: { sites: Site[] }) {
+  const { refresh } = useTopicCart();
   const [added, setAdded] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -20,6 +22,7 @@ export default function TopicListings({ sites }: { sites: Site[] }) {
         await createSelection(selection);
       }
       setAdded((previous) => new Set(previous).add(site.domain));
+      await refresh();
     } catch {
       setError("Could not save this selection. Please try again.");
     } finally {
@@ -39,6 +42,5 @@ export default function TopicListings({ sites }: { sites: Site[] }) {
       </li>)}
     </ul>
     {error && <p role="alert" className="mt-3 text-sm text-[#A92E1C]">{error}</p>}
-    {added.size > 0 && <a href="/?checkout=1" className="topic-action mt-5 inline-flex items-center gap-2 rounded-full bg-[#4F7D32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3E6428]">Review order <ArrowRight size={16} /></a>}
   </>;
 }

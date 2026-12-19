@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Layers3 } from "lucide-react";
-import BrandWordmark from "../../_components/BrandWordmark";
+import { ArrowRight, CheckCircle2, Layers3 } from "lucide-react";
+import TopicChrome from "../../_components/TopicChrome";
 import TopicListings from "../../_components/TopicListings";
 import { getSiteUrl } from "@/lib/seo";
 import { topicGuides } from "@/lib/topic-guides";
@@ -35,13 +35,7 @@ export default async function TopicPage({ params }: Props) {
   const listings = await getTopicListings(topic.category);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF7] text-[#26351F]">
-      <header className="border-b border-[#E7E8D9] bg-white">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link href="/" aria-label="GuestPost Pro home"><BrandWordmark /></Link>
-          <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-[#E7E8D9] px-4 py-2 text-sm font-medium hover:border-[#4F7D32]"><ArrowLeft size={15} /> Marketplace</Link>
-        </div>
-      </header>
+    <TopicChrome>
       <main className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 sm:py-16">
         <div className="rounded-[30px] border border-[#DDE6D5] bg-gradient-to-br from-[#F1F7ED] via-white to-[#FFF8E8] p-6 sm:p-10">
           <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#4F7D32]"><Layers3 size={15} /> Publisher guide</p>
@@ -65,6 +59,6 @@ export default async function TopicPage({ params }: Props) {
           <div className="mt-3 flex flex-wrap gap-2">{topicGuides.filter((item) => item.slug !== slug).map((item) => <Link key={item.slug} href={`/topics/${item.slug}`} className="rounded-full border border-[#E7E8D9] bg-white px-4 py-2 text-sm text-[#3D6428] hover:border-[#4F7D32]">{item.category}</Link>)}</div>
         </nav>
       </main>
-    </div>
+    </TopicChrome>
   );
 }
