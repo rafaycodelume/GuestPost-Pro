@@ -1436,9 +1436,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="mt-2">Set links to 1 or more to add this package to your order; set quantity to 0 to leave it out. Subtotal: <strong className="text-[#26351F]">${packageSubtotal.toFixed(2)}</strong>.</p>
                 </div>
                 <div className="mt-5 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-                  <div>
-                    <input type="range" min="0" max="100" value={packageQuantity} onChange={(event) => setPackageQuantity(Number(event.target.value))} aria-label="Package link quantity" className="h-2 w-full cursor-pointer accent-[#4F7D32]" />
-                    <div className="mt-1 flex justify-between px-1 text-[11px] text-[#6D775F]"><span>0</span><span>1</span><span>10</span><span>50</span><span>100 links</span></div>
+                  <div className="min-w-0">
+                    <input type="range" min="0" max="100" step="1" value={packageQuantity} onChange={(event) => setPackageQuantity(Number(event.target.value))} aria-label="Package link quantity" aria-valuetext={`${packageQuantity} links`} className="package-quantity-range w-full cursor-pointer" style={{ background: `linear-gradient(to right, #4F7D32 ${packageQuantity}%, #E1E4DF ${packageQuantity}%)` }} />
+                    <div className="relative mx-[8px] mt-2 h-4 text-[11px] text-[#6D775F]" aria-hidden="true">
+                      {[0, 10, 50, 100].map((tick) => <span key={tick} className="absolute whitespace-nowrap" style={{ left: `${tick}%`, transform: tick === 0 ? 'none' : tick === 100 ? 'translateX(-100%)' : 'translateX(-50%)' }}>{tick === 100 ? '100 links' : tick}</span>)}
+                    </div>
                   </div>
                   <div className="inline-flex items-center gap-4 rounded-full border border-[#E7E8D9] bg-white px-3 py-2">
                     <button type="button" onClick={() => setPackageQuantity((count) => Math.max(0, count - 1))} disabled={packageQuantity === 0} className="cursor-pointer p-1 text-[#59624D] disabled:opacity-40" aria-label="Remove one guest post link">−</button>
