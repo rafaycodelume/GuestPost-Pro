@@ -156,16 +156,17 @@ export default function CustomerAccountPage() {
         <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-40 -left-28 h-[520px] w-[520px] rounded-full border border-white/10" />
         <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3" aria-label="Guest Postings home">
-          <BrandWordmark className="text-lg [&_span:first-child]:!text-white [&_span:last-child]:!bg-[#F5B52E] [&_span:last-child]:!text-[#26351F]" />
+          <img src="/icon.svg" alt="" aria-hidden="true" className="h-9 w-9 shrink-0 rounded-xl" />
+          <BrandWordmark className="text-lg [&>span]:!text-white" />
         </Link>
-        <div className="relative z-10 mx-auto w-full max-w-lg py-10">
+        <div className="relative z-10 mx-auto w-full max-w-2xl py-10">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold tracking-wide text-white/90"><ShieldCheck size={15} /> YOUR CAMPAIGNS, IN ONE PLACE</p>
           <h1 className="max-w-lg text-4xl font-semibold leading-[1.12] tracking-tight xl:text-5xl">Guest posting, with every order in view.</h1>
           <p className="mt-5 max-w-md text-base leading-7 text-white/75">Sign in to follow campaign progress, review requirements and open your completed placement details.</p>
-          <div className="mt-9 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+          <div className="mt-9 grid grid-cols-3 gap-3">
             {[[ClipboardList, "Order history", "See each order"], [CheckCircle2, "Live progress", "Track fulfillment"], [ShieldCheck, "Secure account", "Verified email"]].map(([Icon, title, description]) => {
               const FeatureIcon = Icon as typeof ClipboardList;
-              return <div key={title as string} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15"><FeatureIcon size={17} /></span><span className="min-w-0"><span className="block text-sm font-semibold">{title as string}</span><span className="mt-0.5 block text-xs text-white/70">{description as string}</span></span></div>;
+              return <div key={title as string} className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-white/15 bg-white/10 p-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15"><FeatureIcon size={16} /></span><span><span className="block whitespace-nowrap text-sm font-semibold">{title as string}</span><span className="mt-0.5 block whitespace-nowrap text-xs text-white/70">{description as string}</span></span></div>;
             })}
           </div>
         </div>
@@ -175,7 +176,7 @@ export default function CustomerAccountPage() {
       <section className="flex min-h-dvh flex-col px-5 py-4 sm:px-8 sm:py-6 lg:justify-center lg:px-12 lg:py-8 xl:px-16">
         <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:flex-none">
           <header className="flex items-center justify-between gap-3 lg:justify-end">
-            <Link href="/" className="inline-flex items-center text-sm font-semibold text-[#315522] lg:hidden"><BrandWordmark /></Link>
+            <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#315522] lg:hidden"><img src="/icon.svg" alt="" aria-hidden="true" className="h-7 w-7 rounded-lg" /><BrandWordmark /></Link>
             <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-medium text-[#59624D] transition hover:text-[#26351F]"><ArrowLeft size={15} /><span className="hidden sm:inline">Back to marketplace</span><span className="sm:hidden">Marketplace</span></Link>
           </header>
 
