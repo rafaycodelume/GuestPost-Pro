@@ -6,6 +6,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { GoogleBusinessProfile, Trustpilot, G2, Gmail2026, Telegram, Whatsapp, MicrosoftTeams } from '@thesvg/react';
 import BrandWordmark from './_components/BrandWordmark';
+import { topicGuides } from '@/lib/topic-guides';
 import { ApiError, beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
@@ -351,6 +352,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const requestedCategory = params.get('category');
+    if (requestedCategory && CATEGORIES.includes(requestedCategory)) setCategory(requestedCategory);
     const checkoutRequested = params.get('checkout') === '1';
     explicitCheckoutRequested.current = checkoutRequested;
     if (checkoutRequested) {
@@ -1630,6 +1633,15 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                 </>
               )}
+            </section>
+            <section aria-labelledby="topic-guides-title" className="mx-auto max-w-[1400px] px-4 pt-12 sm:px-6 sm:pt-20">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4F7D32]">Explore by niche</p><h2 id="topic-guides-title" className="mt-2 text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">Find publishers for your topic</h2></div>
+                <p className="max-w-md text-sm leading-6 text-[#59624D]">Explore placement guides and open the marketplace with your niche selected.</p>
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {topicGuides.map((topic) => <Link key={topic.slug} href={`/topics/${topic.slug}`} className="group rounded-2xl border border-[#E7E8D9] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#B8CAA9] hover:shadow-[0_8px_24px_rgba(38,53,31,.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><span className="flex items-center justify-between gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDF6E7] text-[#4F7D32]"><Layers3 size={17} /></span><ArrowUpRight size={16} className="text-[#6D775F] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span><h3 className="mt-3 font-semibold text-[#26351F]">{topic.title}</h3><p className="mt-1 text-sm leading-6 text-[#59624D]">{topic.summary}</p></Link>)}
+              </div>
             </section>
             <section aria-labelledby="coverage-title" className="mx-auto hidden max-w-[1400px] scroll-mt-24 px-4 pt-10 sm:px-6 sm:pt-16 md:block">
               <div className="relative isolate overflow-hidden rounded-[28px] border border-[#DDE6D5] bg-gradient-to-br from-[#F2F7EF] via-[#F8F9F5] to-[#FFF9E8] px-4 py-8 shadow-[0_18px_50px_rgba(38,53,31,0.06)] sm:px-8 sm:py-10 lg:px-12">
