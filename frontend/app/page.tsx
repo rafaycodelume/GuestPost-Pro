@@ -239,7 +239,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [contactForm, setContactForm] = useState({ name: '', subject: '', email: '', message: '', company: '' });
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactFeedback, setContactFeedback] = useState<{ text: string; error: boolean } | null>(null);
-  const [saving, setSaving] = useState<string | null>(null);
+  const [saving, setSaving] = useState<Set<string>>(new Set());
+  const savingDomains = useRef(new Set<string>());
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const scrolledRef = useRef(false);
@@ -687,6 +688,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   });
 
   async function toggleSite(site: Site) {
+    if (bulkBusy || savingDomains.current.has(site.domain)) return;
+    savingDomains.current.add(site.domain);
+    setSaving(new Set(savingDomains.current));
     if (selectedIds.has(site.domain)) {
       const existing = selected.find((s) => s.domain === site.domain);
       setSelected((prev) => prev.filter((s) => s.domain !== site.domain));
@@ -694,13 +698,17 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       showToast(`Removed ${site.domain}`);
       if (existing?.recordId) {
         try { await deleteSelection(existing.recordId); }
-        catch { setSyncError('That site was removed here, but the saved copy could not be deleted. Please try again.'); }
+        catch {
+          setSelected((previous) => [...previous, existing]);
+          setSyncError('That site could not be removed. Please try again.');
+        }
       }
+      savingDomains.current.delete(site.domain);
+      setSaving(new Set(savingDomains.current));
       return;
     }
     const next: SelectedSite = { ...site, recordId: 'pending' };
     setSelected((prev) => [...prev, next]);
-    setSaving(site.domain);
     setSyncError('');
     try {
       const created = await createRow(site);
@@ -709,11 +717,14 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     } catch {
       setSelected((prev) => prev.filter((s) => s.domain !== site.domain));
       setSyncError('Selection saved on this page only — the saved list could not be reached. Try removing and adding it again.');
-    } finally { setSaving(null); }
+    } finally {
+      savingDomains.current.delete(site.domain);
+      setSaving(new Set(savingDomains.current));
+    }
   }
 
   async function toggleSelectAllShown() {
-    if (bulkBusy) return;
+    if (bulkBusy || savingDomains.current.size) return;
     if (allShownSelected) {
       const toRemove = selected.filter((s) => shown.some((x) => x.domain === s.domain));
       setBulkBusy(true);
@@ -749,17 +760,23 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   }
 
   async function clearSelection() {
-    if (bulkBusy) return;
+    if (bulkBusy || savingDomains.current.size) return;
     const toRemove = [...selected];
     setBulkBusy(true);
-    try {
-      for (const s of toRemove) {
-        if (s.recordId && s.recordId !== 'pending') await deleteSelection(s.recordId);
-      }
-      setSelected([]);
-      setPackageQuantity(0);
-      setPackageAnchor('');
-    } catch { setSyncError('Some saved selections could not be removed. Please try again.'); }
+    setSyncError('');
+    const previousQuantity = packageQuantity;
+    const previousAnchor = packageAnchor;
+    setSelected([]);
+    setPackageQuantity(0);
+    setPackageAnchor('');
+    const results = await Promise.allSettled(toRemove.map((s) => s.recordId && s.recordId !== 'pending' ? deleteSelection(s.recordId) : Promise.resolve(null)));
+    const failed = toRemove.filter((_, index) => results[index].status === 'rejected');
+    if (failed.length) {
+      setSelected(failed);
+      setPackageQuantity(previousQuantity);
+      setPackageAnchor(previousAnchor);
+      setSyncError('Some saved selections could not be removed. Please try again.');
+    }
     setBulkBusy(false);
   }
 
@@ -1018,7 +1035,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     const added = selectedIds.has(site.domain);
     return (
       <button
-        disabled={saving === site.domain || bulkBusy}
+        disabled={saving.has(site.domain) || bulkBusy}
         onClick={(e) => { e.stopPropagation(); toggleSite(site); }}
         aria-pressed={added}
         aria-label={added ? `Remove ${site.domain} from order` : `Add ${site.domain} to order`}
@@ -1678,7 +1695,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       )}
 
       {/* SELECTED BAR — marketplace only */}
-      {view === 'marketplace' && <OrderCapsule cartItemCount={cartItemCount} baseSubtotal={baseSubtotal} bulkBusy={bulkBusy} clearSelection={clearSelection} openCheckout={openCheckout} />}
+      {view === 'marketplace' && <OrderCapsule cartItemCount={cartItemCount} baseSubtotal={baseSubtotal} bulkBusy={bulkBusy || saving.size > 0} clearSelection={clearSelection} openCheckout={openCheckout} />}
 
       {filtersOpen && view === 'marketplace' && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#4F7D32]/40 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]" onClick={() => setFiltersOpen(false)}>
