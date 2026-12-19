@@ -1,7 +1,6 @@
 import Link from "next/link";
-import BrandWordmark from "./BrandWordmark";
+import TopicChrome from "./TopicChrome";
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 const pages = [
   ["about", "About"],
@@ -25,16 +24,7 @@ export function InfoPage({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#FFFDF7] text-[#26351F]">
-      <header className="border-b border-[#E7E8D9] bg-white">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 text-base font-bold tracking-tight text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
-            <BrandWordmark />
-          </Link>
-          <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-[#E7E8D9] px-3.5 py-2 text-sm font-medium text-[#26351F] transition hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]"><ArrowLeft size={15} /> <span className="hidden sm:inline">Back to marketplace</span><span className="sm:hidden">Marketplace</span></Link>
-        </div>
-      </header>
-
+    <TopicChrome>
       <main className="mx-auto max-w-[960px] px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
         <div className="mb-7 max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#4F7D32]">{eyebrow}</p>
@@ -54,16 +44,7 @@ export function InfoPage({
         </article>
       </main>
 
-      <footer className="border-t border-[#E7E8D9] bg-white">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-6 text-sm text-[#6D775F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© {new Date().getFullYear()} Guest Postings</span>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {pages.map(([slug, label]) => <Link key={slug} href={`/${slug}`} className="transition hover:text-[#26351F]">{label}</Link>)}
-            <Link href="/" className="inline-flex items-center gap-1 transition hover:text-[#26351F]">Browse marketplace <ArrowUpRight size={13} /></Link>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </TopicChrome>
   );
 }
 
