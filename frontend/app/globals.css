@@ -29,7 +29,13 @@ body {
   line-height: 1.6;
 }
 h1, h2, h3 { font-family: var(--font-plus-jakarta), var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif; }
-a { color: inherit; }
+@layer base {
+  a { color: inherit; }
+}
+.topic-action, .topic-action:visited, .topic-action:hover, .topic-action:focus-visible {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF;
+}
 button, input, select { font: inherit; }
 button, a[href], select, input[type="checkbox"], input[type="radio"], [role="button"], label[for] { cursor: pointer; }
 button:disabled, input:disabled, select:disabled, [aria-disabled="true"] { cursor: not-allowed; }
