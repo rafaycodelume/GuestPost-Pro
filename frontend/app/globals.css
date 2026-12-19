@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-inter: ui-sans-serif;
+  --font-plus-jakarta: ui-sans-serif;
   --surface: #FFFFFF;
   --surface-muted: #FFFDF7;
   --ink: #26351F;

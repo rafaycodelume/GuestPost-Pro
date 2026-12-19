@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import CookieConsent from "./_components/CookieConsent";
 import RouteProgress from "./_components/RouteProgress";
@@ -7,8 +6,6 @@ import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter", weight: ["400", "500", "600", "700"] });
-const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap", variable: "--font-plus-jakarta", weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: siteUrl } : {}),
@@ -57,7 +54,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   } : null;
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${plusJakartaSans.variable}`}>
+      <body>
         {structuredData && <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}
         {children}
         <RouteProgress />
