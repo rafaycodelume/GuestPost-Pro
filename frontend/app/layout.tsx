@@ -13,24 +13,24 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap",
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: siteUrl } : {}),
   title: {
-    default: "GuestPost Pro | Guest Posting Marketplace",
-    template: "%s | GuestPost Pro",
+    default: "Guest Postings | Guest Posting Marketplace",
+    template: "%s | Guest Postings",
   },
   description: "Compare guest posting websites by niche, country, authority, traffic and price. Choose placements and manage your order in one marketplace.",
-  applicationName: "GuestPost Pro",
+  applicationName: "Guest Postings",
   category: "business",
   alternates: siteUrl ? { canonical: "/" } : undefined,
   openGraph: {
     type: "website",
-    siteName: "GuestPost Pro",
-    title: "GuestPost Pro | Guest Posting Marketplace",
+    siteName: "Guest Postings",
+    title: "Guest Postings | Guest Posting Marketplace",
     description: "Compare guest posting websites by niche, country, authority, traffic and price.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "GuestPost Pro guest posting marketplace" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Guest Postings guest posting marketplace" }],
     ...(siteUrl ? { url: siteUrl } : {}),
   },
   twitter: {
     card: "summary_large_image",
-    title: "GuestPost Pro | Guest Posting Marketplace",
+    title: "Guest Postings | Guest Posting Marketplace",
     description: "Compare guest posting websites by niche, country, authority, traffic and price.",
     images: ["/opengraph-image"],
   },
@@ -51,8 +51,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const structuredData = siteUrl ? {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "GuestPost Pro", url: siteUrl },
-      { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "GuestPost Pro", url: siteUrl, publisher: { "@id": `${siteUrl}/#organization` }, inLanguage: "en" },
+      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "Guest Postings", url: siteUrl },
+      { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "Guest Postings", url: siteUrl, publisher: { "@id": `${siteUrl}/#organization` }, inLanguage: "en" },
     ],
   } : null;
   return (

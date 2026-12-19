@@ -79,7 +79,7 @@ export async function createStripeCheckout(order) {
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": currency.toLowerCase(),
     "line_items[0][price_data][unit_amount]": String(amountMinor(order.value.total)),
-    "line_items[0][price_data][product_data][name]": `GuestPost Pro order ${order.value.orderId}`,
+    "line_items[0][price_data][product_data][name]": `Guest Postings order ${order.value.orderId}`,
     "line_items[0][price_data][product_data][description]": order.value.sites.map((site) => site.domain).join(", ").slice(0, 500),
     "metadata[orderId]": order.value.orderId,
   });
@@ -161,11 +161,11 @@ export async function createPayPalCheckout(order) {
       purchase_units: [{
         reference_id: order.value.orderId,
         custom_id: order.value.orderId,
-        description: `GuestPost Pro order ${order.value.orderId}`,
+        description: `Guest Postings order ${order.value.orderId}`,
         amount: { currency_code: currency, value: order.value.total.toFixed(2) },
       }],
       application_context: {
-        brand_name: "GuestPost Pro",
+        brand_name: "Guest Postings",
         user_action: "PAY_NOW",
         return_url: `${frontendUrl()}/?payment=paypal-return&order=${encodeURIComponent(order.value.orderId)}`,
         cancel_url: `${frontendUrl()}/?payment=cancelled&order=${encodeURIComponent(order.value.orderId)}`,

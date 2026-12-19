@@ -137,9 +137,9 @@ function downloadReceiptPdf(receipt: PaymentReceipt, fullName = '', website = ''
     '',
     `TOTAL PAID: ${amount(receipt.total)}`,
     '',
-    'Thank you for choosing GuestPost Pro.',
+    'Thank you for choosing Guest Postings.',
   ].map(safe);
-  const commands = ['BT', '/F1 18 Tf', '50 750 Td', '(GuestPost Pro) Tj', '/F1 10 Tf', '0 -24 Td'];
+  const commands = ['BT', '/F1 18 Tf', '50 750 Td', '(Guest Postings) Tj', '/F1 10 Tf', '0 -24 Td'];
   lines.forEach((line, index) => {
     if (index > 0) commands.push('0 -17 Td');
     commands.push(`(${line}) Tj`);

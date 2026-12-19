@@ -155,7 +155,7 @@ export default function CustomerAccountPage() {
       <aside className="relative hidden min-h-dvh overflow-hidden bg-[#315522] px-10 py-9 text-white lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12">
         <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-40 -left-28 h-[520px] w-[520px] rounded-full border border-white/10" />
-        <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3" aria-label="GuestPost Pro home">
+        <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3" aria-label="Guest Postings home">
           <BrandWordmark className="text-lg [&_span:first-child]:!text-white [&_span:last-child]:!bg-[#F5B52E] [&_span:last-child]:!text-[#26351F]" />
         </Link>
         <div className="relative z-10 mx-auto w-full max-w-lg py-10">
@@ -201,7 +201,7 @@ export default function CustomerAccountPage() {
             {forgotPassword && <button type="button" onClick={() => { setForgotPassword(false); setError(""); setNotice(""); }} className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[#59624D] hover:text-[#26351F]"><ArrowLeft size={15} /> Back to sign in</button>}
             <p className="mt-3 text-center text-[11px] leading-4 text-[#6D775F]">Secure account <span aria-hidden="true">·</span> Payments handled by provider</p>
           </div>
-          <p className="pb-1 text-center text-[11px] text-[#7D8774]">GuestPost Pro · Secure customer access</p>
+          <p className="pb-1 text-center text-[11px] text-[#7D8774]">Guest Postings · Secure customer access</p>
         </div>
       </section>
     </main>
@@ -211,7 +211,7 @@ export default function CustomerAccountPage() {
     <main className="min-h-screen overflow-x-clip bg-[#F7F8F3] text-[#26351F]">
       <header className="sticky top-0 z-20 border-b border-[#E7E8D9] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="GuestPost Pro home">
+          <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="Guest Postings home">
             <span className="min-w-0"><span className="flex items-center gap-1.5"><BrandWordmark className="text-[11px]" /></span><span className="block truncate text-sm font-semibold">Customer dashboard</span></span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">

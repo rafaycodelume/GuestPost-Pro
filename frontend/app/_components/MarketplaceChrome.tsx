@@ -76,7 +76,7 @@ export function MarketplaceFooter({ isHome = true, search, setSearch, setVisible
                   <p className="mt-2 text-sm leading-6 text-white/65">Compare publisher metrics, countries and pricing before you choose a placement.</p>
                   <a href={homeLink("#marketplace")} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#D4E9C8] transition hover:text-white">Explore the marketplace <ArrowRight size={15} /></a>
                 </div>
-                <a href={homeLink("#home")} className="mx-auto flex flex-col items-center gap-3 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]" aria-label="GuestPost Pro home">
+                <a href={homeLink("#home")} className="mx-auto flex flex-col items-center gap-3 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E9C8]" aria-label="Guest Postings home">
                   <img src="/icon.svg" alt="" aria-hidden="true" className="h-16 w-16 rounded-[18px] shadow-lg" />
                 </a>
                 <form className="w-full max-w-md lg:ml-auto" role="search" onSubmit={(event) => { event.preventDefault(); setVisible(12); goToMarketplace(); }}>
@@ -93,7 +93,7 @@ export function MarketplaceFooter({ isHome = true, search, setSearch, setVisible
                 <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/80">Company</p><ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60"><li><Link href="/about" className="transition hover:text-white">About</Link></li><li><Link href="/contact" className="transition hover:text-white">Contact</Link></li><li><Link href="/blogs" className="transition hover:text-white">Blog</Link></li></ul></div>
                 <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/80">Policies</p><ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60"><li><Link href="/privacy" className="transition hover:text-white">Privacy</Link></li><li><Link href="/terms" className="transition hover:text-white">Terms</Link></li><li><Link href="/disclaimer" className="transition hover:text-white">Disclaimer</Link></li></ul></div>
               </div>
-              <p className="py-4 text-center text-xs text-white/45">© {new Date().getFullYear()} GuestPost Pro. All rights reserved.</p>
+              <p className="py-4 text-center text-xs text-white/45">© {new Date().getFullYear()} Guest Postings. All rights reserved.</p>
             </div>
           </footer>
   );

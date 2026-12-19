@@ -292,7 +292,7 @@ const blogPostSchema = z.object({
   category: z.string().trim().max(80).default("Guides"),
   tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
   focusKeyword: z.string().trim().max(100).default(""),
-  author: z.string().trim().min(2).max(80).default("GuestPost Pro"),
+  author: z.string().trim().min(2).max(80).default("Guest Postings"),
   coverImage: z.string().trim().max(2048).default("").refine((value) => !value || isHttpUrl(value), "Cover image must use an http or https URL."),
   coverAlt: z.string().trim().max(300).default(""),
   coverTitle: z.string().trim().max(180).default(""),
@@ -1096,7 +1096,7 @@ app.use((error, _req, res, _next) => {
 
 await initializeStore();
 const httpServer = app.listen(port, "0.0.0.0", () => {
-  console.log(`GuestPost Pro API listening on http://localhost:${port}`);
+  console.log(`Guest Postings API listening on http://localhost:${port}`);
 });
 httpServer.headersTimeout = 15_000;
 httpServer.requestTimeout = 60_000;

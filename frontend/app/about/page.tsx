@@ -8,15 +8,15 @@ const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Learn what GuestPost Pro offers and how the guest-post marketplace works.",
+  description: "Learn what Guest Postings offers and how the guest-post marketplace works.",
   alternates: siteUrl ? { canonical: new URL("/about", siteUrl).toString() } : undefined,
 };
 
 export default function AboutPage() {
   return (
-    <InfoPage active="about" eyebrow="About GuestPost Pro" title="A clearer way to plan guest-post placements" summary="GuestPost Pro brings publisher options, campaign requirements and order progress together in one marketplace experience.">
+    <InfoPage active="about" eyebrow="About Guest Postings" title="A clearer way to plan guest-post placements" summary="Guest Postings brings publisher options, campaign requirements and order progress together in one marketplace experience.">
       <InfoSection id="what-we-do" title="What we do">
-        <p>GuestPost Pro helps customers compare guest-post placement options and submit a campaign brief. Customers can review listed categories, country, authority and estimated traffic, choose a service, pay through an available checkout method, and provide the requirements needed to process the order.</p>
+        <p>Guest Postings helps customers compare guest-post placement options and submit a campaign brief. Customers can review listed categories, country, authority and estimated traffic, choose a service, pay through an available checkout method, and provide the requirements needed to process the order.</p>
         <p>Our aim is to make the order process easier to understand, with the selected service and total shown before payment and a saved order reference after checkout.</p>
       </InfoSection>
       <InfoSection id="how-it-works" title="How it works">

@@ -7,7 +7,7 @@ const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How GuestPost Pro handles marketplace, checkout and order information.",
+  description: "How Guest Postings handles marketplace, checkout and order information.",
   alternates: siteUrl ? { canonical: new URL("/privacy", siteUrl).toString() } : undefined,
 };
 
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage active="privacy" eyebrow="Your information" title="Privacy Policy" summary="This page explains what information the marketplace uses to save selections, process payments and fulfil your order.">
       <InfoSection id="operator" title="Who operates this service">
-        <p>This site is operated under the GuestPost Pro service name. The legal entity and registered business address have not been provided for this website. Before accepting live customer orders, the operator should add its legal name, address and the privacy contact details required for the countries it serves.</p>
+        <p>This site is operated under the Guest Postings service name. The legal entity and registered business address have not been provided for this website. Before accepting live customer orders, the operator should add its legal name, address and the privacy contact details required for the countries it serves.</p>
         <p>For privacy questions, use the <Link href="/contact" className="font-medium text-[#4F7D32] underline underline-offset-4">Contact page</Link>.</p>
       </InfoSection>
       <InfoSection id="information" title="Information we use">

@@ -151,7 +151,7 @@ export default function AdminOrdersPage() {
     ...selected.order.sites.map((site) => `${site.domain}${site.category ? ` · ${site.category}` : ""} · $${site.price}`),
     ...(selected.order.packages ?? []).map((item) => `Guest Posting · ${item.niche} · ${item.country ?? "Any Country"} · ${item.authorityTier} · ${item.trafficTier} · ${item.quantity} links · $${(item.unitPrice ?? 0) * item.quantity}`),
   ] : [];
-  const completionPreviewMessage = message.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
+  const completionPreviewMessage = message.trim() || "Your order has been completed. Thank you for choosing Guest Postings.";
   const activeCompletionLinks = completionLinks.map((link) => link.trim()).filter(Boolean);
 
   useEffect(() => {
@@ -463,7 +463,7 @@ export default function AdminOrdersPage() {
                   </section>
                   <section aria-label="Live completion email preview" className="mt-4 overflow-hidden rounded-2xl border border-[#E7E8D9] bg-[#F4F6F2]">
                     <div className="flex items-center justify-between gap-3 border-b border-[#E7E8D9] px-3.5 py-3"><div><h4 className="text-sm font-semibold text-[#26351F]">Live email preview</h4><p className="text-[11px] text-[#6D775F]">Order details fill in automatically</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#4F7D32]">Customer</span></div>
-                    <div className="space-y-1.5 px-3.5 py-3 text-[11px] text-[#59624D]"><p className="break-all"><span className="font-semibold text-[#26351F]">To</span> · {selected.order.email}</p><p className="break-words"><span className="font-semibold text-[#26351F]">Subject</span> · Your GuestPost Pro order {selected.order.orderId} is complete</p></div>
+                    <div className="space-y-1.5 px-3.5 py-3 text-[11px] text-[#59624D]"><p className="break-all"><span className="font-semibold text-[#26351F]">To</span> · {selected.order.email}</p><p className="break-words"><span className="font-semibold text-[#26351F]">Subject</span> · Your Guest Postings order {selected.order.orderId} is complete</p></div>
                     <div className="mx-3.5 mb-3.5 rounded-xl border border-[#E7E8D9] bg-white p-4 text-xs leading-relaxed text-[#59624D] shadow-sm">
                       <p><BrandWordmark className="text-xs" /></p>
                       <h5 className="mt-5 text-base font-semibold leading-snug text-[#26351F]">Your order is complete</h5>
@@ -472,7 +472,7 @@ export default function AdminOrdersPage() {
                       {activeCompletionLinks.length > 0 && <div className="mt-4 rounded-xl border border-[#CDE4BE] bg-[#F2F8ED] p-3"><p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#315B20]">Your files &amp; links</p><p className="mt-1 text-[11px] text-[#59624D]">Open the files shared for your order below.</p><div className="mt-2 space-y-2">{activeCompletionLinks.map((link, index) => <div key={`${link}-${index}`} className="rounded-lg border border-[#D9E8CE] bg-white p-2.5"><p className="text-[11px] font-semibold text-[#26351F]">{fileLinkTitle(link, index)}</p>{isHttpUrl(link) ? <a href={link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[11px] font-semibold text-[#4F7D32] underline underline-offset-2">{fileLinkAction(link)} →</a> : <p className="mt-1 text-[11px] font-medium text-[#D9361E]">Enter a valid http or https URL.</p>}<p className="mt-1 break-all text-[10px] leading-relaxed text-[#6D775F]">{link}</p></div>)}</div></div>}
                       <span className="mt-3 inline-flex rounded-full bg-[#EDF6E7] px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#315B20]">ORDER COMPLETED</span>
                       <div className="my-4 rounded-xl border border-[#E7E8D9] p-3"><p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#59624D]">Order summary</p><p className="mt-2 text-[#26351F]"><span className="font-semibold">Order number</span><span className="float-right font-semibold">{selected.order.orderId}</span></p><p className="mt-2 font-semibold text-[#26351F]">Placements</p><ul className="mt-1 list-disc space-y-1 pl-4">{completionEmailPlacements.map((item) => <li key={item}>{item}</li>)}</ul><p className="mt-3 border-t border-[#E7E8D9] pt-2 text-sm font-bold text-[#4F7D32]">Paid total · ${selected.order.total} USD</p><p className="mt-1 text-[11px]">Payment method · {selected.payment.provider}</p></div>
-                      <p className="text-[#26351F]">GuestPost Pro</p>
+                      <p className="text-[#26351F]">Guest Postings</p>
                     </div>
                   </section>
                   {error && <p role="alert" className="mt-3 rounded-xl border border-[#D9361E]/20 bg-[#D9361E]/5 px-3 py-2.5 text-sm text-[#9E2717]">{error}</p>}

@@ -68,17 +68,17 @@ export async function sendAccountVerificationEmail(user, token, returnTo) {
   const displayName = user.fullName?.trim() || "there";
   const html = renderEmail({
     title: "Verify your email address",
-    preheader: "Confirm your email to access your GuestPost Pro account",
+    preheader: "Confirm your email to access your Guest Postings account",
     label: "ACCOUNT VERIFICATION",
-    footerTitle: "GuestPost Pro · Account security",
-    footerText: "You received this message because someone requested a GuestPost Pro account using this email address.",
-    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(displayName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">Verify your email address to finish creating your GuestPost Pro account. This link expires in 30 minutes.</p>${buttonHtml("Verify email address", verificationUrl)}<p style="margin:18px 0 0;color:${MUTED};font-size:12px;line-height:19px">If you did not request an account, you can ignore this email.</p>`,
+    footerTitle: "Guest Postings · Account security",
+    footerText: "You received this message because someone requested a Guest Postings account using this email address.",
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(displayName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">Verify your email address to finish creating your Guest Postings account. This link expires in 30 minutes.</p>${buttonHtml("Verify email address", verificationUrl)}<p style="margin:18px 0 0;color:${MUTED};font-size:12px;line-height:19px">If you did not request an account, you can ignore this email.</p>`,
   });
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: user.email,
-    subject: "Verify your GuestPost Pro account",
-    text: `Hi ${displayName},\n\nVerify your email address to finish creating your GuestPost Pro account. This link expires in 30 minutes.\n\n${verificationUrl}\n\nIf you did not request an account, you can ignore this email.`,
+    subject: "Verify your Guest Postings account",
+    text: `Hi ${displayName},\n\nVerify your email address to finish creating your Guest Postings account. This link expires in 30 minutes.\n\n${verificationUrl}\n\nIf you did not request an account, you can ignore this email.`,
     html,
   });
 }
@@ -90,13 +90,13 @@ export async function sendPasswordResetEmail(user, token) {
   const displayName = user.fullName?.trim() || "there";
   const html = renderEmail({
     title: "Reset your password",
-    preheader: "Use this secure link to choose a new GuestPost Pro password",
+    preheader: "Use this secure link to choose a new Guest Postings password",
     label: "ACCOUNT SECURITY",
-    footerTitle: "GuestPost Pro · Account security",
+    footerTitle: "Guest Postings · Account security",
     footerText: "You received this message because a password reset was requested for your account.",
     content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(displayName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">Use the button below to choose a new password. This link expires in 1 hour and can only be used once.</p>${buttonHtml("Reset password", resetUrl)}<p style="margin:18px 0 0;color:${MUTED};font-size:12px;line-height:19px">If you did not request this, you can ignore this email. Your password will not change.</p>`,
   });
-  await transporter.sendMail({ from: process.env.SMTP_FROM, to: user.email, subject: "Reset your GuestPost Pro password", text: `Hi ${displayName},\n\nUse this link to choose a new GuestPost Pro password. It expires in 1 hour and can only be used once.\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`, html });
+  await transporter.sendMail({ from: process.env.SMTP_FROM, to: user.email, subject: "Reset your Guest Postings password", text: `Hi ${displayName},\n\nUse this link to choose a new Guest Postings password. It expires in 1 hour and can only be used once.\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`, html });
 }
 
 function getOrderSummary(order) {
@@ -168,8 +168,8 @@ function completionFilesText(links = []) {
   });
 }
 
-function renderEmail({ title, preheader, content, label = "ORDER UPDATE", footerTitle = "GuestPost Pro · Marketplace order notification", footerText = "You're receiving this email because it relates to a GuestPost Pro order." }) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head><body style="margin:0;padding:0;background:#f4f6f2;color:${INK};font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6f2"><tr><td align="center" style="padding:28px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:0 4px 14px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;letter-spacing:-.3px">GuestPost <span style="color:${BRAND_GREEN}">Pro</span><span style="color:#f5b52e"> ●</span></td><td align="right" style="color:#78816f;font-size:11px;letter-spacing:.5px;text-transform:uppercase">${escapeHtml(label)}</td></tr></table></td></tr><tr><td style="padding:30px 28px 28px;border:1px solid ${BORDER};border-radius:16px;background:#ffffff"><h1 style="margin:0 0 12px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:25px;line-height:32px;letter-spacing:-.5px">${escapeHtml(title)}</h1>${content}</td></tr><tr><td style="padding:18px 8px 0;color:#78816f;font-size:11px;line-height:17px;text-align:center">${escapeHtml(footerTitle)}<br>${escapeHtml(footerText)}</td></tr></table></td></tr></table></body></html>`;
+function renderEmail({ title, preheader, content, label = "ORDER UPDATE", footerTitle = "Guest Postings · Marketplace order notification", footerText = "You're receiving this email because it relates to a Guest Postings order." }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head><body style="margin:0;padding:0;background:#f4f6f2;color:${INK};font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6f2"><tr><td align="center" style="padding:28px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:0 4px 14px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;letter-spacing:-.3px">Guest <span style="color:${BRAND_GREEN}">Postings</span><span style="color:#f5b52e"> ●</span></td><td align="right" style="color:#78816f;font-size:11px;letter-spacing:.5px;text-transform:uppercase">${escapeHtml(label)}</td></tr></table></td></tr><tr><td style="padding:30px 28px 28px;border:1px solid ${BORDER};border-radius:16px;background:#ffffff"><h1 style="margin:0 0 12px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:25px;line-height:32px;letter-spacing:-.5px">${escapeHtml(title)}</h1>${content}</td></tr><tr><td style="padding:18px 8px 0;color:#78816f;font-size:11px;line-height:17px;text-align:center">${escapeHtml(footerTitle)}<br>${escapeHtml(footerText)}</td></tr></table></td></tr></table></body></html>`;
 }
 
 export async function sendOrderPlacedCustomerEmail(order) {
@@ -180,13 +180,13 @@ export async function sendOrderPlacedCustomerEmail(order) {
   const html = renderEmail({
     title: "We've received your order",
     preheader: `Payment confirmed · Order ${summary.orderId}`,
-    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${escapeHtml(message)}</p><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">PAYMENT CONFIRMED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">Need help with this order? ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">Contact support</a>.` : "Visit the GuestPost Pro website and open Contact."}</p>`,
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${escapeHtml(message)}</p><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">PAYMENT CONFIRMED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">Need help with this order? ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">Contact support</a>.` : "Visit the Guest Postings website and open Contact."}</p>`,
   });
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: summary.value.email,
-    subject: `Order received · ${summary.orderId} | GuestPost Pro`,
-    text: `Hi ${summary.customerName},\n\n${message}\n\nPayment confirmed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
+    subject: `Order received · ${summary.orderId} | Guest Postings`,
+    text: `Hi ${summary.customerName},\n\n${message}\n\nPayment confirmed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuest Postings`,
     html,
   });
 }
@@ -246,8 +246,8 @@ export async function sendAdminContactInquiryEmail(inquiry) {
     title: "New website contact message",
     preheader: `${inquiry.subject} · from ${inquiry.name}`,
     label: "CONTACT INQUIRY",
-    footerTitle: "GuestPost Pro · Contact inbox",
-    footerText: "A visitor sent this message through the GuestPost Pro website contact widget.",
+    footerTitle: "Guest Postings · Contact inbox",
+    footerText: "A visitor sent this message through the Guest Postings website contact widget.",
     content: `<p style="margin:0 0 14px;color:${MUTED};font-size:14px;line-height:22px">A new message is waiting in your contact inbox.</p>${sectionHtml("Contact details", detailsTableHtml([["Name", inquiry.name], ["Email", inquiry.email], ["Subject", inquiry.subject], ["Received", inquiry.createdAt]]))}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;border:1px solid ${BORDER};border-radius:12px;background:#ffffff"><tr><td style="padding:16px 18px"><h2 style="margin:0 0 8px;color:${INK};font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:21px">Message</h2><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px;white-space:pre-wrap">${htmlMessage}</p></td></tr></table>${buttonHtml("Open contact inbox", dashboardUrl)}`,
   });
   await transporter.sendMail({
@@ -263,7 +263,7 @@ export async function sendAdminContactInquiryEmail(inquiry) {
 export async function sendOrderCompletionEmail(order, adminMessage) {
   const transporter = createTransporter();
   const summary = getOrderSummary(order);
-  const message = adminMessage?.trim() || "Your order has been completed. Thank you for choosing GuestPost Pro.";
+  const message = adminMessage?.trim() || "Your order has been completed. Thank you for choosing Guest Postings.";
   const contactUrl = siteUrl("/contact");
   const messageHtml = escapeHtml(message).replace(/\r?\n/g, "<br>");
   const filesHtml = completionFilesHtml(order.completionLinks);
@@ -271,13 +271,13 @@ export async function sendOrderCompletionEmail(order, adminMessage) {
   const html = renderEmail({
     title: "Your order is complete",
     preheader: `Order ${summary.orderId} has been completed`,
-    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${messageHtml}</p>${filesHtml}<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">ORDER COMPLETED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">For questions about the delivered placements, ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">contact support</a>.` : "visit the GuestPost Pro website and open Contact."}</p>`,
+    content: `<p style="margin:0 0 12px;color:${INK};font-size:15px;line-height:23px">Hi ${escapeHtml(summary.customerName)},</p><p style="margin:0;color:${MUTED};font-size:14px;line-height:22px">${messageHtml}</p>${filesHtml}<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0"><tr><td style="padding:7px 10px;border-radius:999px;background:#edf6e7;color:#315b20;font-size:11px;font-weight:bold;letter-spacing:.5px">ORDER COMPLETED</td></tr></table>${orderSummaryHtml(summary)}<p style="margin:0;color:${MUTED};font-size:13px;line-height:20px">For questions about the delivered placements, ${contactUrl ? `<a href="${escapeHtml(contactUrl)}" style="color:${BRAND_GREEN};font-weight:bold">contact support</a>.` : "visit the Guest Postings website and open Contact."}</p>`,
   });
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to: summary.value.email,
-    subject: `Your GuestPost Pro order ${summary.orderId} is complete`,
-    text: `Hi ${summary.customerName},\n\n${message}${filesText.length ? `\n\nYOUR FILES & LINKS\n${filesText.map((item) => `- ${item}`).join("\n")}` : ""}\n\nOrder completed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuestPost Pro`,
+    subject: `Your Guest Postings order ${summary.orderId} is complete`,
+    text: `Hi ${summary.customerName},\n\n${message}${filesText.length ? `\n\nYOUR FILES & LINKS\n${filesText.map((item) => `- ${item}`).join("\n")}` : ""}\n\nOrder completed\nOrder: ${summary.orderId}\nPlacements:\n${summary.placements.map((item) => `- ${item}`).join("\n")}\nPaid total: ${summary.total}\nPayment method: ${summary.paymentProvider}\n\nGuest Postings`,
     html,
   });
 }

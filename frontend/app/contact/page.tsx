@@ -7,7 +7,7 @@ const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact GuestPost Pro about marketplace listings, payments and orders.",
+  description: "Contact Guest Postings about marketplace listings, payments and orders.",
   alternates: siteUrl ? { canonical: new URL("/contact", siteUrl).toString() } : undefined,
 };
 
@@ -19,7 +19,7 @@ const contactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "").trim();
 
 export default function ContactPage() {
   return (
-    <InfoPage active="contact" eyebrow="We're here to help" title="Contact GuestPost Pro" summary="Reach out about a listing, checkout, payment confirmation or an existing order. Include your order ID if you have one.">
+    <InfoPage active="contact" eyebrow="We're here to help" title="Contact Guest Postings" summary="Reach out about a listing, checkout, payment confirmation or an existing order. Include your order ID if you have one.">
       <InfoSection id="support" title="Choose a support channel">
         <div className="grid gap-3 sm:grid-cols-2">
           {whatsAppNumber ? <a href={`https://wa.me/${whatsAppNumber}`} target="_blank" rel="noreferrer" className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-[#E7E8D9] p-4 transition hover:border-[#25D366] hover:bg-[#F4FFF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"><MessageCircle className="shrink-0 text-[#25D366]" size={21} /><span className="flex-1"><span className="block font-semibold text-[#26351F]">WhatsApp</span><span className="text-sm text-[#6D775F]">Message our support team</span></span><ArrowUpRight size={16} className="text-[#6D775F]" /></a> : <div className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-dashed border-[#E7E8D9] p-4 text-[#6D775F]"><MessageCircle className="shrink-0" size={21} /><span><span className="block font-medium text-[#26351F]">WhatsApp</span><span className="text-sm">Support number not configured</span></span></div>}

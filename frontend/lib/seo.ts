@@ -4,12 +4,14 @@
  */
 export function getSiteUrl(): URL | null {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  const origin = configured || (vercelProduction ? `https://${vercelProduction}` : "");
+  const origin = configured || "https://guestpostings.io";
   if (!origin) return null;
 
   try {
     const url = new URL(origin);
+    if (["guestpostpro.com", "guestpostingpro.com", "gustpostingpro.com"].includes(url.hostname.replace(/^www\./, ""))) {
+      return new URL("https://guestpostings.io");
+    }
     if (url.protocol !== "https:" && url.hostname !== "localhost") return null;
     return new URL(url.origin);
   } catch {

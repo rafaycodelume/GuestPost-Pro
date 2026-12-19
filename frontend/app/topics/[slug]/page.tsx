@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: topic.title,
     description: topic.summary,
     alternates: url ? { canonical: url } : undefined,
-    openGraph: { title: `${topic.title} | GuestPost Pro`, description: topic.summary, ...(url ? { url } : {}) },
+    openGraph: { title: `${topic.title} | Guest Postings`, description: topic.summary, ...(url ? { url } : {}) },
   };
 }
 

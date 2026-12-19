@@ -33,7 +33,7 @@ export default async function BlogArticlePage({ params }: Props) {
   const nonce = (await headers()).get("x-nonce") ?? "";
   const siteUrl = getSiteUrl();
   const publishedTime = post.publishedAt ?? post.createdAt;
-  const structuredData = siteUrl ? { "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.metaDescription || post.excerpt, image: post.coverImage || undefined, datePublished: publishedTime, dateModified: post.updatedAt, author: { "@type": "Person", name: post.author }, publisher: { "@type": "Organization", name: "GuestPost Pro", url: siteUrl.toString() }, mainEntityOfPage: new URL(`/blogs/${post.slug}`, siteUrl).toString(), articleSection: post.category, keywords: [post.focusKeyword, ...post.tags].filter(Boolean).join(", ") } : null;
+  const structuredData = siteUrl ? { "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.metaDescription || post.excerpt, image: post.coverImage || undefined, datePublished: publishedTime, dateModified: post.updatedAt, author: { "@type": "Person", name: post.author }, publisher: { "@type": "Organization", name: "Guest Postings", url: siteUrl.toString() }, mainEntityOfPage: new URL(`/blogs/${post.slug}`, siteUrl).toString(), articleSection: post.category, keywords: [post.focusKeyword, ...post.tags].filter(Boolean).join(", ") } : null;
 
   return <main className="min-h-screen bg-[#F7F8F3] text-[#26351F]">
     {structuredData && <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}

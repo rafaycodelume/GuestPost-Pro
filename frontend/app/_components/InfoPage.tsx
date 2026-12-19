@@ -56,7 +56,7 @@ export function InfoPage({
 
       <footer className="border-t border-[#E7E8D9] bg-white">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-6 text-sm text-[#6D775F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© {new Date().getFullYear()} GuestPost Pro</span>
+          <span>© {new Date().getFullYear()} Guest Postings</span>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {pages.map(([slug, label]) => <Link key={slug} href={`/${slug}`} className="transition hover:text-[#26351F]">{label}</Link>)}
             <Link href="/" className="inline-flex items-center gap-1 transition hover:text-[#26351F]">Browse marketplace <ArrowUpRight size={13} /></Link>
