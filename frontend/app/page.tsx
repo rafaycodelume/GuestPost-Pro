@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import packagePricing from '../../shared/package-pricing.json';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -68,9 +69,10 @@ function countryFlag(countryCode?: string) {
 }
 const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K', '50K to 100K', '100K to 500K', '500K to 1M'];
-const PACKAGE_TRAFFIC_MULTIPLIERS = [1, 0.9, 1.2, 1.44, 1.728, 2.0736, 2.48832];
-const PACKAGE_CATEGORY_MULTIPLIERS: Record<string, number> = { Technology: 1.1, Business: 1.15, Finance: 1.25, Lifestyle: 1.05, Education: 1.05, Sports: 1.15, Travel: 1.15, CBD: 1.25, Casino: 1.25, iGaming: 1.35 };
-const PACKAGE_COUNTRY_MULTIPLIERS: Record<string, number> = { 'United Kingdom': 1.15, Canada: 1.25, Germany: 1.15, Australia: 1.05, Pakistan: 0.85, India: 0.9 };
+const PACKAGE_TRAFFIC_MULTIPLIERS = packagePricing.traffic;
+const PACKAGE_CATEGORY_MULTIPLIERS: Record<string, number> = packagePricing.niches;
+const PACKAGE_COUNTRY_MULTIPLIERS: Record<string, number> = packagePricing.countries;
+const SORTED_PACKAGE_NICHES = [...PACKAGE_NICHES].sort((a, b) => (PACKAGE_CATEGORY_MULTIPLIERS[b] ?? 1) - (PACKAGE_CATEGORY_MULTIPLIERS[a] ?? 1) || a.localeCompare(b));
 const LEGACY_PACKAGE_TRAFFIC_TIER_MAP: Record<string, string> = { '1K+': '1K to 5K', '5K+': '5K to 10K', '10K+': '10K to 50K', '50K+': '50K to 100K' };
 function packageLinkPrice(niche: string, country: string, authorityTier: string, trafficTier: string) {
   const authoritySteps = Math.max(0, PACKAGE_AUTHORITY_TIERS.indexOf(authorityTier));
@@ -78,7 +80,7 @@ function packageLinkPrice(niche: string, country: string, authorityTier: string,
   const trafficMultiplier = PACKAGE_TRAFFIC_MULTIPLIERS[trafficIndex] ?? 1;
   const categoryMultiplier = PACKAGE_CATEGORY_MULTIPLIERS[niche] ?? 1;
   const countryMultiplier = PACKAGE_COUNTRY_MULTIPLIERS[country] ?? 1;
-  return Math.round(70 * 1.2 ** authoritySteps * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
+  return Math.round(packagePricing.base * packagePricing.authorityStep ** authoritySteps * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
 }
 function adjustmentLabel(multiplier: number) {
   const percent = Math.round((multiplier - 1) * 100);
@@ -222,7 +224,7 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedSite[]>([]);
   const [packageQuantity, setPackageQuantity] = useState(0);
   const [packageNiche, setPackageNiche] = useState('General');
-  const [packageCountry, setPackageCountry] = useState('Any Country');
+  const [packageCountry, setPackageCountry] = useState('Global');
   const [packageAuthorityTier, setPackageAuthorityTier] = useState('DA/DR 10+');
 const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const [packageAnchor, setPackageAnchor] = useState('');
@@ -318,7 +320,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         if (draft.details) setDetails(draft.details);
         if (typeof draft.packageQuantity === 'number') setPackageQuantity(draft.packageQuantity);
         if (draft.packageNiche) setPackageNiche(draft.packageNiche);
-        if (draft.packageCountry) setPackageCountry(draft.packageCountry);
+        if (draft.packageCountry) setPackageCountry(draft.packageCountry === 'Any Country' ? 'Global' : draft.packageCountry);
         if (draft.packageAuthorityTier) setPackageAuthorityTier(draft.packageAuthorityTier);
         if (draft.packageTrafficTier) setPackageTrafficTier(PACKAGE_TRAFFIC_TIERS.includes(draft.packageTrafficTier) ? draft.packageTrafficTier : LEGACY_PACKAGE_TRAFFIC_TIER_MAP[draft.packageTrafficTier] || PACKAGE_TRAFFIC_TIERS[0]);
         if (draft.packageAnchor) setPackageAnchor(draft.packageAnchor);
@@ -538,6 +540,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   const shown = filtered.slice(0, visible);
   const availableCountries = useMemo(() => [...new Set(sites.map((site) => site.country).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b)), [sites]);
+  const packageCountries = useMemo(() => [...new Set(['Global', ...availableCountries])].sort((a, b) => {
+    if (a === 'Global') return -1;
+    if (b === 'Global') return 1;
+    return (PACKAGE_COUNTRY_MULTIPLIERS[b] ?? 1) - (PACKAGE_COUNTRY_MULTIPLIERS[a] ?? 1) || a.localeCompare(b);
+  }), [availableCountries]);
   const coverageRegions = useMemo(() => {
     const regions = [
       { name: 'North America', countries: ['United States', 'Canada'], codes: ['US', 'CA'] },
@@ -1414,7 +1421,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                         <h3 className="whitespace-nowrap text-base font-semibold text-[#26351F] sm:text-lg">Guest Posting <span className="hidden font-medium sm:inline">({packageNiche} · {packageAuthorityTier})</span></h3>
                         <span className="hidden shrink-0 whitespace-nowrap rounded-full bg-[#F2F4EE] px-2.5 py-1 text-xs font-medium text-[#59624D] sm:inline-flex">{packageAuthorityTier}</span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Base rate is $70/link before niche, country and traffic adjustments. Each DA/DR tier adds 20%.</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#59624D]">Base rate is ${packagePricing.base}/link before niche, country and traffic adjustments. Each DA/DR tier adds 5%.</p>
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full border border-[#D9E1CC] bg-white px-4 py-2 text-sm font-semibold text-[#4F7D32] tabular-nums">${packagePrice.toFixed(2)} <span className="font-normal">/ link</span></span>
@@ -1422,11 +1429,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">Niche
                     <select value={packageNiche} onChange={(event) => setPackageNiche(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>
-                      {PACKAGE_NICHES.map((item) => <option key={item}>{item}</option>)}
+                      {SORTED_PACKAGE_NICHES.map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </label>
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">Country
-                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}><option>Any Country</option>{availableCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
+                    <select value={packageCountry} onChange={(event) => setPackageCountry(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>{packageCountries.map((item) => <option key={item} value={item}>{countryFlag(sites.find((site) => site.country === item)?.countryCode)} {item}</option>)}</select>
                   </label>
                   <label className="block min-w-0 text-xs font-medium text-[#59624D]">DA / DR
                     <select value={packageAuthorityTier} onChange={(event) => setPackageAuthorityTier(event.target.value)} className={`${selectClass} mt-1.5 text-xs sm:text-sm`}>{PACKAGE_AUTHORITY_TIERS.map((tier) => <option key={tier}>{tier}</option>)}</select>
@@ -1438,11 +1445,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 <div className="mt-4 rounded-2xl bg-[#FFFDF7] px-4 py-3 text-[13px] text-[#59624D]" aria-live="polite">
                   <p className="font-semibold text-[#26351F]">Per-link price breakdown · ${packagePrice.toFixed(2)}</p>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-                    <span>Base: $70</span>
-                    <span>DA/DR {packageAuthorityTier}: {packageAuthoritySteps === 0 ? 'Included' : `+${Math.round((1.2 ** packageAuthoritySteps - 1) * 100)}% (${packageAuthoritySteps} tier steps)`}</span>
+                    <span>Base: ${packagePricing.base}</span>
+                    <span>DA/DR {packageAuthorityTier}: {packageAuthoritySteps === 0 ? 'Included' : `+${Math.round((packagePricing.authorityStep ** packageAuthoritySteps - 1) * 100)}% (${packageAuthoritySteps} tier steps)`}</span>
                     <span>Traffic {packageTrafficTier}: {adjustmentLabel(packageTrafficMultiplier)}</span>
                     <span>{packageNiche}: {adjustmentLabel(packageCategoryMultiplier)}</span>
-                    <span>Country {packageCountry === 'Any Country' ? '(any)' : packageCountry}: {adjustmentLabel(packageCountryMultiplier)}</span>
+                    <span>Country {packageCountry}: {adjustmentLabel(packageCountryMultiplier)}</span>
                   </div>
                   <p className="mt-2">Set links to 1 or more to add this package to your order; set quantity to 0 to leave it out. Subtotal: <strong className="text-[#26351F]">${packageSubtotal.toFixed(2)}</strong>.</p>
                 </div>

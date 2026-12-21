@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -168,21 +169,19 @@ const emailSchema = z.string().trim().email().max(254);
 const optionalEmail = z.union([emailSchema, z.literal("")]).optional().default("");
 const optionalText = z.string().max(100_000).optional().default("");
 const packageNiches = new Set(["General", "Technology", "Business", "Finance", "Health", "Lifestyle", "Marketing", "SEO", "News", "Travel", "Education", "Sports", "CBD", "Casino", "iGaming"]);
-const packageCountries = new Set(["Any Country", ...SITES.map((site) => site.country).filter(Boolean)]);
+const packageCountries = new Set(["Global", "Any Country", ...SITES.map((site) => site.country).filter(Boolean)]);
 const authorityTiers = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const trafficTiers = ["100 to 1K", "1K to 5K", "5K to 10K", "10K to 50K", "50K to 100K", "100K to 500K", "500K to 1M"];
 const legacyTrafficTierMap = { "1K+": "1K to 5K", "5K+": "5K to 10K", "10K+": "10K to 50K", "50K+": "50K to 100K" };
-const trafficMultipliers = [1, 0.9, 1.2, 1.44, 1.728, 2.0736, 2.48832];
-const categoryMultipliers = { Technology: 1.1, Business: 1.15, Finance: 1.25, Lifestyle: 1.05, Education: 1.05, Sports: 1.15, Travel: 1.15, CBD: 1.25, Casino: 1.25, iGaming: 1.35 };
-const countryMultipliers = { "United Kingdom": 1.15, Canada: 1.25, Germany: 1.15, Australia: 1.05, Pakistan: 0.85, India: 0.9 };
+const packagePricing = JSON.parse(readFileSync(new URL("../../shared/package-pricing.json", import.meta.url), "utf8"));
 function packageUnitPrice(niche, country, authorityTier, trafficTier) {
   const normalizedTrafficTier = legacyTrafficTierMap[trafficTier] ?? trafficTier;
   const authoritySteps = Math.max(0, authorityTiers.indexOf(authorityTier));
   const trafficIndex = Math.max(0, trafficTiers.indexOf(normalizedTrafficTier));
-  const trafficMultiplier = trafficMultipliers[trafficIndex] ?? 1;
-  const categoryMultiplier = categoryMultipliers[niche] ?? 1;
-  const countryMultiplier = countryMultipliers[country] ?? 1;
-  return Math.round(70 * (1.2 ** authoritySteps) * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
+  const trafficMultiplier = packagePricing.traffic[trafficIndex] ?? 1;
+  const categoryMultiplier = packagePricing.niches[niche] ?? 1;
+  const countryMultiplier = packagePricing.countries[country] ?? 1;
+  return Math.round(packagePricing.base * (packagePricing.authorityStep ** authoritySteps) * trafficMultiplier * categoryMultiplier * countryMultiplier * 100) / 100;
 }
 
 function getSession(req, res) {
