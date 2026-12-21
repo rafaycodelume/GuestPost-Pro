@@ -320,7 +320,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         if (draft.details) setDetails(draft.details);
         if (typeof draft.packageQuantity === 'number') setPackageQuantity(draft.packageQuantity);
         if (draft.packageNiche) setPackageNiche(draft.packageNiche);
-        if (draft.packageCountry) setPackageCountry(draft.packageCountry === 'Any Country' ? 'Global' : draft.packageCountry);
+        if (draft.packageCountry) setPackageCountry(['Any Country', 'Israel'].includes(draft.packageCountry) ? 'Global' : draft.packageCountry);
         if (draft.packageAuthorityTier) setPackageAuthorityTier(draft.packageAuthorityTier);
         if (draft.packageTrafficTier) setPackageTrafficTier(PACKAGE_TRAFFIC_TIERS.includes(draft.packageTrafficTier) ? draft.packageTrafficTier : LEGACY_PACKAGE_TRAFFIC_TIER_MAP[draft.packageTrafficTier] || PACKAGE_TRAFFIC_TIERS[0]);
         if (draft.packageAnchor) setPackageAnchor(draft.packageAnchor);
