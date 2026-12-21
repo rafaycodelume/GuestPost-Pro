@@ -36,7 +36,7 @@ type SelectedSite = {
 
 
 
-const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming', 'Entertainment', 'Culture', 'Food', 'Beauty', 'Automotive', 'Home & Garden', 'Shopping', 'Gaming'];
+const CATEGORIES = ['All Categories', 'Technology', 'Business', 'Finance', 'Crypto', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming', 'Entertainment', 'Culture', 'Food', 'Beauty', 'Automotive', 'Home & Garden', 'Shopping', 'Gaming'];
 const PACKAGE_NICHES = ['General', 'Technology', 'Business', 'Finance', 'Health', 'Lifestyle', 'Marketing', 'SEO', 'News', 'Travel', 'Education', 'Sports', 'CBD', 'Casino', 'iGaming'];
 const RAW_WHATSAPP_SUPPORT_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
 const WHATSAPP_SUPPORT_NUMBER = /^\d{7,15}$/.test(RAW_WHATSAPP_SUPPORT_NUMBER) ? RAW_WHATSAPP_SUPPORT_NUMBER : '';

@@ -262,7 +262,7 @@ export const ADDITIONAL_PUBLISHER_CATALOG = [
   {"domain":"tdn.com","category":"News","country":"United States","countryCode":"US","da":69,"dr":69,"traffic":97500,"turnaround":"1 Week","price":1920,"linkType":"DoFollow","featured":458},
   {"domain":"nonpareilonline.com","category":"News","country":"United States","countryCode":"US","da":59,"dr":59,"traffic":60400,"turnaround":"1 Week","price":1921,"linkType":"DoFollow","featured":459},
   {"domain":"lenconnect.com","category":"News","country":"United States","countryCode":"US","da":58,"dr":61,"traffic":96500,"turnaround":"1-2 Weeks","price":1922,"linkType":"DoFollow","featured":460},
-  {"domain":"thedefiant.io","category":"Finance","country":"United States","countryCode":"US","da":52,"dr":75,"traffic":108400,"turnaround":"1-3 Days","price":1923,"linkType":"DoFollow","featured":461},
+  {"domain":"thedefiant.io","category":"Crypto","country":"United States","countryCode":"US","da":52,"dr":75,"traffic":108400,"turnaround":"1-3 Days","price":1923,"linkType":"DoFollow","featured":461},
   {"domain":"thedestinlog.com","category":"News","country":"United States","countryCode":"US","da":54,"dr":56,"traffic":30900,"turnaround":"1-2 Weeks","price":1924,"linkType":"DoFollow","featured":462},
   {"domain":"eveningtribune.com","category":"News","country":"United States","countryCode":"US","da":57,"dr":57,"traffic":50100,"turnaround":"1-2 Weeks","price":1925,"linkType":"DoFollow","featured":463},
   {"domain":"fredericksburg.com","category":"News","country":"United States","countryCode":"US","da":67,"dr":74,"traffic":73700,"turnaround":"1 Week","price":1926,"linkType":"DoFollow","featured":464},
