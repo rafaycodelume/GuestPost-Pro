@@ -1,6 +1,8 @@
 import type { Site } from "@/lib/api";
+import { SHOW_PUBLISHER_SITES } from "./catalog-visibility";
 
 export async function getTopicListings(category: string): Promise<Site[]> {
+  if (!SHOW_PUBLISHER_SITES) return [];
   const api = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
   try {
     const response = await fetch(`${api}/sites`, {

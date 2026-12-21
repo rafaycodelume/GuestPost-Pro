@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createSelection, deleteSelection, getStoredCustomerToken, listSelections, type Site } from "@/lib/api";
+import { SHOW_PUBLISHER_SITES } from "@/lib/catalog-visibility";
 import { MarketplaceHeader, MarketplaceFooter, OrderCapsule } from "./MarketplaceChrome";
 
 type CartContextValue = { domains: Set<string>; pending: Set<string>; ready: boolean; toggle: (site: Site) => Promise<void> };
@@ -39,6 +40,7 @@ export default function TopicChrome({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   function goToMarketplace() {
+    if (!SHOW_PUBLISHER_SITES) { window.location.assign('/#marketplace'); return; }
     const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : "";
     window.location.assign(`/${query}#site-listings`);
   }

@@ -8,6 +8,7 @@ import { GoogleBusinessProfile, Trustpilot, G2, Gmail2026, Telegram, Whatsapp, M
 import BrandWordmark from './_components/BrandWordmark';
 import { MarketplaceHeader, MarketplaceFooter, OrderCapsule } from './_components/MarketplaceChrome';
 import { topicGuides } from '@/lib/topic-guides';
+import { SHOW_PUBLISHER_SITES } from '@/lib/catalog-visibility';
 import { ApiError, beginCheckout, capturePayPalPayment, clearStoredCustomerToken, confirmStripeIntent, confirmStripePayment, createSelection, deleteSelection, getCustomerAccount, getOrder, getPaymentConfig, getStoredCustomerToken, listSelections, listSites, submitContactInquiry, submitRequirements, type CustomerAccount, type PaymentConfig, type PaymentReceipt, type Site } from '@/lib/api';
 import {
   Search, ChevronDown, Plus, Check, X, Trash2, ShoppingCart, BadgeCheck,
@@ -464,9 +465,13 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   useEffect(() => {
     let cancelled = false;
     const cacheKey = 'guestpost-pro.catalog.v1';
+    if (!SHOW_PUBLISHER_SITES) {
+      setSites([]);
+      setCatalogLoading(false);
+    }
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) ?? 'null') as { savedAt?: number; sites?: Site[] } | null;
-      if (cached && Date.now() - Number(cached.savedAt) < 2 * 60 * 1000 && Array.isArray(cached.sites)) {
+      if (SHOW_PUBLISHER_SITES && cached && Date.now() - Number(cached.savedAt) < 2 * 60 * 1000 && Array.isArray(cached.sites)) {
         setSites(cached.sites);
         setCatalogLoading(false);
       }
@@ -822,6 +827,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   function goToMarketplace() {
     setMobileNav(false);
     setMobileSearchOpen(false);
+    if (!SHOW_PUBLISHER_SITES) {
+      window.location.hash = 'marketplace';
+      document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     if (window.location.hash !== '#site-listings') window.history.pushState(null, '', '#site-listings');
     // Let the mobile menu collapse before scrolling to the first publisher listing.
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1340,18 +1350,18 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             {lastPaidOrder && <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6"><div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDE4BE] bg-[#F2F8ED] px-4 py-3 text-sm text-[#315B20]"><span className="inline-flex items-center gap-2 font-medium"><CheckCircle2 size={17} /> Payment received for order <strong className="tabular-nums">{lastPaidOrder.orderId}</strong></span><span className="ml-auto inline-flex items-center gap-3 text-[13px]">${lastPaidOrder.total.toFixed(2)} {lastPaidOrder.currency} · {lastPaidOrder.paymentProvider}<button type="button" onClick={() => { localStorage.removeItem('guestpost-pro.last-paid'); setLastPaidOrder(null); }} className="rounded-full p-1 text-[#315B20] transition hover:bg-[#DDEED3]" aria-label="Dismiss payment notice" title="Dismiss"><X size={16} /></button></span></div></div>}
             <section className="bg-white">
               <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 sm:py-20">
-                <p className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full bg-[#FFF8E8] px-3 py-1.5 text-[11px] font-medium text-[#26351F] sm:px-3.5 sm:text-[13px]">
+                {SHOW_PUBLISHER_SITES && <p className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full bg-[#FFF8E8] px-3 py-1.5 text-[11px] font-medium text-[#26351F] sm:px-3.5 sm:text-[13px]">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5B52E]" aria-hidden="true" />
                   <span className="sm:hidden">{sites.length} publisher sites <span className="text-[#6D775F]">·</span> Compare</span>
                   <span className="hidden sm:inline">{sites.length} publisher listings <span className="text-[#6D775F]">•</span> Compare before ordering</span>
-                </p>
+                </p>}
                 <h1 className="mt-6 max-w-[820px] text-[clamp(2.4rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#26351F]">
-                  Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span>
+                  {SHOW_PUBLISHER_SITES ? <>Find high-authority sites for <span className="serif-accent text-[#4F7D32]">guest posting</span></> : <>Plan your <span className="serif-accent text-[#4F7D32]">guest posting</span> campaign</>}
                 </h1>
                 <p className="mt-5 max-w-[620px] text-[18px] leading-relaxed text-[#59624D]">
-                  Compare DA and DR scores separately, plus estimated monthly traffic, turnaround and per-link price. Choose sites that fit your niche and budget.
+                  {SHOW_PUBLISHER_SITES ? 'Compare DA and DR scores separately, plus estimated monthly traffic, turnaround and per-link price. Choose sites that fit your niche and budget.' : 'Choose your niche, authority and traffic requirements to configure your guest posting package.'}
                 </p>
-                <form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); goToMarketplace(); }}>
+                {SHOW_PUBLISHER_SITES ? <><form className="mt-8 flex max-w-[620px] flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); goToMarketplace(); }}>
                   <label className="sr-only" htmlFor="hero-search">Search websites</label>
                   <div className="relative flex-1">
                     <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6D775F]" />
@@ -1381,7 +1391,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                       <dd className="mt-1 text-[11px] leading-snug text-[#6D775F] sm:text-[13px] sm:leading-normal">{l}</dd>
                     </div>
                   ))}
-                </dl>
+                </dl></> : <a href="#marketplace" className={`${primaryBtn} mt-8`}>Explore guest posting package <ArrowRight size={15} /></a>}
               </div>
               <div className="border-b border-[#E7E8D9]" aria-hidden="true" />
             </section>
@@ -1389,10 +1399,10 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <section id="marketplace" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">Browse guest posting sites</h2>
-                  <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">Compare the listed DA and DR scores, estimated monthly traffic, turnaround and price per link.</p>
+                  <h2 className="text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">{SHOW_PUBLISHER_SITES ? 'Browse guest posting sites' : 'Guest posting package'}</h2>
+                  <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#59624D]">{SHOW_PUBLISHER_SITES ? 'Compare the listed DA and DR scores, estimated monthly traffic, turnaround and price per link.' : 'Configure your package and review the total before ordering.'}</p>
                 </div>
-                <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>
+                {SHOW_PUBLISHER_SITES && <p className="text-sm text-[#6D775F]"><span className="font-semibold text-[#26351F] tabular-nums">{filtered.length}</span> sites found</p>}
               </div>
               <article className={`mt-6 rounded-3xl border p-3 transition-colors sm:p-6 ${packageQuantity > 0 ? 'border-[#4F7D32] bg-[#FFFDF7]' : 'border-[#E7E8D9] bg-white'}`} aria-label="Guest posting package">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1450,7 +1460,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="min-w-24 text-right text-xs text-[#6D775F]">Subtotal <span className="mt-0.5 block text-lg font-semibold text-[#26351F] tabular-nums">${packageSubtotal.toFixed(2)}</span></p>
                 </div>
               </article>
-              <div className="mt-8 hidden rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6 md:block">
+              {SHOW_PUBLISHER_SITES && <><div className="mt-8 hidden rounded-2xl border border-[#E7E8D9] bg-white p-4 sm:p-6 md:block">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <p className="flex items-center gap-2 text-sm font-medium text-[#26351F]"><Filter size={15} className="text-[#6D775F]" /> Filters</p>
                   <button onClick={resetFilters} className={textBtn}>Reset filters</button>
@@ -1554,8 +1564,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   </div>
                 </>
               )}
+              </>}
             </section>
-            <section aria-labelledby="topic-guides-title" className="mx-auto max-w-[1400px] px-4 pt-12 sm:px-6 sm:pt-20">
+            {SHOW_PUBLISHER_SITES && <><section aria-labelledby="topic-guides-title" className="mx-auto max-w-[1400px] px-4 pt-12 sm:px-6 sm:pt-20">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4F7D32]">Explore by niche</p><h2 id="topic-guides-title" className="mt-2 text-[28px] font-semibold tracking-[-0.02em] text-[#26351F]">Find publishers for your topic</h2></div>
                 <p className="max-w-md text-sm leading-6 text-[#59624D]">Explore placement guides and open the marketplace with your niche selected.</p>
@@ -1609,6 +1620,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                 </div>
               </div>
             </section>
+            </>}
             <section id="how-it-works" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 pt-24 sm:px-6">
               <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
                 <div><h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F]">How it works</h2><p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#59624D]">Three simple steps from shortlist to live link.</p><a href="#marketplace" className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#26351F] underline decoration-[#D9E1CC] underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F]">Browse sites <ArrowRight size={14} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a></div>

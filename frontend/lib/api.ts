@@ -1,3 +1,5 @@
+import { SHOW_PUBLISHER_SITES } from "./catalog-visibility";
+
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
 const CUSTOMER_TOKEN_KEY = "guestpost-pro.user-token";
 
@@ -76,6 +78,7 @@ export type Site = {
 };
 
 export function listSites() {
+  if (!SHOW_PUBLISHER_SITES) return Promise.resolve([] as Site[]);
   return request<Site[]>("/sites");
 }
 
