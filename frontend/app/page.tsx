@@ -210,7 +210,7 @@ export default function App() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All Categories');
-  const [country, setCountry] = useState('Any Country');
+  const [country, setCountry] = useState('Global');
   const [authority, setAuthority] = useState('Any DA/DR');
   const [traffic, setTraffic] = useState('Any Traffic');
   const [price, setPrice] = useState('Any Price');
@@ -509,7 +509,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     const list = sites.filter((s) => {
       if (q && !s.domain.toLowerCase().includes(q)) return false;
       if (category !== 'All Categories' && s.category !== category) return false;
-      if (country !== 'Any Country' && s.country !== country) return false;
+      if (s.country !== country) return false;
       if (s.da < authorityMin || s.dr < authorityMin) return false;
       if (s.traffic < trafficMin) return false;
       if (price === 'Under $50' && s.price >= 50) return false;
@@ -652,11 +652,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const orderDraftLocked = Boolean(activeOrderId && !paidReceipt);
 
   function resetFilters() {
-    setSearch(''); setCategory('All Categories'); setCountry('Any Country'); setAuthority('Any DA/DR');
+    setSearch(''); setCategory('All Categories'); setCountry('Global'); setAuthority('Any DA/DR');
     setTraffic('Any Traffic'); setPrice('Any Price'); setTat('Any Time'); setSort('Featured'); setSortDir('desc'); setVisible(12); setQuick([]); setBulkResult(null);
   }
   function applyFilter(fn: () => void) { fn(); setVisible(12); }
   function toggleQuick(id: QuickId) {
+    if (id === 'global') setCountry('Global');
     setQuick((prev) => prev.includes(id) ? [] : [id]);
     setVisible(12);
   }
@@ -682,7 +683,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const activePills: Array<{ id: string; label: string; clear: () => void }> = [];
   if (search.trim()) activePills.push({ id: 'search', label: `“${search.trim()}”`, clear: () => setSearch('') });
   if (category !== 'All Categories') activePills.push({ id: 'cat', label: category, clear: () => setCategory('All Categories') });
-  if (country !== 'Any Country') activePills.push({ id: 'country', label: country, clear: () => setCountry('Any Country') });
+  if (country !== 'Global') activePills.push({ id: 'country', label: country, clear: () => setCountry('Global') });
   if (authority !== 'Any DA/DR') activePills.push({ id: 'authority', label: `DA & DR ${authority}`, clear: () => setAuthority('Any DA/DR') });
   if (traffic !== 'Any Traffic') activePills.push({ id: 'traffic', label: `Traffic ${traffic}`, clear: () => setTraffic('Any Traffic') });
   if (price !== 'Any Price') activePills.push({ id: 'price', label: price, clear: () => setPrice('Any Price') });
@@ -1030,7 +1031,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <SearchField id={`${prefix}-search`} />
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => setCountry(e.target.value))} className={selectClass}><option>Any Country</option>{availableCountries.map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => { setCountry(e.target.value); setQuick((current) => current.filter((id) => id !== 'global')); })} className={selectClass}><option value="Global">Global</option>{availableCountries.filter((value) => value !== 'Global').map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
