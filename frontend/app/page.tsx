@@ -464,7 +464,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
 
   useEffect(() => {
     let cancelled = false;
-    const cacheKey = 'guestpost-pro.catalog.v1';
+    const cacheKey = 'guestpost-pro.catalog.v2';
     if (!SHOW_PUBLISHER_SITES) {
       setSites([]);
       setCatalogLoading(false);
