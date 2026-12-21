@@ -12,7 +12,7 @@ export async function getTopicListings(category: string): Promise<Site[]> {
     if (!response.ok) return [];
     const result = await response.json() as { data?: Site[] };
     return Array.isArray(result.data)
-      ? result.data.filter((site) => site.category === category).slice(0, 6)
+      ? result.data.filter((site) => (site.categories ?? [site.category]).includes(category)).slice(0, 6)
       : [];
   } catch {
     return [];

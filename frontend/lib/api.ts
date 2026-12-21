@@ -66,6 +66,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export type Site = {
   domain: string;
   category: string;
+  categories?: string[];
   country?: string;
   countryCode?: string;
   da: number;
