@@ -69,6 +69,20 @@ function countryFlag(countryCode?: string) {
 }
 const PACKAGE_AUTHORITY_TIERS = Array.from({ length: 9 }, (_, index) => `DA/DR ${(index + 1) * 10}+`);
 const PACKAGE_TRAFFIC_TIERS = ['100 to 1K', '1K to 5K', '5K to 10K', '10K to 50K', '50K to 100K', '100K to 500K', '500K to 1M'];
+const CATALOG_TRAFFIC_FILTERS: Record<string, number> = {
+  'Any Traffic': 0, '1K+': 1_000, '10K+': 10_000, '50K+': 50_000,
+  '100K+': 100_000, '500K+': 500_000, '1M+': 1_000_000,
+  '5M+': 5_000_000, '10M+': 10_000_000, '50M+': 50_000_000,
+  '100M+': 100_000_000, '500M+': 500_000_000, '1B+': 1_000_000_000,
+};
+const CATALOG_PRICE_FILTERS: Record<string, [number, number]> = {
+  'Any Price': [0, Infinity], 'Under $50': [0, 50],
+  '$50-$100': [50, 100], '$100-$200': [100, 200], '$200-$500': [200, 500],
+  '$500-$1K': [500, 1_000], '$1K-$5K': [1_000, 5_000],
+  '$5K-$10K': [5_000, 10_000], '$10K-$25K': [10_000, 25_000],
+  '$25K-$50K': [25_000, 50_000], '$50K-$100K': [50_000, 100_000],
+  '$100K+': [100_000, Infinity],
+};
 const PACKAGE_TRAFFIC_MULTIPLIERS = packagePricing.traffic;
 const PACKAGE_CATEGORY_MULTIPLIERS: Record<string, number> = packagePricing.niches;
 const PACKAGE_COUNTRY_MULTIPLIERS: Record<string, number> = packagePricing.countries;
@@ -507,18 +521,15 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const authorityMin = authority === 'Any DA/DR' ? 0 : parseInt(authority, 10);
-    const trafficMin = traffic === 'Any Traffic' ? 0 : parseInt(traffic.replace('K+', '000').replace('K', '000'), 10) || 0;
+    const trafficMin = CATALOG_TRAFFIC_FILTERS[traffic] ?? 0;
+    const [priceMin, priceMax] = CATALOG_PRICE_FILTERS[price] ?? [0, Infinity];
     const list = sites.filter((s) => {
       if (q && !s.domain.toLowerCase().includes(q)) return false;
       if (category !== 'All Categories' && !(s.categories ?? [s.category]).includes(category)) return false;
       if (country !== 'Global' && s.country !== country) return false;
       if (s.da < authorityMin || s.dr < authorityMin) return false;
       if (s.traffic < trafficMin) return false;
-      if (price === 'Under $50' && s.price >= 50) return false;
-      if (price === '$50-$100' && (s.price < 50 || s.price > 100)) return false;
-      if (price === '$100-$200' && (s.price < 100 || s.price > 200)) return false;
-      if (price === '$200-$500' && (s.price < 200 || s.price > 500)) return false;
-      if (price === '$500+' && s.price < 500) return false;
+      if (s.price < priceMin || s.price >= priceMax) return false;
       if (tat !== 'Any Time' && s.turnaround !== tat) return false;
       const authorityFloor = Math.min(s.da, s.dr);
       if (quick.includes('press-release') && !/press[\s-]?releases?/i.test(s.category)) return false;
@@ -1040,8 +1051,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => { setCountry(e.target.value); setQuick((current) => current.filter((id) => id !== 'global')); })} className={selectClass}><option value="Global">Global</option>{availableCountries.filter((value) => value !== 'Global').map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{['Any Traffic', '1K+', '10K+', '50K+', '100K+', '500K+'].map((v) => <option key={v}>{v}</option>)}</select></div>
-          <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{['Any Price', 'Under $50', '$50-$100', '$100-$200', '$200-$500', '$500+'].map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{Object.keys(CATALOG_TRAFFIC_FILTERS).map((v) => <option key={v}>{v}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{Object.keys(CATALOG_PRICE_FILTERS).map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-tat`}>Turnaround</label><select id={`${prefix}-tat`} value={tat} onChange={(e) => applyFilter(() => setTat(e.target.value))} className={selectClass}>{['Any Time', ...Array.from(new Set(sites.map((site) => site.turnaround))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-sort`}>Sort by</label><select id={`${prefix}-sort`} value={sort} onChange={(e) => onSortSelect(e.target.value)} className={selectClass}>{['Featured', 'Price Low to High', 'Price High to Low', 'Highest DA', 'Highest DR', 'Highest Traffic'].map((v) => <option key={v}>{v}</option>)}</select></div>
         </div>
