@@ -509,7 +509,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     const list = sites.filter((s) => {
       if (q && !s.domain.toLowerCase().includes(q)) return false;
       if (category !== 'All Categories' && !(s.categories ?? [s.category]).includes(category)) return false;
-      if (s.country !== country) return false;
+      if (country !== 'Global' && s.country !== country) return false;
       if (s.da < authorityMin || s.dr < authorityMin) return false;
       if (s.traffic < trafficMin) return false;
       if (price === 'Under $50' && s.price >= 50) return false;
@@ -993,7 +993,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const inputClass = 'w-full rounded-xl border border-[#E7E8D9] bg-white px-3.5 py-2.5 text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#4F7D32] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere]';
   const inputErrorClass = 'w-full rounded-xl border border-[#D9361E] bg-white px-3.5 py-2.5 text-sm font-medium text-[#26351F] outline-none transition duration-200 ease-out placeholder:text-[#6D775F] focus:border-[#D9361E] focus:ring-2 focus:ring-[#FFF8E8] [overflow-wrap:anywhere]';
 
-  function SearchField({ id, compact = false }: { id: string; compact?: boolean }) {
+  function renderSearchField({ id, compact = false }: { id: string; compact?: boolean }) {
     return (
       <div className="relative w-full">
         <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" />
@@ -1012,7 +1012,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     );
   }
 
-  function FilterPanel({ prefix }: { prefix: string }) {
+  function renderFilterPanel({ prefix }: { prefix: string }) {
     return (
       <div>
         <div className="mb-5 flex flex-wrap gap-2" aria-label="Quick filters">
@@ -1028,7 +1028,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
         <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className={labelClass} htmlFor={`${prefix}-search`}>Search website</label>
-            <SearchField id={`${prefix}-search`} />
+            {renderSearchField({ id: `${prefix}-search` })}
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => { setCountry(e.target.value); setQuick((current) => current.filter((id) => id !== 'global')); })} className={selectClass}><option value="Global">Global</option>{availableCountries.filter((value) => value !== 'Global').map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
@@ -1466,12 +1466,12 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   <p className="flex items-center gap-2 text-sm font-medium text-[#26351F]"><Filter size={15} className="text-[#6D775F]" /> Filters</p>
                   <button onClick={resetFilters} className={textBtn}>Reset filters</button>
                 </div>
-                <FilterPanel prefix="desk" />
+                {renderFilterPanel({ prefix: 'desk' })}
               </div>
               <div data-safe-area-sticky-top className="sticky z-30 -mx-4 mt-6 border-y border-[#E7E8D9] bg-white px-4 py-3 sm:-mx-6 sm:px-6" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 68px)' }}>
                 <div className="flex items-center gap-2">
                   <button onClick={() => setFiltersOpen(true)} className={`${secondaryBtn} !px-4 !py-2.5 !text-[13px] md:hidden`}><SlidersHorizontal size={14} /> Filters {activePills.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#4F7D32] px-1 text-[11px] font-medium text-white tabular-nums">{activePills.length}</span>}</button>
-                  <div className="min-w-0 flex-1"><SearchField id="sticky-search" compact /></div>
+                  <div className="min-w-0 flex-1">{renderSearchField({ id: 'sticky-search', compact: true })}</div>
                   <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E8] px-3.5 py-2 text-[13px] font-medium text-[#26351F] sm:inline-flex"><span className="tabular-nums">{filtered.length} sites</span><span className="text-[#6D775F]">•</span><span className="tabular-nums">{selected.length} selected</span></span>
                 </div>
               </div>
@@ -1716,7 +1716,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           <div className="flex min-h-full items-end justify-center sm:items-center">
             <div className="w-full max-w-lg rounded-t-3xl border border-[#E7E8D9] bg-white p-5 shadow-[0_8px_30px_rgba(38,53,31,0.06)] sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Filters">
               <div className="mb-5 flex items-start justify-between"><div><h2 className="text-lg font-semibold text-[#26351F]">Filters</h2><p className="text-sm text-[#59624D]"><span className="tabular-nums">{filtered.length}</span> sites • <span className="tabular-nums">{selected.length}</span> selected</p></div><button onClick={() => setFiltersOpen(false)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close filters"><X size={16} /></button></div>
-              <FilterPanel prefix="mob" />
+              {renderFilterPanel({ prefix: 'mob' })}
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#E7E8D9] pt-4"><button onClick={resetFilters} className={textBtn}>Reset filters</button><button onClick={() => setFiltersOpen(false)} className={primaryBtn}>Show {filtered.length} sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></button></div>
             </div>
           </div>
