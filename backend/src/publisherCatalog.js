@@ -1,4 +1,4 @@
-// Imported from the supplied Top Tier Master and Indian publication sheets.
+// Imported from the supplied workbook. Base prices below $100,000 use 2x; $100,000 and above use 1.5x. Duplicate prices increase by $1.
 export const PUBLISHER_CATALOG = [
   {"domain":"patch.com","category":"News","categories":["News"],"country":"United States","countryCode":"US","da":91,"dr":90,"traffic":20100000,"turnaround":"1-2 Weeks","linkType":"No-Follow","price":544,"featured":1},
   {"domain":"cultr.com","category":"Entertainment","categories":["Entertainment"],"country":"Global","countryCode":"","da":34,"dr":54,"traffic":32800,"turnaround":"1-2 Weeks","linkType":"DoFollow","price":680,"featured":2},
@@ -1154,7 +1154,7 @@ export const PUBLISHER_CATALOG = [
   {"domain":"rollingstone.com","category":"Entertainment","categories":["Entertainment","Crypto","CBD","Health"],"country":"United States","countryCode":"US","da":92,"dr":90,"traffic":12600000,"turnaround":"1-2 Weeks","linkType":"No-Follow","price":34000,"featured":1152},
   {"domain":"gq.com","category":"News","categories":["News","Lifestyle"],"country":"United States","countryCode":"US","da":90,"dr":88,"traffic":0,"turnaround":"2-3 Weeks","linkType":"No-Follow","price":34001,"featured":1153},
   {"domain":"polygon.com","category":"Gaming","categories":["Gaming","Entertainment"],"country":"United States","countryCode":"US","da":91,"dr":86,"traffic":13700000,"turnaround":"1 Week","linkType":"No-Follow","price":68000,"featured":1154},
-  {"domain":"wsj.com","category":"Business","categories":["Business","Finance","News"],"country":"United States","countryCode":"US","da":93,"dr":92,"traffic":77900000,"turnaround":"3-4 Weeks","linkType":"No-Follow","price":231200,"featured":1155},
+  {"domain":"wsj.com","category":"Business","categories":["Business","Finance","News"],"country":"United States","countryCode":"US","da":93,"dr":92,"traffic":77900000,"turnaround":"3-4 Weeks","linkType":"No-Follow","price":173400,"featured":1155},
   {"domain":"the420.in","category":"General","categories":["General"],"country":"India","countryCode":"IN","da":75,"dr":0,"traffic":1200000,"turnaround":"Up to 5 days","linkType":"No-Follow","price":272,"featured":1156},
   {"domain":"adgully.com","category":"General","categories":["General"],"country":"India","countryCode":"IN","da":55,"dr":0,"traffic":217300,"turnaround":"Up to 2 days","linkType":"No-Follow","price":273,"featured":1157},
   {"domain":"abplive.com","category":"General","categories":["General"],"country":"India","countryCode":"IN","da":68,"dr":0,"traffic":33850000,"turnaround":"Up to 2 days","linkType":"No-Follow","price":333,"featured":1158},
