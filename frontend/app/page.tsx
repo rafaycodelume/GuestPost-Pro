@@ -814,12 +814,18 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     setContactFeedback(null);
     try {
       const result = await submitContactInquiry(contactForm);
+      if (!result?.submitted) throw new Error("We couldn't confirm your message was received. Please try again.");
+      const reference = typeof result.inquiryId === 'string' && result.inquiryId ? result.inquiryId.slice(0, 8) : null;
       setContactForm({ name: '', subject: '', email: '', message: '', company: '' });
+      if (!reference) {
+        setContactFeedback({ text: 'The server acknowledged your message without a reference number. Please contact support if you do not hear back.', error: false });
+        return;
+      }
       const confirmation = result.adminEmailSent
-        ? `Message saved and the admin email alert was sent (Ref ${result.inquiryId.slice(0, 8)}).`
+        ? `Message saved and the admin email alert was sent (Ref ${reference}).`
         : result.adminEmailConfigured
-          ? `Message saved (Ref ${result.inquiryId.slice(0, 8)}), but the admin email alert failed. It is still available in the admin inbox. ${result.adminEmailError}`
-          : `Message saved (Ref ${result.inquiryId.slice(0, 8)}), but admin email notifications are not configured. It is still available in the admin inbox.`;
+          ? `Message saved (Ref ${reference}), but the admin email alert failed. It is still available in the admin inbox. ${result.adminEmailError ?? ''}`
+          : `Message saved (Ref ${reference}), but admin email notifications are not configured. It is still available in the admin inbox.`;
       setContactFeedback({ text: confirmation, error: false });
     } catch (reason) {
       setContactFeedback({ text: reason instanceof Error ? reason.message : "Your message couldn't be sent. Please try again.", error: true });

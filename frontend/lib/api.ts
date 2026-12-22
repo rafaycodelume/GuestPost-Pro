@@ -120,7 +120,7 @@ export function getPublishedBlog(slug: string) {
 }
 
 export function submitContactInquiry(value: { name: string; subject: string; email: string; message: string; company?: string }) {
-  return request<{ submitted: boolean; inquiryId: string; adminEmailConfigured: boolean; adminEmailSent: boolean; adminEmailError: string }>("/contact/inquiries", { method: "POST", body: JSON.stringify(value) });
+  return request<{ submitted: boolean; inquiryId?: string; adminEmailConfigured?: boolean; adminEmailSent?: boolean; adminEmailError?: string }>("/contact/inquiries", { method: "POST", body: JSON.stringify(value) });
 }
 
 export function registerCustomer(fullName: string, email: string, password: string, returnTo?: "checkout") {
