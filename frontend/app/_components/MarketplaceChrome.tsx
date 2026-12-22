@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { SHOW_PUBLISHER_SITES } from '@/lib/catalog-visibility';
 import { ArrowRight, ArrowUpRight, Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
+import BrandWordmark from './BrandWordmark';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 const primaryBtn = `gp-primary-button group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4F7D32] px-[22px] py-3 text-[14px] font-medium leading-none text-white transition-all duration-200 ease-out hover:-translate-y-[1px] hover:bg-[#F5B52E] hover:shadow-[0_8px_20px_rgba(79,125,50,0.18)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
@@ -15,26 +16,21 @@ type HeaderProps = {
   cartItemCount: number; openCheckout: () => void; customerSignedIn: boolean; goToMarketplace: () => void;
 };
 
-export function MarketplaceHeader({ isHome = true, scrolled, search, setSearch, setVisible, mobileNav, setMobileNav, mobileSearchOpen, setMobileSearchOpen, cartItemCount, openCheckout, customerSignedIn, goToMarketplace }: HeaderProps) {
+export function MarketplaceHeader({ isHome = true, scrolled, mobileNav, setMobileNav, cartItemCount, openCheckout, customerSignedIn, goToMarketplace }: HeaderProps) {
   const hasOrderItems = cartItemCount > 0;
   const homeLink = (hash: string) => isHome ? hash : '/' + hash;
   return (
           <header data-safe-area-sticky-top className={`sticky z-40 border-b bg-white transition-[border-color,box-shadow] duration-200 ease-out ${scrolled ? 'border-[#E7E8D9] shadow-[0_1px_0_rgba(38,53,31,0.025),0_6px_18px_rgba(38,53,31,0.035)]' : 'border-transparent'}`} style={{ top: 'env(safe-area-inset-top, 0px)' }}>
-            <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
+            <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
               <a href="/" aria-label="Guest Postings home" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">
                 <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-[9px] shadow-sm" />
+                <BrandWordmark className="text-lg sm:text-xl" />
               </a>
-              <nav className="hidden shrink-0 items-center gap-5 text-[13px] font-medium text-[#59624D] xl:flex 2xl:gap-7 2xl:text-[14px]" aria-label="Primary">
+              <nav className="hidden shrink-0 items-center gap-5 text-[13px] font-medium text-[#59624D] lg:flex 2xl:gap-7 2xl:text-[14px]" aria-label="Primary">
                 <a href={homeLink("#site-listings")} onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className="transition duration-200 ease-out hover:text-[#26351F]">Marketplace</a>
                 <a href={homeLink("#marketplace")} className="transition duration-200 ease-out hover:text-[#26351F]">Pricing</a>
                 <a href={homeLink("#reviews")} className="transition duration-200 ease-out hover:text-[#26351F]">Reviews</a>
               </nav>
-              {SHOW_PUBLISHER_SITES && <form className="relative mx-auto hidden w-full max-w-[380px] flex-1 md:block" role="search" onSubmit={(event) => { event.preventDefault(); goToMarketplace(); }}>
-                <label className="sr-only" htmlFor="header-site-search">Search publisher sites</label>
-                <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7C8573]" />
-                <input id="header-site-search" value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-11 pr-10 text-sm text-[#26351F] outline-none transition placeholder:text-[#7C8573] hover:border-[#D5DDCB] focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" />
-                {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear site search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-1.5 text-[#59624D] transition hover:bg-[#EDF6E7] hover:text-[#26351F]"><X size={13} /></button>}
-              </form>}
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 {hasOrderItems && <button type="button" onClick={openCheckout} className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E7E8D9] bg-white text-[#26351F] transition duration-200 ease-out hover:border-[#4F7D32] hover:bg-[#FFFDF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`View cart, ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`} title={`Cart · ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}>
                   <ShoppingCart size={18} />
@@ -42,11 +38,9 @@ export function MarketplaceHeader({ isHome = true, scrolled, search, setSearch, 
                 </button>}
                 <Link href="/account" aria-label={customerSignedIn ? "My Account" : "Sign in"} title={customerSignedIn ? "My Account" : "Sign in"} className={`${secondaryBtn} !inline-flex !h-10 !w-10 !shrink-0 !px-0 !py-0 !text-[13px] min-[360px]:!w-auto min-[360px]:!px-3 sm:!h-auto sm:!w-auto sm:!px-4 sm:!py-2.5`}><UserRound size={15} /><span className="hidden min-[360px]:inline sm:hidden">{customerSignedIn ? "My Account" : "Sign in"}</span><span className="hidden sm:inline">{customerSignedIn ? "My Account" : "Sign in"}</span></Link>
                 <a href={homeLink("#marketplace")} onClick={(event) => { event.preventDefault(); goToMarketplace(); }} className={`${primaryBtn} !hidden !px-4 !py-2.5 !text-[13px] sm:!inline-flex`}>View Sites <ArrowRight size={15} className="transition-transform duration-200 ease-out group-hover:translate-x-[2px]" /></a>
-                {SHOW_PUBLISHER_SITES && <button onClick={() => { setMobileNav(false); setMobileSearchOpen((open) => !open); }} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={mobileSearchOpen ? "Close site search" : "Open site search"} aria-expanded={mobileSearchOpen} aria-controls="mobile-header-search">{mobileSearchOpen ? <X size={18} /> : <Search size={18} />}</button>}
-                <button onClick={() => { setMobileSearchOpen(false); setMobileNav((v) => !v); }} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] xl:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={mobileNav ? "Close navigation" : "Open navigation"} aria-expanded={mobileNav} aria-controls="mobile-navigation">{mobileNav ? <X size={18} /> : <Menu size={18} />}</button>
+                <button onClick={() => setMobileNav((v) => !v)} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={mobileNav ? "Close navigation" : "Open navigation"} aria-expanded={mobileNav} aria-controls="mobile-navigation">{mobileNav ? <X size={18} /> : <Menu size={18} />}</button>
               </div>
             </div>
-            {mobileSearchOpen && <div id="mobile-header-search" className="border-t border-[#E7E8D9] bg-white px-4 py-3 md:hidden"><form className="relative mx-auto max-w-xl" role="search" onSubmit={(event) => { event.preventDefault(); goToMarketplace(); }}><label htmlFor="mobile-header-search-input" className="sr-only">Search publisher sites</label><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6D775F]" /><input id="mobile-header-search-input" autoFocus value={search} onChange={(event) => { setSearch(event.target.value); setVisible(12); }} placeholder="Search publisher sites…" className="h-11 w-full rounded-full border border-[#E7E8D9] bg-[#F7F8F3] pl-10 pr-10 text-sm text-[#26351F] outline-none placeholder:text-[#7C8573] focus:border-[#4F7D32] focus:bg-white focus:ring-2 focus:ring-[#EDF6E7]" />{search && <button type="button" onClick={() => setSearch('')} aria-label="Clear site search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-1.5 text-[#59624D] hover:bg-[#EDF6E7]"><X size={13} /></button>}</form></div>}
             {mobileNav && (
               <nav id="mobile-navigation" className="border-t border-[#E7E8D9] bg-white px-4 py-3 xl:hidden">
                 <div className="grid gap-1 text-sm font-medium text-[#59624D]">
