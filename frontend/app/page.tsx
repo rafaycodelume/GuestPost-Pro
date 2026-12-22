@@ -816,11 +816,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       const result = await submitContactInquiry(contactForm);
       if (!result?.submitted) throw new Error("We couldn't confirm your message was received. Please try again.");
       const reference = typeof result.inquiryId === 'string' && result.inquiryId ? result.inquiryId.slice(0, 8) : null;
-      setContactForm({ name: '', subject: '', email: '', message: '', company: '' });
       if (!reference) {
-        setContactFeedback({ text: 'The server acknowledged your message without a reference number. Please contact support if you do not hear back.', error: false });
+        setContactFeedback({ text: "Your message could not be confirmed in the inbox. Your details are still here. Please contact support if this continues.", error: true });
         return;
       }
+      setContactForm({ name: '', subject: '', email: '', message: '', company: '' });
       const confirmation = result.adminEmailSent
         ? `Message saved and the admin email alert was sent (Ref ${reference}).`
         : result.adminEmailConfigured
