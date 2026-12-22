@@ -7,6 +7,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { GoogleBusinessProfile, Trustpilot, G2, Gmail2026, Telegram, Whatsapp, MicrosoftTeams } from './_components/BrandIcons';
 import BrandWordmark from './_components/BrandWordmark';
+import MetricBrand from './_components/MetricBrand';
 import { MarketplaceHeader, MarketplaceFooter, OrderCapsule } from './_components/MarketplaceChrome';
 import { topicGuides } from '@/lib/topic-guides';
 import { SHOW_PUBLISHER_SITES } from '@/lib/catalog-visibility';
@@ -57,11 +58,6 @@ type QuickId = typeof QUICK_FILTERS[number]['id'];
 function formatTraffic(n: number) {
   if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
   return `${Math.round(n / 1000)}K`;
-}
-function dotColor(value: number) {
-  if (value >= 70) return '#4F7D32';
-  if (value >= 50) return '#F5B52E';
-  return '#FFD16A';
 }
 function countryFlag(countryCode?: string) {
   if (!countryCode || !/^[a-z]{2}$/i.test(countryCode)) return '🌐';
@@ -1080,6 +1076,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     const asc = column === 'price' ? sort === 'Price Low to High' : sortDir === 'asc';
     return (
       <button onClick={() => handleSort(column)} className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium uppercase tracking-[0.08em] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 rounded-sm ${active ? 'text-[#26351F]' : 'text-[#6D775F]'}`} aria-label={`Sort by ${label} ${active ? (asc ? 'ascending' : 'descending') : ''}`}>
+        {column !== 'price' && <MetricBrand name={column === 'da' ? 'moz' : 'ahrefs'} />}
         {label}
         {active ? (asc ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-60" />}
       </button>
@@ -1171,7 +1168,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[13px] font-semibold text-[#26351F]">{s.domain[0].toUpperCase()}</span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate whitespace-nowrap font-medium text-[#26351F]" title={s.domain}>{s.domain}</p>
-                          <p className="mt-0.5 text-[13px] text-[#6D775F]">{s.category} · DA {s.da} · DR {s.dr} · {s.turnaround}</p>
+                          <p className="mt-0.5 text-[13px] text-[#6D775F]">{s.category} · <MetricBrand name="moz" /> DA {s.da} · <MetricBrand name="ahrefs" /> DR {s.dr} · {s.turnaround}</p>
                         </div>
                         <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${s.price}</span>
                         <button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:border-[#26351F] hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><X size={15} /></button>
@@ -1406,7 +1403,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   ].map(([v, l], i) => (
                     <div key={l} className={`min-w-0 rounded-2xl border border-[#E7E8D9] bg-white p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 ${i !== 0 ? 'sm:border-l sm:border-[#E7E8D9] sm:pl-6 lg:pl-8' : ''}`}>
                       <dt className="sr-only">{l}</dt>
-                      <dd className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] tabular-nums sm:text-[26px]">{v}</dd>
+                      <dd className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#26351F] tabular-nums sm:text-[26px]">{i < 2 && <MetricBrand name={i === 0 ? 'moz' : 'ahrefs'} />} {v}</dd>
                       <dd className="mt-1 text-[11px] leading-snug text-[#6D775F] sm:text-[13px] sm:leading-normal">{l}</dd>
                     </div>
                   ))}
@@ -1546,9 +1543,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                               <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><div className="min-w-0"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-[190px] cursor-pointer truncate whitespace-nowrap rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category}</p></div></div></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{category !== 'All Categories' ? category : site.category}</td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]"><span className="mr-2" aria-hidden="true">{countryFlag(site.countryCode)}</span>{site.country || 'Not listed'}</td>
-                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.da) }} aria-hidden="true" />{site.da}</span></td>
-                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor(site.dr) }} aria-hidden="true" />{site.dr}</span></td>
-                              <td className="px-4 py-[18px] text-[14px] font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}<span className="ml-1 text-xs font-normal text-[#6D775F]">/ mo</span></td>
+                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><MetricBrand name="moz" />{site.da}</span></td>
+                              <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><MetricBrand name="ahrefs" />{site.dr}</span></td>
+                              <td className="px-4 py-[18px] text-[14px] font-medium text-[#26351F] tabular-nums"><MetricBrand name="ahrefs" /> <strong className="font-medium">{formatTraffic(site.traffic)}</strong><span className="ml-1 text-xs font-normal text-[#6D775F]">/ mo</span></td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-1.5 text-[14px] text-[#59624D]"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{site.linkType ?? 'Not listed'}</td>
                               <td className="px-4 py-[18px]"><span className="text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span></td>
@@ -1568,9 +1565,9 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                             <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
                           </div>
                           <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F3F3E8] pt-3 text-center">
-                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DA</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{site.da}</dd></div>
-                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DR</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{site.dr}</dd></div>
-                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">Traffic</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums">{formatTraffic(site.traffic)}/mo</dd></div>
+                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DA</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums"><MetricBrand name="moz" /> {site.da}</dd></div>
+                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">DR</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums"><MetricBrand name="ahrefs" /> {site.dr}</dd></div>
+                            <div><dt className="text-[11px] uppercase tracking-[0.06em] text-[#6D775F]">Traffic</dt><dd className="mt-0.5 text-sm font-medium text-[#26351F] tabular-nums"><MetricBrand name="ahrefs" /> {formatTraffic(site.traffic)}/mo</dd></div>
                           </dl>
                           <div className="mt-3 flex items-center justify-between gap-3"><div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#59624D]"><span className="inline-flex items-center gap-1.5"><Clock size={13} className="text-[#6D775F]" />{site.turnaround}</span><span>{site.linkType ?? 'Not listed'}</span></div><AddButton site={site} /></div>
                         </article>
@@ -1747,7 +1744,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
               <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{(detailSite.categories ?? [detailSite.category]).join(' · ')}</p><h2 title={detailSite.domain} className="mt-2 max-w-full truncate whitespace-nowrap text-lg font-semibold text-[#26351F]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Link type', detailSite.linkType ?? 'Not listed'], ['Category', detailSite.category], ['Price', `$${detailSite.price} USD`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
+                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', String(detailSite.dr)], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Organic traffic', `${formatTraffic(detailSite.traffic)}/mo`], ['Turnaround', detailSite.turnaround], ['Link type', detailSite.linkType ?? 'Not listed'], ['Category', detailSite.category], ['Price', `$${detailSite.price} USD`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{(k === 'DA' || k === 'DR' || k === 'Organic traffic') && <MetricBrand name={k === 'DA' ? 'moz' : 'ahrefs'} />} {k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
               </div>
               <div className="border-t border-[#E7E8D9] px-5 py-4"><AddButton site={detailSite} full /><button onClick={closeDetail} className={`${secondaryBtn} mt-2 w-full`}>Continue browsing</button></div>
             </div>
@@ -1763,7 +1760,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
               <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
                 {selected.length === 0 && <p className="text-sm text-[#59624D]">No sites selected.</p>}
                 {selected.map((s) => (
-                  <div key={s.domain} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-white p-3.5"><div className="min-w-0"><p title={s.domain} className="truncate whitespace-nowrap font-medium text-[#26351F]">{s.domain}</p><p className="mt-0.5 text-xs text-[#6D775F]">{s.category} · DA {s.da} · DR {s.dr} · {s.turnaround}</p></div><div className="flex shrink-0 items-center gap-3"><span className="font-semibold text-[#26351F] tabular-nums">${s.price}</span><button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><Trash2 size={15} /></button></div></div>
+                  <div key={s.domain} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E8D9] bg-white p-3.5"><div className="min-w-0"><p title={s.domain} className="truncate whitespace-nowrap font-medium text-[#26351F]">{s.domain}</p><p className="mt-0.5 text-xs text-[#6D775F]">{s.category} · <MetricBrand name="moz" /> DA {s.da} · <MetricBrand name="ahrefs" /> DR {s.dr} · {s.turnaround}</p></div><div className="flex shrink-0 items-center gap-3"><span className="font-semibold text-[#26351F] tabular-nums">${s.price}</span><button onClick={() => removeSelected(s.domain)} className="cursor-pointer rounded-full border border-[#E7E8D9] p-2 text-[#59624D] transition duration-200 ease-out hover:text-[#26351F] hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label={`Remove ${s.domain}`}><Trash2 size={15} /></button></div></div>
                 ))}
                 {checkoutNote && <p role="status" className="rounded-2xl bg-[#FFF8E8] px-4 py-3 text-sm text-[#4F7D32]">{checkoutNote}</p>}
               </div>
