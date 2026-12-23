@@ -10,7 +10,7 @@ export const SITES = PUBLISHER_CATALOG.map((entry) => {
   const snapshot = TRAFFIC_SNAPSHOTS[key];
   const reference = TRAFFIC_REFERENCES[key];
   const withTraffic = !Number(entry.traffic) && reference
-    ? { ...entry, traffic: reference.traffic, trafficSource: reference.source, trafficPeriod: reference.period }
+    ? { ...entry, traffic: reference.traffic, trafficSource: reference.source, trafficPeriod: reference.period, trafficProvider: reference.provider }
     : !Number(entry.traffic) && snapshot
       ? { ...entry, traffic: snapshot.traffic, trafficSource: snapshot.source, trafficPeriod: "Snapshot checked 23 Dec 2026", trafficProvider: snapshot.provider }
       : entry;

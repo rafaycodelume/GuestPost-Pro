@@ -1,5 +1,11 @@
 // Top audience countries reported by the linked sources for the listed periods.
 export const AUDIENCE_REFERENCES = {
+  "hawkesburygazette.com.au": {
+    "country": "Australia",
+    "period": "February 2025",
+    "source": "https://hypestat.com/info/hawkesburygazette.com.au",
+    "provider": "HypeStat / Semrush"
+  },
   "gazetteseries.co.uk": {
     "country": "United Kingdom",
     "period": "October 2025",

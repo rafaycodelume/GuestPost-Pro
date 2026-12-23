@@ -1,5 +1,35 @@
 // Public Semrush monthly visit estimates. Dates refer to the source reporting month.
 export const TRAFFIC_REFERENCES = {
+  "breckenridgeamerican.com": {
+    "traffic": 14700,
+    "period": "Last-month estimate, checked December 2026",
+    "provider": "Websites Traffic",
+    "source": "https://websites-traffic.com/site/breckenridgeamerican.com"
+  },
+  "foreignpolicyjournal.com": {
+    "traffic": 102830,
+    "period": "October 2026",
+    "provider": "Semrush",
+    "source": "https://www.semrush.com/website/foreignpolicyjournal.com/overview/"
+  },
+  "hawkesburygazette.com.au": {
+    "traffic": 4500,
+    "period": "February 2025",
+    "provider": "HypeStat / Semrush",
+    "source": "https://hypestat.com/info/hawkesburygazette.com.au"
+  },
+  "techpinions.com": {
+    "traffic": 59800,
+    "period": "Monthly visitor estimate, checked December 2026",
+    "provider": "HypeStat",
+    "source": "https://hypestat.com/info/techpinions.com"
+  },
+  "nextplay.nl": {
+    "traffic": 61,
+    "period": "October estimate, year unspecified",
+    "provider": "HypeStat / Semrush",
+    "source": "https://hypestat.com/info/nextplay.nl"
+  },
   "gazetteseries.co.uk": {
     "traffic": 126520,
     "period": "October 2025",
