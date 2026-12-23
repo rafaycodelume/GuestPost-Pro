@@ -3,13 +3,17 @@ import { TRAFFIC_REFERENCES } from "./trafficReferences.js";
 import { DOMAIN_RATINGS } from "./domainRatings.js";
 import { AUDIENCE_REFERENCES } from "./audienceReferences.js";
 import { TRAFFIC_SNAPSHOTS } from "./trafficSnapshots.js";
+import { AHREFS_TRAFFIC } from "./ahrefsTraffic.js";
 
 // Estimates are for display and filtering only. They are not Ahrefs measurements.
 export const SITES = PUBLISHER_CATALOG.map((entry) => {
   const key = entry.domain.toLowerCase();
   const snapshot = TRAFFIC_SNAPSHOTS[key];
   const reference = TRAFFIC_REFERENCES[key];
-  const withTraffic = !Number(entry.traffic) && reference
+  const ahrefs = AHREFS_TRAFFIC[key];
+  const withTraffic = ahrefs
+    ? { ...entry, traffic: ahrefs.traffic, trafficSource: ahrefs.source, trafficPeriod: ahrefs.checkedAt, trafficProvider: "Ahrefs organic" }
+    : !Number(entry.traffic) && reference
     ? { ...entry, traffic: reference.traffic, trafficSource: reference.source, trafficPeriod: reference.period, trafficProvider: reference.provider }
     : !Number(entry.traffic) && snapshot
       ? { ...entry, traffic: snapshot.traffic, trafficSource: snapshot.source, trafficPeriod: "Snapshot checked 23 Dec 2026", trafficProvider: snapshot.provider }

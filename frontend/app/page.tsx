@@ -60,7 +60,8 @@ type QuickId = typeof QUICK_FILTERS[number]['id'];
 
 function formatTraffic(n: number) {
   if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
-  return `${Math.round(n / 1000)}K`;
+  if (n < 1000) return String(n);
+  return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
 }
 function countryFlag(countryCode?: string) {
   if (!countryCode || !/^[a-z]{2}$/i.test(countryCode)) return '🌐';
