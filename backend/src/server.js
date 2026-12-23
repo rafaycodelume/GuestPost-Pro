@@ -865,6 +865,7 @@ app.post("/api/selections", async (req, res) => {
       price: catalogSite.price,
       da: catalogSite.da,
       dr: catalogSite.dr,
+      drEstimated: Boolean(catalogSite.drEstimated),
       traffic: catalogSite.traffic,
       turnaround: catalogSite.turnaround,
     });

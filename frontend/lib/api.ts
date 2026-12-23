@@ -71,6 +71,7 @@ export type Site = {
   countryCode?: string;
   da: number;
   dr: number;
+  drEstimated?: boolean;
   traffic: number;
   turnaround: string;
   linkType?: 'DoFollow' | 'No-Follow';
