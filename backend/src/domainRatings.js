@@ -311,5 +311,689 @@ export const DOMAIN_RATINGS = {
   "freepressjournal.in": {
     "dr": 81,
     "checkedAt": "2026-12-23"
+  },
+  "gnttv.com": {
+    "dr": 52,
+    "checkedAt": "2026-12-23"
+  },
+  "goodreturns.in": {
+    "dr": 73,
+    "checkedAt": "2026-12-23"
+  },
+  "healthshots.com": {
+    "dr": 74,
+    "checkedAt": "2026-12-23"
+  },
+  "herzindagi.com": {
+    "dr": 71,
+    "checkedAt": "2026-12-23"
+  },
+  "thehindubusinessline.com": {
+    "dr": 85,
+    "checkedAt": "2026-12-23"
+  },
+  "bangla.hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "kannada.hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "marathi.hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "tamil.hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "telugu.hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "htsyndication.com": {
+    "dr": 59,
+    "checkedAt": "2026-12-23"
+  },
+  "tech.hindustantimes.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "ians.in": {
+    "dr": 70,
+    "checkedAt": "2026-12-23"
+  },
+  "ichowk.in": {
+    "dr": 42,
+    "checkedAt": "2026-12-23"
+  },
+  "idiva.com": {
+    "dr": 69,
+    "checkedAt": "2026-12-23"
+  },
+  "indiashorts.com": {
+    "dr": 44,
+    "checkedAt": "2026-12-23"
+  },
+  "indiatimes.com": {
+    "dr": 92,
+    "checkedAt": "2026-12-23"
+  },
+  "indiatoday.in": {
+    "dr": 87,
+    "checkedAt": "2026-12-23"
+  },
+  "indiatvnews.com": {
+    "dr": 79,
+    "checkedAt": "2026-12-23"
+  },
+  "india.com": {
+    "dr": 83,
+    "checkedAt": "2026-12-23"
+  },
+  "indianbusinesstimes.com": {
+    "dr": 29,
+    "checkedAt": "2026-12-23"
+  },
+  "indianstartupnews.com": {
+    "dr": 62,
+    "checkedAt": "2026-12-23"
+  },
+  "indiantelevision.com": {
+    "dr": 73,
+    "checkedAt": "2026-12-23"
+  },
+  "indiantextilejournal.com": {
+    "dr": 52,
+    "checkedAt": "2026-12-23"
+  },
+  "infrastructuretoday.co.in": {
+    "dr": 36,
+    "checkedAt": "2026-12-23"
+  },
+  "interviewerpr.com": {
+    "dr": 33,
+    "checkedAt": "2026-12-23"
+  },
+  "inventiva.co.in": {
+    "dr": 66,
+    "checkedAt": "2026-12-23"
+  },
+  "investorgain.com": {
+    "dr": 49,
+    "checkedAt": "2026-12-23"
+  },
+  "ipoplatform.com": {
+    "dr": 31,
+    "checkedAt": "2026-12-23"
+  },
+  "english.jagran.com": {
+    "dr": 80,
+    "checkedAt": "2026-12-23"
+  },
+  "jagranjosh.com": {
+    "dr": 77,
+    "checkedAt": "2026-12-23"
+  },
+  "thekarostartup.com": {
+    "dr": 33,
+    "checkedAt": "2026-12-23"
+  },
+  "thelallantop.com": {
+    "dr": 59,
+    "checkedAt": "2026-12-23"
+  },
+  "latestly.com": {
+    "dr": 77,
+    "checkedAt": "2026-12-23"
+  },
+  "livehindustan.com": {
+    "dr": 77,
+    "checkedAt": "2026-12-23"
+  },
+  "lokmat.com": {
+    "dr": 72,
+    "checkedAt": "2026-12-23"
+  },
+  "english.loktej.com": {
+    "dr": 58,
+    "checkedAt": "2026-12-23"
+  },
+  "maharashtratimes.com": {
+    "dr": 71,
+    "checkedAt": "2026-12-23"
+  },
+  "malayalam.samayam.com": {
+    "dr": 72,
+    "checkedAt": "2026-12-23"
+  },
+  "medindia.net": {
+    "dr": 74,
+    "checkedAt": "2026-12-23"
+  },
+  "mediahindustan.com": {
+    "dr": 44,
+    "checkedAt": "2026-12-23"
+  },
+  "medianews4u.com": {
+    "dr": 73,
+    "checkedAt": "2026-12-23"
+  },
+  "mensxp.com": {
+    "dr": 71,
+    "checkedAt": "2026-12-23"
+  },
+  "metaverseyogi.com": {
+    "dr": 4,
+    "checkedAt": "2026-12-23"
+  },
+  "mid-day.com": {
+    "dr": 81,
+    "checkedAt": "2026-12-23"
+  },
+  "gujaratimidday.com": {
+    "dr": 45,
+    "checkedAt": "2026-12-23"
+  },
+  "hindi.mid-day.com": {
+    "dr": 81,
+    "checkedAt": "2026-12-23"
+  },
+  "moneycontrol.com": {
+    "dr": 86,
+    "checkedAt": "2026-12-23"
+  },
+  "moneylife.in": {
+    "dr": 70,
+    "checkedAt": "2026-12-23"
+  },
+  "msn.com/en-in": {
+    "dr": 92,
+    "checkedAt": "2026-12-23"
+  },
+  "mumbaitak.in": {
+    "dr": 33,
+    "checkedAt": "2026-12-23"
+  },
+  "mynation.com": {
+    "dr": 53,
+    "checkedAt": "2026-12-23"
+  },
+  "myupchar.com": {
+    "dr": 66,
+    "checkedAt": "2026-12-23"
+  },
+  "nagpurtoday.in": {
+    "dr": 58,
+    "checkedAt": "2026-12-23"
+  },
+  "nationalheraldindia.com": {
+    "dr": 73,
+    "checkedAt": "2026-12-23"
+  },
+  "nativeplanet.com": {
+    "dr": 56,
+    "checkedAt": "2026-12-23"
+  },
+  "navbharattimes.indiatimes.com": {
+    "dr": 92,
+    "checkedAt": "2026-12-23"
+  },
+  "ndtv.com": {
+    "dr": 89,
+    "checkedAt": "2026-12-23"
+  },
+  "newsd.in": {
+    "dr": 55,
+    "checkedAt": "2026-12-23"
+  },
+  "newsintervention.com": {
+    "dr": 30,
+    "checkedAt": "2026-12-23"
+  },
+  "newskarnataka.com": {
+    "dr": 60,
+    "checkedAt": "2026-12-23"
+  },
+  "newsnationtv.com": {
+    "dr": 62,
+    "checkedAt": "2026-12-23"
+  },
+  "newstak.in": {
+    "dr": 38,
+    "checkedAt": "2026-12-23"
+  },
+  "news18.com": {
+    "dr": 86,
+    "checkedAt": "2026-12-23"
+  },
+  "news9live.com": {
+    "dr": 71,
+    "checkedAt": "2026-12-23"
+  },
+  "nyweekly.com": {
+    "dr": 78,
+    "checkedAt": "2026-12-23"
+  },
+  "oneindia.com": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "odishapostepaper.com": {
+    "dr": 33,
+    "checkedAt": "2026-12-23"
+  },
+  "ottplay.com": {
+    "dr": 61,
+    "checkedAt": "2026-12-23"
+  },
+  "outlookhindi.com": {
+    "dr": 57,
+    "checkedAt": "2026-12-23"
+  },
+  "outlookindia.com": {
+    "dr": 86,
+    "checkedAt": "2026-12-23"
+  },
+  "pagalparrot.com": {
+    "dr": 27,
+    "checkedAt": "2026-12-23"
+  },
+  "popdiaries.com": {
+    "dr": 34,
+    "checkedAt": "2026-12-23"
+  },
+  "punekarnews.in": {
+    "dr": 67,
+    "checkedAt": "2026-12-23"
+  },
+  "qnaindia.com": {
+    "dr": 14,
+    "checkedAt": "2026-12-23"
+  },
+  "readersdigest.in": {
+    "dr": 50,
+    "checkedAt": "2026-12-23"
+  },
+  "bharat.republicworld.com": {
+    "dr": 79,
+    "checkedAt": "2026-12-23"
+  },
+  "republicbiz.com": {
+    "dr": 25,
+    "checkedAt": "2026-12-23"
+  },
+  "republicworld.com": {
+    "dr": 79,
+    "checkedAt": "2026-12-23"
+  },
+  "retail.economictimes.indiatimes.com": {
+    "dr": 92,
+    "checkedAt": "2026-12-23"
+  },
+  "sandesh.com": {
+    "dr": 58,
+    "checkedAt": "2026-12-23"
+  },
+  "sangritoday.com": {
+    "dr": 60,
+    "checkedAt": "2026-12-23"
+  },
+  "siliconindia.com": {
+    "dr": 78,
+    "checkedAt": "2026-12-23"
+  },
+  "slurrp.com": {
+    "dr": 66,
+    "checkedAt": "2026-12-23"
+  },
+  "socialketchup.in": {
+    "dr": 37,
+    "checkedAt": "2026-12-23"
+  },
+  "socialsamosa.com": {
+    "dr": 75,
+    "checkedAt": "2026-12-23"
+  },
+  "sports24x7.in": {
+    "dr": 28,
+    "checkedAt": "2026-12-23"
+  },
+  "thesportstak.com": {
+    "dr": 51,
+    "checkedAt": "2026-12-23"
+  },
+  "startuptalky.com": {
+    "dr": 74,
+    "checkedAt": "2026-12-23"
+  },
+  "tamil.samayam.com": {
+    "dr": 72,
+    "checkedAt": "2026-12-23"
+  },
+  "techbullion.com": {
+    "dr": 81,
+    "checkedAt": "2026-12-23"
+  },
+  "techcircle.in": {
+    "dr": 74,
+    "checkedAt": "2026-12-23"
+  },
+  "techlusive.in": {
+    "dr": 55,
+    "checkedAt": "2026-12-23"
+  },
+  "telanganatoday.com": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "telugu.samayam.com": {
+    "dr": 72,
+    "checkedAt": "2026-12-23"
+  },
+  "textileexcellence.com": {
+    "dr": 39,
+    "checkedAt": "2026-12-23"
+  },
+  "thebetterindia.com": {
+    "dr": 78,
+    "checkedAt": "2026-12-23"
+  },
+  "theblunttimes.in": {
+    "dr": 53,
+    "checkedAt": "2026-12-23"
+  },
+  "theceo.in": {
+    "dr": 67,
+    "checkedAt": "2026-12-23"
+  },
+  "filmycharcha.com": {
+    "dr": 39,
+    "checkedAt": "2026-12-23"
+  },
+  "thehealthsite.com": {
+    "dr": 75,
+    "checkedAt": "2026-12-23"
+  },
+  "thehindu.com": {
+    "dr": 90,
+    "checkedAt": "2026-12-23"
+  },
+  "theindianalert.com": {
+    "dr": 31,
+    "checkedAt": "2026-12-23"
+  },
+  "theprevalentindia.com": {
+    "dr": 36,
+    "checkedAt": "2026-12-23"
+  },
+  "theprint.in": {
+    "dr": 84,
+    "checkedAt": "2026-12-23"
+  },
+  "thequint.com": {
+    "dr": 78,
+    "checkedAt": "2026-12-23"
+  },
+  "theubj.com": {
+    "dr": 48,
+    "checkedAt": "2026-12-23"
+  },
+  "timebulletin.com": {
+    "dr": 54,
+    "checkedAt": "2026-12-23"
+  },
+  "timesnownews.com": {
+    "dr": 82,
+    "checkedAt": "2026-12-23"
+  },
+  "timesofindia.indiatimes.com": {
+    "dr": 92,
+    "checkedAt": "2026-12-23"
+  },
+  "trans4mind.com": {
+    "dr": 70,
+    "checkedAt": "2026-12-23"
+  },
+  "tribuneindia.com": {
+    "dr": 84,
+    "checkedAt": "2026-12-23"
+  },
+  "tv9bangla.com": {
+    "dr": 52,
+    "checkedAt": "2026-12-23"
+  },
+  "tv9gujarati.com": {
+    "dr": 46,
+    "checkedAt": "2026-12-23"
+  },
+  "tv9kannada.com": {
+    "dr": 59,
+    "checkedAt": "2026-12-23"
+  },
+  "tv9marathi.com": {
+    "dr": 62,
+    "checkedAt": "2026-12-23"
+  },
+  "tv9punjabi.com": {
+    "dr": 21,
+    "checkedAt": "2026-12-23"
+  },
+  "tv9telugu.com": {
+    "dr": 53,
+    "checkedAt": "2026-12-23"
+  },
+  "uptak.in": {
+    "dr": 43,
+    "checkedAt": "2026-12-23"
+  },
+  "ustimesnow.com": {
+    "dr": 54,
+    "checkedAt": "2026-12-23"
+  },
+  "vccircle.com": {
+    "dr": 77,
+    "checkedAt": "2026-12-23"
+  },
+  "viestories.com": {
+    "dr": 54,
+    "checkedAt": "2026-12-23"
+  },
+  "vijaykarnataka.com": {
+    "dr": 63,
+    "checkedAt": "2026-12-23"
+  },
+  "womansera.com": {
+    "dr": 41,
+    "checkedAt": "2026-12-23"
+  },
+  "finance.yahoo.com": {
+    "dr": 94,
+    "checkedAt": "2026-12-23"
+  },
+  "yourstory.com": {
+    "dr": 86,
+    "checkedAt": "2026-12-23"
+  },
+  "zeebangla.zee5.com": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "zeenews.india.com/gujarati": {
+    "dr": 83,
+    "checkedAt": "2026-12-23"
+  },
+  "zee5.com/live-tv/zee-kannada-hd/0-9-zeekannada": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "zeenews.india.com/malayalam": {
+    "dr": 83,
+    "checkedAt": "2026-12-23"
+  },
+  "zeemarathi.zee5.com": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "zeenews.india.com": {
+    "dr": 83,
+    "checkedAt": "2026-12-23"
+  },
+  "zeenews.india.com/hindi/zeeodisha": {
+    "dr": 83,
+    "checkedAt": "2026-12-23"
+  },
+  "zeetamil.zee5.com": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "zeenews.india.com/tags/telugu.html": {
+    "dr": 83,
+    "checkedAt": "2026-12-23"
+  },
+  "zeebiz.com": {
+    "dr": 76,
+    "checkedAt": "2026-12-23"
+  },
+  "zoomtventertainment.com": {
+    "dr": 56,
+    "checkedAt": "2026-12-23"
+  },
+  "nexnews.org": {
+    "dr": 28,
+    "checkedAt": "2026-12-23"
+  },
+  "newsmobile.in": {
+    "dr": 55,
+    "checkedAt": "2026-12-23"
+  },
+  "etedge-insights.com": {
+    "dr": 72,
+    "checkedAt": "2026-12-23"
+  },
+  "assamtribune.com": {
+    "dr": 68,
+    "checkedAt": "2026-12-23"
+  },
+  "bhaskarhindi.com": {
+    "dr": 64,
+    "checkedAt": "2026-12-23"
+  },
+  "bhaskarlive.in": {
+    "dr": 49,
+    "checkedAt": "2026-12-23"
+  },
+  "boroktimes.com": {
+    "dr": 51,
+    "checkedAt": "2026-12-23"
+  },
+  "business-tweet.com": {
+    "dr": 15,
+    "checkedAt": "2026-12-23"
+  },
+  "caclubindia.com": {
+    "dr": 67,
+    "checkedAt": "2026-12-23"
+  },
+  "ciotechoutlook.com": {
+    "dr": 62,
+    "checkedAt": "2026-12-23"
+  },
+  "deccanchronicle.com": {
+    "dr": 81,
+    "checkedAt": "2026-12-23"
+  },
+  "dekhnews.com": {
+    "dr": 35,
+    "checkedAt": "2026-12-23"
+  },
+  "greaterkashmir.com": {
+    "dr": 71,
+    "checkedAt": "2026-12-23"
+  },
+  "hackernoon.com": {
+    "dr": 88,
+    "checkedAt": "2026-12-23"
+  },
+  "hokanews.com": {
+    "dr": 41,
+    "checkedAt": "2026-12-23"
+  },
+  "indiablooms.com": {
+    "dr": 64,
+    "checkedAt": "2026-12-23"
+  },
+  "khaleejtimes.com": {
+    "dr": 85,
+    "checkedAt": "2026-12-23"
+  },
+  "kolkata24x7.in": {
+    "dr": 39,
+    "checkedAt": "2026-12-23"
+  },
+  "english.newstrack.com": {
+    "dr": 51,
+    "checkedAt": "2026-12-23"
+  },
+  "orissapost.com": {
+    "dr": 66,
+    "checkedAt": "2026-12-23"
+  },
+  "ptinews.com": {
+    "dr": 78,
+    "checkedAt": "2026-12-23"
+  },
+  "punjabkesari.com": {
+    "dr": 65,
+    "checkedAt": "2026-12-23"
+  },
+  "rvcj.com": {
+    "dr": 35,
+    "checkedAt": "2026-12-23"
+  },
+  "taxguru.in": {
+    "dr": 77,
+    "checkedAt": "2026-12-23"
+  },
+  "taxscan.in": {
+    "dr": 57,
+    "checkedAt": "2026-12-23"
+  },
+  "techidroid.com": {
+    "dr": 3.6,
+    "checkedAt": "2026-12-23"
+  },
+  "techstory.in": {
+    "dr": 72,
+    "checkedAt": "2026-12-23"
+  },
+  "tellychakkar.com": {
+    "dr": 56,
+    "checkedAt": "2026-12-23"
+  },
+  "theindustryoutlook.com": {
+    "dr": 69,
+    "checkedAt": "2026-12-23"
+  },
+  "thelivenagpur.com": {
+    "dr": 49,
+    "checkedAt": "2026-12-23"
+  },
+  "thenewsminute.com": {
+    "dr": 78,
+    "checkedAt": "2026-12-23"
+  },
+  "thetechoutlook.com": {
+    "dr": 63,
+    "checkedAt": "2026-12-23"
+  },
+  "truescoopnews.com": {
+    "dr": 39,
+    "checkedAt": "2026-12-23"
   }
 };
