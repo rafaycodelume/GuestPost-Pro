@@ -8,8 +8,20 @@ const ratings = { ...DOMAIN_RATINGS };
 const targets = [...new Set(PUBLISHER_CATALOG
   .filter(site => !(Number(site.dr) > 0) && !ratings[site.domain.toLowerCase()])
   .map(site => site.domain.toLowerCase()))];
+function validTarget(value) {
+  if (/\s/.test(value)) return false;
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    return url.hostname.includes(".") && url.hostname.split(".").every(
+      label => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
+    );
+  } catch {
+    return false;
+  }
+}
 if (process.argv.includes("--dry-run")) {
-  console.log(`${targets.length} domains need an Ahrefs rating.`);
+  console.log(`${targets.length} entries need an Ahrefs rating.`);
+  console.log("Invalid targets:", targets.filter(target => !validTarget(target)).join(", ") || "none");
   process.exit(0);
 }
 const key = process.env.AHREFS_API_KEY;
@@ -24,7 +36,14 @@ async function save() {
   await rename(output + ".tmp", output);
 }
 let completed = 0;
+const skipped = [];
+let consecutiveBadRequests = 0;
 for (const domain of targets) {
+  if (!validTarget(domain)) {
+    skipped.push(domain);
+    console.error(`Skipped invalid domain: ${domain}`);
+    continue;
+  }
   try {
     const url = new URL("https://api.ahrefs.com/v3/public/domain-rating-free");
     url.searchParams.set("target", domain);
@@ -32,6 +51,19 @@ for (const domain of targets) {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
       signal: AbortSignal.timeout(15000)
     });
+    if (response.status === 400) {
+      skipped.push(domain);
+      consecutiveBadRequests++;
+      console.error(`Skipped ${domain}: Ahrefs rejected the target (HTTP 400).`);
+      if (consecutiveBadRequests >= 3) {
+        console.error("Stopped after three consecutive HTTP 400 responses. Check the API response requirements.");
+        process.exitCode = 1;
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      continue;
+    }
+    consecutiveBadRequests = 0;
     if (!response.ok) {
       console.error(`Stopped at ${domain}: Ahrefs returned HTTP ${response.status}.`);
       process.exitCode = 1;
@@ -54,3 +86,4 @@ for (const domain of targets) {
   await new Promise(resolve => setTimeout(resolve, 1500));
 }
 console.log(`Saved ${completed} Ahrefs ratings. Run again to continue remaining domains.`);
+if (skipped.length) console.log("Skipped entries:", skipped.join(", "));
