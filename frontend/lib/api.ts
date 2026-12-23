@@ -77,6 +77,12 @@ export type Site = {
   traffic: number;
   trafficSource?: string;
   trafficPeriod?: string;
+  trafficProvider?: string;
+  audienceCountry?: string;
+  audiencePeriod?: string;
+  audienceSource?: string;
+  audienceProvider?: string;
+  audienceScope?: string;
   turnaround: string;
   linkType?: 'DoFollow' | 'No-Follow';
   price: number;

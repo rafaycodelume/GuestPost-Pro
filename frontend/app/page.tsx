@@ -10,6 +10,7 @@ import BrandWordmark from './_components/BrandWordmark';
 import MetricBrand from './_components/MetricBrand';
 import DrMetric from './_components/DrMetric';
 import TrafficMetric from './_components/TrafficMetric';
+import AudienceMetric from './_components/AudienceMetric';
 import { MarketplaceHeader, MarketplaceFooter, OrderCapsule } from './_components/MarketplaceChrome';
 import { topicGuides } from '@/lib/topic-guides';
 import { SHOW_PUBLISHER_SITES } from '@/lib/catalog-visibility';
@@ -225,6 +226,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All Categories');
   const [country, setCountry] = useState('Any Country');
+  const [audienceCountry, setAudienceCountry] = useState('Any audience');
   const [authority, setAuthority] = useState('Any DA/DR');
   const [traffic, setTraffic] = useState('Any Traffic');
   const [price, setPrice] = useState('Any Price');
@@ -525,6 +527,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
       if (q && !s.domain.toLowerCase().includes(q)) return false;
       if (category !== 'All Categories' && !(s.categories ?? [s.category]).includes(category)) return false;
       if (country !== 'Any Country' && s.country !== country) return false;
+      if (audienceCountry === 'Unknown audience' && s.audienceCountry) return false;
+      if (audienceCountry !== 'Any audience' && audienceCountry !== 'Unknown audience' && s.audienceCountry !== audienceCountry) return false;
       if (s.da < authorityMin || s.dr < authorityMin) return false;
       if (s.traffic < trafficMin) return false;
       if (s.price < priceMin || s.price >= priceMax) return false;
@@ -545,10 +549,11 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     if (sort === 'Highest Traffic') sorted.sort((a, b) => (sortDir === 'asc' ? a.traffic - b.traffic : b.traffic - a.traffic));
     if (sort === 'Featured') sorted.sort((a, b) => a.featured - b.featured);
     return sorted;
-  }, [sites, search, category, country, authority, traffic, price, tat, sort, sortDir, quick]);
+  }, [sites, search, category, country, audienceCountry, authority, traffic, price, tat, sort, sortDir, quick]);
 
   const shown = filtered.slice(0, visible);
   const availableCountries = useMemo(() => [...new Set(sites.map((site) => site.country).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b)), [sites]);
+  const audienceCountries = useMemo(() => [...new Set(sites.map((site) => site.audienceCountry).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b)), [sites]);
   const packageCountries = useMemo(() => [...new Set(['Global', ...availableCountries])].sort((a, b) => {
     if (a === 'Global') return -1;
     if (b === 'Global') return 1;
@@ -668,7 +673,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   const orderDraftLocked = Boolean(activeOrderId && !paidReceipt);
 
   function resetFilters() {
-    setSearch(''); setCategory('All Categories'); setCountry('Any Country'); setAuthority('Any DA/DR');
+    setSearch(''); setCategory('All Categories'); setCountry('Any Country'); setAudienceCountry('Any audience'); setAuthority('Any DA/DR');
     setTraffic('Any Traffic'); setPrice('Any Price'); setTat('Any Time'); setSort('Featured'); setSortDir('desc'); setVisible(12); setQuick([]); setBulkResult(null);
   }
   function applyFilter(fn: () => void) { fn(); setVisible(12); }
@@ -700,6 +705,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
   if (search.trim()) activePills.push({ id: 'search', label: `“${search.trim()}”`, clear: () => setSearch('') });
   if (category !== 'All Categories') activePills.push({ id: 'cat', label: category, clear: () => setCategory('All Categories') });
   if (country !== 'Any Country') activePills.push({ id: 'country', label: country, clear: () => setCountry('Any Country') });
+  if (audienceCountry !== 'Any audience') activePills.push({ id: 'audience', label: `Audience: ${audienceCountry}`, clear: () => setAudienceCountry('Any audience') });
   if (authority !== 'Any DA/DR') activePills.push({ id: 'authority', label: `DA & DR ${authority}`, clear: () => setAuthority('Any DA/DR') });
   if (traffic !== 'Any Traffic') activePills.push({ id: 'traffic', label: `Traffic ${traffic}`, clear: () => setTraffic('Any Traffic') });
   if (price !== 'Any Price') activePills.push({ id: 'price', label: price, clear: () => setPrice('Any Price') });
@@ -1054,6 +1060,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
           </div>
           <div><label className={labelClass} htmlFor={`${prefix}-category`}>Category</label><select id={`${prefix}-category`} value={category} onChange={(e) => applyFilter(() => setCategory(e.target.value))} className={selectClass}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-country`}>Country</label><select id={`${prefix}-country`} value={country} onChange={(e) => applyFilter(() => { setCountry(e.target.value); setQuick((current) => current.filter((id) => id !== 'global')); })} className={selectClass}><option value="Any Country">Any Country</option><option value="Global">Global</option>{availableCountries.filter((value) => value !== 'Global' && value !== 'Any Country').map((value) => <option key={value} value={value}>{countryFlag(sites.find((site) => site.country === value)?.countryCode)} {value}</option>)}</select></div>
+          <div><label className={labelClass} htmlFor={`${prefix}-audience`}>Top audience country</label><select id={`${prefix}-audience`} value={audienceCountry} onChange={(e) => applyFilter(() => setAudienceCountry(e.target.value))} className={selectClass}>{['Any audience', ...audienceCountries, 'Unknown audience'].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-authority`}>Minimum DA & DR</label><select id={`${prefix}-authority`} value={authority} onChange={(e) => applyFilter(() => setAuthority(e.target.value))} className={selectClass}>{['Any DA/DR', ...Array.from({ length: 9 }, (_, index) => `${(index + 1) * 10}+`)].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-traffic`}>Monthly traffic</label><select id={`${prefix}-traffic`} value={traffic} onChange={(e) => applyFilter(() => setTraffic(e.target.value))} className={selectClass}>{Object.keys(CATALOG_TRAFFIC_FILTERS).map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label className={labelClass} htmlFor={`${prefix}-price`}>Price</label><select id={`${prefix}-price`} value={price} onChange={(e) => applyFilter(() => setPrice(e.target.value))} className={selectClass}>{Object.keys(CATALOG_PRICE_FILTERS).map((v) => <option key={v}>{v}</option>)}</select></div>
@@ -1513,6 +1520,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                   Saved {bulkResult.saved} · Remaining {bulkResult.remaining}{bulkResult.error ? ` · ${bulkResult.error}` : ''}{bulkResult.reloadError ? ` · Reload: ${bulkResult.reloadError}` : ''}
                 </p>
               )}
+              {sites.some(site => site.drVerified) && <p className="mt-4 text-xs text-[#59624D]">DR source: <a href="https://ahrefs.com/" target="_blank" rel="noreferrer" className="underline">Domain Rating by Ahrefs</a></p>}
               <div id="site-listings" className="h-px scroll-mt-[140px]" aria-hidden="true" />
               {filtered.length === 0 && catalogLoading ? (
                 <div role="status" className="mt-6 rounded-2xl border border-[#E7E8D9] bg-white px-6 py-14 text-center text-sm text-[#59624D]">Loading marketplace sites…</div>
@@ -1535,7 +1543,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                           <th className="px-4 py-3 font-medium">Country</th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="da" label="DA" /></th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="dr" label="DR" /></th>
-                          <th className="px-4 py-3 font-medium"><SortHeader column="traffic" label="Organic Traffic" /></th>
+                          <th className="px-4 py-3 font-medium"><SortHeader column="traffic" label="Monthly visits" /></th>
                           <th className="px-4 py-3 font-medium">Turnaround</th>
                           <th className="px-4 py-3 font-medium">Link type</th>
                           <th className="px-4 py-3 font-medium"><SortHeader column="price" label="Price" /></th>
@@ -1550,7 +1558,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                               <td className="px-2 py-[18px]"><input type="checkbox" checked={added} onClick={(event) => event.stopPropagation()} onChange={() => toggleSite(site)} className="h-4 w-4 cursor-pointer accent-[#4F7D32]" aria-label={`Select ${site.domain}`} /></td>
                               <td className="px-2 py-[18px]"><div className="flex items-center gap-3"><div className="min-w-0"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-[190px] cursor-pointer truncate whitespace-nowrap rounded-sm text-left text-[15px] font-medium text-[#26351F] underline decoration-transparent underline-offset-4 transition duration-200 ease-out hover:decoration-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category}</p></div></div></td>
                               <td className="px-4 py-[18px] text-[14px] text-[#59624D]">{category !== 'All Categories' ? category : site.category}</td>
-                              <td className="px-4 py-[18px] text-[14px] text-[#59624D]"><span className="mr-2" aria-hidden="true">{countryFlag(site.countryCode)}</span>{site.country || 'Not listed'}</td>
+                              <td className="px-4 py-[18px] text-[14px] text-[#59624D]"><span className="mr-2" aria-hidden="true">{countryFlag(site.countryCode)}</span>{site.country || 'Not listed'}<AudienceMetric site={site} /></td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><MetricBrand name="moz" />{site.da}</span></td>
                               <td className="px-4 py-[18px]"><span className="inline-flex items-center gap-2 text-[14px] font-medium text-[#26351F] tabular-nums"><DrMetric site={site} /></span></td>
                               <td className="px-4 py-[18px] text-[14px] font-medium text-[#26351F] tabular-nums"><TrafficMetric site={site} formatted={formatTraffic(site.traffic)} /></td>
@@ -1569,7 +1577,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
                       return (
                         <article key={site.domain} role="checkbox" aria-checked={selectedIds.has(site.domain)} aria-label={`Select ${site.domain}`} tabIndex={0} onClick={() => toggleSite(site)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggleSite(site); } }} className={`cursor-pointer rounded-2xl border p-4 transition duration-200 ease-out hover:border-[#A9C296] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] ${selectedIds.has(site.domain) ? 'border-[#4F7D32] bg-[#F4F8F0]' : 'border-[#E7E8D9] bg-white'}`}>
                           <div className="flex items-start gap-3">
-                            <div className="min-w-0 flex-1"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-full cursor-pointer truncate whitespace-nowrap text-left text-[15px] font-medium text-[#26351F]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'}</p></div>
+                            <div className="min-w-0 flex-1"><button onClick={(event) => { event.stopPropagation(); openDetail(site); }} title={site.domain} className="block max-w-full cursor-pointer truncate whitespace-nowrap text-left text-[15px] font-medium text-[#26351F]">{site.domain}</button><p className="mt-0.5 text-xs text-[#6D775F]">{site.category} • {countryFlag(site.countryCode)} {site.country || 'Country not listed'}</p><AudienceMetric site={site} /></div>
                             <span className="shrink-0 text-[15px] font-semibold text-[#26351F] tabular-nums">${site.price}</span>
                           </div>
                           <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F3F3E8] pt-3 text-center">
@@ -1752,7 +1760,8 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
             <div className="flex min-h-full w-full max-w-md flex-col border-l border-[#E7E8D9] bg-white shadow-[0_8px_30px_rgba(38,53,31,0.06)]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${detailSite.domain} details`}>
               <div className="flex items-start justify-between border-b border-[#E7E8D9] px-5 py-4"><div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{(detailSite.categories ?? [detailSite.category]).join(' · ')}</p><h2 title={detailSite.domain} className="mt-2 max-w-full truncate whitespace-nowrap text-lg font-semibold text-[#26351F]">{detailSite.domain}</h2></div><button onClick={closeDetail} className="cursor-pointer rounded-full border border-[#E7E8D9] bg-white p-2 text-[#26351F] transition duration-200 ease-out hover:border-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32]" aria-label="Close details"><X size={16} /></button></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', detailSite.drEstimated ? String(detailSite.dr) + ' (est. from DA)' : (detailSite.dr || detailSite.drVerified) ? String(detailSite.dr) : 'Not available'], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Monthly traffic', detailSite.traffic ? `${formatTraffic(detailSite.traffic)}/mo${detailSite.trafficPeriod ? ' · Semrush, ' + detailSite.trafficPeriod : ''}` : 'Not available'], ['Turnaround', detailSite.turnaround], ['Link type', detailSite.linkType ?? 'Not listed'], ['Category', detailSite.category], ['Price', `$${detailSite.price} USD`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{(k === 'DA' || (k === 'DR' && !detailSite.drEstimated && Boolean(detailSite.dr)) ) && <MetricBrand name={k === 'DA' ? 'moz' : 'ahrefs'} />} {k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
+                <dl className="grid grid-cols-2 gap-3">{[['DA', String(detailSite.da)], ['DR', detailSite.drEstimated ? String(detailSite.dr) + ' (est. from DA)' : (detailSite.dr || detailSite.drVerified) ? String(detailSite.dr) : 'Not available'], ['Country', `${countryFlag(detailSite.countryCode)} ${detailSite.country || 'Not listed'}`], ['Top audience', detailSite.audienceCountry || 'Not available'], ['Monthly traffic', detailSite.traffic ? `${formatTraffic(detailSite.traffic)}/mo${detailSite.trafficPeriod ? ' · ' + (detailSite.trafficProvider ?? 'Semrush') + ', ' + detailSite.trafficPeriod : ''}` : 'Not available'], ['Turnaround', detailSite.turnaround], ['Link type', detailSite.linkType ?? 'Not listed'], ['Category', detailSite.category], ['Price', `$${detailSite.price} USD`]].map(([k, v]) => (<div key={k} className="rounded-2xl border border-[#E7E8D9] px-4 py-3"><dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D775F]">{(k === 'DA' || (k === 'DR' && !detailSite.drEstimated && Boolean(detailSite.dr)) ) && <MetricBrand name={k === 'DA' ? 'moz' : 'ahrefs'} />} {k}</dt><dd className="mt-1 text-[15px] font-medium text-[#26351F] tabular-nums [overflow-wrap:anywhere]">{v}</dd></div>))}</dl>
+                {detailSite.drVerified && <p className="text-xs text-[#59624D]"><a href="https://ahrefs.com/" target="_blank" rel="noreferrer" className="underline">Domain Rating by Ahrefs</a></p>}
               </div>
               <div className="border-t border-[#E7E8D9] px-5 py-4"><AddButton site={detailSite} full /><button onClick={closeDetail} className={`${secondaryBtn} mt-2 w-full`}>Continue browsing</button></div>
             </div>
