@@ -73,6 +73,8 @@ export type Site = {
   dr: number;
   drEstimated?: boolean;
   traffic: number;
+  trafficSource?: string;
+  trafficPeriod?: string;
   turnaround: string;
   linkType?: 'DoFollow' | 'No-Follow';
   price: number;
