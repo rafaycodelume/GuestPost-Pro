@@ -72,6 +72,8 @@ export type Site = {
   da: number;
   dr: number;
   drEstimated?: boolean;
+  drVerified?: boolean;
+  drCheckedAt?: string;
   traffic: number;
   trafficSource?: string;
   trafficPeriod?: string;
