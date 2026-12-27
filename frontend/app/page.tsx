@@ -1090,7 +1090,7 @@ const [packageTrafficTier, setPackageTrafficTier] = useState('100 to 1K');
     const active = activeColumn === column;
     const asc = column === 'price' ? sort === 'Price Low to High' : sortDir === 'asc';
     return (
-      <button onClick={() => handleSort(column)} className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium uppercase tracking-[0.08em] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 rounded-sm ${active ? 'text-[#26351F]' : 'text-[#6D775F]'}`} aria-label={`Sort by ${label} ${active ? (asc ? 'ascending' : 'descending') : ''}`}>
+      <button onClick={() => handleSort(column)} className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.08em] transition duration-200 ease-out hover:text-[#26351F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7D32] focus-visible:ring-offset-2 rounded-sm ${active ? 'text-[#26351F]' : 'text-[#6D775F]'}`} aria-label={`Sort by ${label} ${active ? (asc ? 'ascending' : 'descending') : ''}`}>
         {column !== 'price' && <MetricBrand name={column === 'da' ? 'moz' : 'ahrefs'} />}
         {label}
         {active ? (asc ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-60" />}
