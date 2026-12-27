@@ -1,123 +1,140 @@
-// Ahrefs Batch Analysis export, 26 December 2026. Organic traffic is estimated.
+// Ahrefs batch metrics with user-supplied spreadsheet traffic updates.
 export const AHREFS_BATCH_METRICS = {
   "patch.com": {
     "dr": 90,
-    "traffic": 516281,
+    "traffic": 519111,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cultr.com": {
     "dr": 56,
-    "traffic": 828,
+    "traffic": 611,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ibtimes.sg": {
     "dr": 73,
-    "traffic": 701,
+    "traffic": 691,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fashionweekdaily.com": {
     "dr": 74,
-    "traffic": 5762,
+    "traffic": 6441,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "republicaneagle.com": {
     "dr": 71,
-    "traffic": 4473,
+    "traffic": 4463,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sarasotamagazine.com": {
     "dr": 74,
-    "traffic": 16955,
+    "traffic": 16776,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "digitaljournal.com": {
     "dr": 85,
-    "traffic": 3052,
+    "traffic": 3116,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ibtimes.co.in": {
     "dr": 75,
-    "traffic": 75163,
+    "traffic": 294713,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "distractify.com": {
     "dr": 76,
-    "traffic": 54762,
+    "traffic": 55226,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "marketrealist.com": {
     "dr": 75,
-    "traffic": 17380,
+    "traffic": 18887,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "agdaily.com": {
     "dr": 71,
-    "traffic": 21366,
+    "traffic": 21428,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "alloutdoor.com": {
     "dr": 55,
-    "traffic": 3677,
+    "traffic": 3669,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "alloaadvertiser.com": {
     "dr": 54,
-    "traffic": 6091,
+    "traffic": 6083,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "andoveradvertiser.co.uk": {
     "dr": 57,
-    "traffic": 10199,
+    "traffic": 7523,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ardrossanherald.com": {
     "dr": 54,
-    "traffic": 10652,
+    "traffic": 10640,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ayradvertiser.com": {
     "dr": 46,
-    "traffic": 12126,
+    "traffic": 12101,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "barkinganddagenhampost.co.uk": {
     "dr": 54,
-    "traffic": 3108,
+    "traffic": 3001,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "barrheadnews.com": {
     "dr": 41,
@@ -128,227 +145,259 @@ export const AHREFS_BATCH_METRICS = {
   },
   "barryanddistrictnews.co.uk": {
     "dr": 56,
-    "traffic": 4718,
+    "traffic": 3882,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "becclesandbungayjournal.co.uk": {
     "dr": 45,
-    "traffic": 3081,
+    "traffic": 2316,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bicesteradvertiser.net": {
     "dr": 39,
-    "traffic": 4256,
+    "traffic": 3975,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bordertelegraph.com": {
     "dr": 53,
-    "traffic": 3881,
+    "traffic": 4001,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "borehamwoodtimes.co.uk": {
     "dr": 50,
-    "traffic": 1816,
+    "traffic": 1609,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bracknellnews.co.uk": {
     "dr": 59,
-    "traffic": 9734,
+    "traffic": 9471,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "braintreeandwithamtimes.co.uk": {
     "dr": 53,
-    "traffic": 8363,
+    "traffic": 5730,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kilburntimes.co.uk": {
     "dr": 57,
-    "traffic": 12091,
+    "traffic": 11943,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bridgwatermercury.co.uk": {
     "dr": 51,
-    "traffic": 8362,
+    "traffic": 8254,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bromsgroveadvertiser.co.uk": {
     "dr": 63,
-    "traffic": 2445,
+    "traffic": 2376,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cambstimes.co.uk": {
     "dr": 50,
-    "traffic": 3721,
+    "traffic": 3389,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "centralfifetimes.com": {
     "dr": 44,
-    "traffic": 4947,
+    "traffic": 4772,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chardandilminsternews.co.uk": {
     "dr": 47,
-    "traffic": 7300,
+    "traffic": 7323,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "clactonandfrintongazette.co.uk": {
     "dr": 55,
-    "traffic": 4635,
+    "traffic": 4660,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "clydebankpost.co.uk": {
     "dr": 54,
-    "traffic": 7933,
+    "traffic": 5792,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cotswoldjournal.co.uk": {
     "dr": 45,
-    "traffic": 3582,
+    "traffic": 3304,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cravenherald.co.uk": {
     "dr": 57,
-    "traffic": 9786,
+    "traffic": 8316,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cumnockchronicle.com": {
     "dr": 43,
-    "traffic": 2652,
+    "traffic": 2819,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "darlingtonandstocktontimes.co.uk": {
     "dr": 58,
-    "traffic": 4078,
+    "traffic": 4035,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "denbighshirefreepress.co.uk": {
     "dr": 52,
-    "traffic": 4901,
+    "traffic": 5327,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "derehamtimes.co.uk": {
     "dr": 40,
-    "traffic": 1770,
+    "traffic": 1751,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dirtbikes.com": {
     "dr": 25,
-    "traffic": 584,
+    "traffic": 575,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dudleynews.co.uk": {
     "dr": 52,
-    "traffic": 11339,
+    "traffic": 11313,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "elystandard.co.uk": {
     "dr": 56,
-    "traffic": 4668,
+    "traffic": 9013,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "enfieldindependent.co.uk": {
     "dr": 57,
-    "traffic": 3435,
+    "traffic": 4438,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eppingforestguardian.co.uk": {
     "dr": 47,
-    "traffic": 1062,
+    "traffic": 1056,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eveshamjournal.co.uk": {
     "dr": 55,
-    "traffic": 13227,
+    "traffic": 12370,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "exmouthjournal.co.uk": {
     "dr": 59,
-    "traffic": 9034,
+    "traffic": 9046,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fakenhamtimes.co.uk": {
     "dr": 37,
-    "traffic": 849,
+    "traffic": 866,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "financefeeds.com": {
     "dr": 76,
-    "traffic": 831483,
+    "traffic": 613219,
     "organicCountry": "Italy",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "freepressseries.co.uk": {
     "dr": 41,
-    "traffic": 14971,
+    "traffic": 14832,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gazetteseries.co.uk": {
     "dr": 55,
-    "traffic": 5932,
+    "traffic": 5873,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "geekextreme.com": {
     "dr": 43,
@@ -359,269 +408,307 @@ export const AHREFS_BATCH_METRICS = {
   },
   "gritdaily.com": {
     "dr": 76,
-    "traffic": 1041,
+    "traffic": 965,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "guardian-series.co.uk": {
     "dr": 65,
-    "traffic": 112625,
+    "traffic": 113443,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hackneygazette.co.uk": {
     "dr": 65,
-    "traffic": 8462,
+    "traffic": 8966,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "halesowennews.co.uk": {
     "dr": 46,
-    "traffic": 4485,
+    "traffic": 4468,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "halsteadgazette.co.uk": {
     "dr": 44,
-    "traffic": 4470,
+    "traffic": 4468,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hamhigh.co.uk": {
     "dr": 71,
-    "traffic": 8562,
+    "traffic": 10147,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "harrowtimes.co.uk": {
     "dr": 55,
-    "traffic": 7280,
+    "traffic": 6336,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "harwichandmanningtreestandard.co.uk": {
     "dr": 54,
-    "traffic": 1917,
+    "traffic": 1979,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "helensburghadvertiser.co.uk": {
     "dr": 47,
-    "traffic": 4235,
+    "traffic": 8676,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hertsad.co.uk": {
     "dr": 62,
-    "traffic": 28523,
+    "traffic": 13319,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hexham-courant.co.uk": {
     "dr": 61,
-    "traffic": 5109,
+    "traffic": 5135,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "huntspost.co.uk": {
     "dr": 63,
-    "traffic": 8759,
+    "traffic": 9310,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ilfordrecorder.co.uk": {
     "dr": 62,
-    "traffic": 5908,
+    "traffic": 6696,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ilkleygazette.co.uk": {
     "dr": 56,
-    "traffic": 4009,
+    "traffic": 4655,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "irvinetimes.com": {
     "dr": 45,
-    "traffic": 578701,
+    "traffic": 12573,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "islingtongazette.co.uk": {
     "dr": 63,
-    "traffic": 7731,
+    "traffic": 7502,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "keighleynews.co.uk": {
     "dr": 54,
-    "traffic": 8253,
+    "traffic": 8207,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "knutsfordguardian.co.uk": {
     "dr": 54,
-    "traffic": 3925,
+    "traffic": 3447,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "largsandmillportnews.com": {
     "dr": 61,
-    "traffic": 3382,
+    "traffic": 3359,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ledburyreporter.co.uk": {
     "dr": 44,
-    "traffic": 1097,
+    "traffic": 1112,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "leighjournal.co.uk": {
     "dr": 52,
-    "traffic": 12309,
+    "traffic": 12330,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lowestoftjournal.co.uk": {
     "dr": 50,
-    "traffic": 9619,
+    "traffic": 9557,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ludlowadvertiser.co.uk": {
     "dr": 45,
-    "traffic": 1922,
+    "traffic": 1851,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "luxurylifestylemag.co.uk": {
     "dr": 71,
-    "traffic": 4035,
+    "traffic": 3710,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "maldonandburnhamstandard.co.uk": {
     "dr": 51,
-    "traffic": 3259,
+    "traffic": 3078,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "malverngazette.co.uk": {
     "dr": 55,
-    "traffic": 6248,
+    "traffic": 6234,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "messengernewspapers.co.uk": {
     "dr": 57,
-    "traffic": 3918,
+    "traffic": 3039,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newhamrecorder.co.uk": {
     "dr": 57,
-    "traffic": 8635,
+    "traffic": 8391,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northsomersettimes.co.uk": {
     "dr": 51,
-    "traffic": 1679,
+    "traffic": 1640,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northwalespioneer.co.uk": {
     "dr": 56,
-    "traffic": 6511,
+    "traffic": 7047,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "penarthtimes.co.uk": {
     "dr": 50,
-    "traffic": 1675,
+    "traffic": 1590,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "personalwatercraft.com": {
     "dr": 30,
-    "traffic": 616,
+    "traffic": 621,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "petguide.com": {
     "dr": 70,
-    "traffic": 4520,
+    "traffic": 4263,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "redditchadvertiser.co.uk": {
     "dr": 50,
-    "traffic": 4190,
+    "traffic": 4556,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rhyljournal.co.uk": {
     "dr": 56,
-    "traffic": 8106,
+    "traffic": 8822,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "richmondandtwickenhamtimes.co.uk": {
     "dr": 59,
-    "traffic": 2033,
+    "traffic": 1568,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "royston-crow.co.uk": {
     "dr": 43,
-    "traffic": 1089,
+    "traffic": 1127,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "saffronwaldenreporter.co.uk": {
     "dr": 41,
-    "traffic": 1308,
+    "traffic": 1694,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "selfemployed.com": {
     "dr": 74,
@@ -632,38 +719,43 @@ export const AHREFS_BATCH_METRICS = {
   },
   "sheenmagazine.com": {
     "dr": 70,
-    "traffic": 1159,
+    "traffic": 1148,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sidmouthherald.co.uk": {
     "dr": 56,
-    "traffic": 7738,
+    "traffic": 7205,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sloughobserver.co.uk": {
     "dr": 56,
-    "traffic": 6123,
+    "traffic": 5605,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "snowmobile.com": {
     "dr": 39,
-    "traffic": 3467,
+    "traffic": 3524,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "southwalesguardian.co.uk": {
     "dr": 52,
-    "traffic": 2141,
+    "traffic": 2178,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "alloaadvertiser.com/news/weekender": {
     "dr": 54,
@@ -674,59 +766,67 @@ export const AHREFS_BATCH_METRICS = {
   },
   "stourbridgenews.co.uk": {
     "dr": 53,
-    "traffic": 9964,
+    "traffic": 12629,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "stroudnewsandjournal.co.uk": {
     "dr": 61,
-    "traffic": 14543,
+    "traffic": 13766,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "surreycomet.co.uk": {
     "dr": 60,
-    "traffic": 3274,
+    "traffic": 3429,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "techround.co.uk": {
     "dr": 77,
-    "traffic": 4862,
+    "traffic": 4828,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theoldhamtimes.co.uk": {
     "dr": 58,
-    "traffic": 112702,
+    "traffic": 111442,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thewestonmercury.co.uk": {
     "dr": 63,
-    "traffic": 12271,
+    "traffic": 20013,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thisiswiltshire.co.uk": {
     "dr": 55,
-    "traffic": 1470,
+    "traffic": 1445,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thurrockgazette.co.uk": {
     "dr": 46,
-    "traffic": 11159,
+    "traffic": 9614,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tidbitsofexperience.com": {
     "dr": 44,
@@ -737,10 +837,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "timesandstar.co.uk": {
     "dr": 59,
-    "traffic": 13277,
+    "traffic": 14078,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timesmonaco.com": {
     "dr": 32,
@@ -751,122 +852,139 @@ export const AHREFS_BATCH_METRICS = {
   },
   "times-series.co.uk": {
     "dr": 61,
-    "traffic": 2494,
+    "traffic": 2502,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tivysideadvertiser.co.uk": {
     "dr": 50,
-    "traffic": 2788,
+    "traffic": 2791,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetottenhamindependent.co.uk": {
     "dr": 45,
-    "traffic": 840,
+    "traffic": 3382,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tractor.com": {
     "dr": 34,
-    "traffic": 3693,
+    "traffic": 3035,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wandsworthguardian.co.uk": {
     "dr": 59,
-    "traffic": 7366,
+    "traffic": 7800,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "whtimes.co.uk": {
     "dr": 62,
-    "traffic": 8979,
+    "traffic": 8945,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wharfedaleobserver.co.uk": {
     "dr": 51,
-    "traffic": 2833,
+    "traffic": 2814,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "whitchurchherald.co.uk": {
     "dr": 41,
-    "traffic": 6870,
+    "traffic": 8379,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "whitehavennews.co.uk": {
     "dr": 55,
-    "traffic": 3372,
+    "traffic": 3364,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wiltsglosstandard.co.uk": {
     "dr": 58,
-    "traffic": 12579,
+    "traffic": 11943,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wisbechstandard.co.uk": {
     "dr": 46,
-    "traffic": 3932,
+    "traffic": 3864,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "witneygazette.co.uk": {
     "dr": 41,
-    "traffic": 7047,
+    "traffic": 7043,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "off-road.com": {
     "dr": 60,
-    "traffic": 4610,
+    "traffic": 4583,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "outdoorhub.com": {
     "dr": 61,
-    "traffic": 13494,
+    "traffic": 13409,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rvguide.com": {
     "dr": 36,
-    "traffic": 914,
+    "traffic": 915,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sandiegoreader.com": {
     "dr": 76,
-    "traffic": 3206,
+    "traffic": 3097,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cryptonomist.ch": {
     "dr": 73,
-    "traffic": 60485,
+    "traffic": 58522,
     "organicCountry": "Italy",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dungogchronicle.com.au": {
     "dr": 37,
@@ -877,45 +995,51 @@ export const AHREFS_BATCH_METRICS = {
   },
   "earmilk.com": {
     "dr": 74,
-    "traffic": 220,
+    "traffic": 217,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "easternriverinachronicle.com.au": {
     "dr": 27,
-    "traffic": 1954,
+    "traffic": 828,
     "organicCountry": "Singapore",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "farmonline.com.au": {
     "dr": 68,
-    "traffic": 791,
+    "traffic": 746,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "franchisewire.com": {
     "dr": 70,
-    "traffic": 2475,
+    "traffic": 2348,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "frontpagedetectives.com": {
     "dr": 39,
-    "traffic": 654,
+    "traffic": 653,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greenmatters.com": {
     "dr": 77,
-    "traffic": 22016,
+    "traffic": 22011,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "happysprout.com": {
     "dr": 39,
@@ -926,66 +1050,75 @@ export const AHREFS_BATCH_METRICS = {
   },
   "hardenexpress.com.au": {
     "dr": 27,
-    "traffic": 23,
+    "traffic": 77,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hepburnadvocate.com.au": {
     "dr": 34,
-    "traffic": 1843,
+    "traffic": 1918,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "huntervalleynews.net.au": {
     "dr": 38,
-    "traffic": 5650,
+    "traffic": 5658,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "innereastreview.com.au": {
     "dr": 33,
-    "traffic": 1098,
+    "traffic": 1111,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "irrigator.com.au": {
     "dr": 34,
-    "traffic": 522,
+    "traffic": 520,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "juneesoutherncross.com.au": {
     "dr": 33,
-    "traffic": 610,
+    "traffic": 574,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kaltblut-magazine.com": {
     "dr": 74,
-    "traffic": 1076,
+    "traffic": 1064,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "morninghoney.com": {
     "dr": 48,
-    "traffic": 1689,
+    "traffic": 1621,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "narrominenewsonline.com.au": {
     "dr": 19,
-    "traffic": 68,
+    "traffic": 60,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newfolks.com": {
     "dr": 31,
@@ -996,38 +1129,43 @@ export const AHREFS_BATCH_METRICS = {
   },
   "newsblaze.com": {
     "dr": 68,
-    "traffic": 389,
+    "traffic": 437,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nynganobserver.com.au": {
     "dr": 27,
-    "traffic": 525,
+    "traffic": 280,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oberonreview.com.au": {
     "dr": 33,
-    "traffic": 124,
+    "traffic": 123,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pawtracks.com": {
     "dr": 51,
-    "traffic": 302,
+    "traffic": 303,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tenterfieldstar.com.au": {
     "dr": 37,
-    "traffic": 386,
+    "traffic": 387,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedailyblog.co.nz": {
     "dr": 53,
@@ -1038,150 +1176,171 @@ export const AHREFS_BATCH_METRICS = {
   },
   "queanbeyanage.com.au": {
     "dr": 33,
-    "traffic": 526,
+    "traffic": 522,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "therural.com.au": {
     "dr": 40,
-    "traffic": 1684,
+    "traffic": 1656,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "womensgolfjournal.com": {
     "dr": 32,
-    "traffic": 639,
+    "traffic": 615,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "broadwayworld.com": {
     "dr": 89,
-    "traffic": 716531,
+    "traffic": 749816,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "benzinga.com": {
     "dr": 87,
-    "traffic": 662574,
+    "traffic": 592068,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sfexaminer.com": {
     "dr": 80,
-    "traffic": 13957,
+    "traffic": 11233,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sfweekly.com": {
     "dr": 78,
-    "traffic": 2961,
+    "traffic": 2809,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timesofmalta.com": {
     "dr": 79,
-    "traffic": 287127,
+    "traffic": 285576,
     "organicCountry": "Malta",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tmcnet.com": {
     "dr": 81,
-    "traffic": 1982,
+    "traffic": 2058,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "areanews.com.au": {
     "dr": 45,
-    "traffic": 2037,
+    "traffic": 2059,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "basingstokegazette.co.uk": {
     "dr": 66,
-    "traffic": 14492,
+    "traffic": 14249,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bridportnews.co.uk": {
     "dr": 55,
-    "traffic": 7328,
+    "traffic": 9150,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "burytimes.co.uk": {
     "dr": 64,
-    "traffic": 21219,
+    "traffic": 21089,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chesterstandard.co.uk": {
     "dr": 61,
-    "traffic": 21894,
+    "traffic": 23408,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "countytimes.co.uk": {
     "dr": 60,
-    "traffic": 13195,
+    "traffic": 11433,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dunfermlinepress.com": {
     "dr": 57,
-    "traffic": 7870,
+    "traffic": 7840,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eastlothiancourier.com": {
     "dr": 62,
-    "traffic": 9776,
+    "traffic": 9607,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "edenmagnet.com.au": {
     "dr": 41,
-    "traffic": 337,
+    "traffic": 219,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fastcompany.co.za": {
     "dr": 53,
-    "traffic": 345,
+    "traffic": 379,
     "organicCountry": "South Africa",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fortbendstar.com": {
     "dr": 55,
-    "traffic": 254,
+    "traffic": 256,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gleninnesexaminer.com.au": {
     "dr": 33,
-    "traffic": 463,
+    "traffic": 540,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "goodfruitandvegetables.com.au": {
     "dr": 40,
@@ -1192,24 +1351,27 @@ export const AHREFS_BATCH_METRICS = {
   },
   "greatlakesadvocate.com.au": {
     "dr": 41,
-    "traffic": 270,
+    "traffic": 269,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greatyarmouthmercury.co.uk": {
     "dr": 54,
-    "traffic": 17459,
+    "traffic": 16990,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greenocktelegraph.co.uk": {
     "dr": 62,
-    "traffic": 19158,
+    "traffic": 18827,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "irvineweekly.com": {
     "dr": 43,
@@ -1220,10 +1382,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "kidderminstershuttle.co.uk": {
     "dr": 58,
-    "traffic": 5380,
+    "traffic": 5118,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "marinatimes.com": {
     "dr": 44,
@@ -1234,66 +1397,75 @@ export const AHREFS_BATCH_METRICS = {
   },
   "merimbulanewsweekly.com.au": {
     "dr": 36,
-    "traffic": 629,
+    "traffic": 630,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "muswellbrookchronicle.com.au": {
     "dr": 35,
-    "traffic": 597,
+    "traffic": 589,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "naroomanewsonline.com.au": {
     "dr": 43,
-    "traffic": 964,
+    "traffic": 962,
     "organicCountry": "Papua New Guinea",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northnorfolknews.co.uk": {
     "dr": 52,
-    "traffic": 3089,
+    "traffic": 3065,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northwichguardian.co.uk": {
     "dr": 59,
-    "traffic": 20684,
+    "traffic": 20543,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "salisburyjournal.co.uk": {
     "dr": 67,
-    "traffic": 16808,
+    "traffic": 16498,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "singletonargus.com.au": {
     "dr": 46,
-    "traffic": 1199,
+    "traffic": 1196,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "somersetcountygazette.co.uk": {
     "dr": 70,
-    "traffic": 23672,
+    "traffic": 24553,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thecomet.net": {
     "dr": 61,
-    "traffic": 15605,
+    "traffic": 13804,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thegreensheet.com": {
     "dr": 22,
@@ -1311,108 +1483,123 @@ export const AHREFS_BATCH_METRICS = {
   },
   "thesenior.com.au": {
     "dr": 65,
-    "traffic": 12559,
+    "traffic": 13335,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thewestmorlandgazette.co.uk": {
     "dr": 67,
-    "traffic": 16545,
+    "traffic": 16151,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ulladullatimes.com.au": {
     "dr": 37,
-    "traffic": 711,
+    "traffic": 705,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "watfordobserver.co.uk": {
     "dr": 69,
-    "traffic": 22156,
+    "traffic": 23854,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wellingtontimes.com.au": {
     "dr": 37,
-    "traffic": 289,
+    "traffic": 293,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wirralglobe.co.uk": {
     "dr": 65,
-    "traffic": 13513,
+    "traffic": 13030,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "yourlocalguardian.co.uk": {
     "dr": 68,
-    "traffic": 17809,
+    "traffic": 17004,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "africa.businessinsider.com": {
     "dr": 92,
-    "traffic": 50665,
+    "traffic": 46164,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bust.com": {
     "dr": 74,
-    "traffic": 10228,
+    "traffic": 11094,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "laweekly.com": {
     "dr": 84,
-    "traffic": 4446,
+    "traffic": 4112,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ocweekly.com": {
     "dr": 74,
-    "traffic": 4501,
+    "traffic": 4549,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "romfordrecorder.co.uk": {
     "dr": 59,
-    "traffic": 8981,
+    "traffic": 8624,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "villagevoice.com": {
     "dr": 82,
-    "traffic": 40766,
+    "traffic": 43313,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-32-20.csv"
+    "source": "batch_analysis_2026-12-26_14-32-20.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "saucemagazine.com": {
     "dr": 67,
-    "traffic": 6759,
+    "traffic": 6584,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ahwatukee.com": {
     "dr": 60,
-    "traffic": 1450,
+    "traffic": 1449,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "scottsdale.org/airpark": {
     "dr": 61,
@@ -1437,17 +1624,19 @@ export const AHREFS_BATCH_METRICS = {
   },
   "arvadapress.com": {
     "dr": 47,
-    "traffic": 189,
+    "traffic": 191,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bowiecountynow.com": {
     "dr": 14,
-    "traffic": 55,
+    "traffic": 57,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "breckenridgeamerican.com": {
     "dr": 14,
@@ -1458,10 +1647,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "thecamarilloacorn.com": {
     "dr": 50,
-    "traffic": 1082,
+    "traffic": 1055,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "castlerocknewspress.net": {
     "dr": 40,
@@ -1472,10 +1662,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "chandlernews.com": {
     "dr": 45,
-    "traffic": 1061,
+    "traffic": 1040,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coastalrealestateguide.com": {
     "dr": 23,
@@ -1486,10 +1677,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "coloradocommunitymedia.com": {
     "dr": 68,
-    "traffic": 1721,
+    "traffic": 1672,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "picketfencemedia.com/danapointtimes": {
     "dr": 63,
@@ -1521,10 +1713,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "eastvalleytribune.com": {
     "dr": 72,
-    "traffic": 4671,
+    "traffic": 4644,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tucsonlocalmedia.com/explorernews": {
     "dr": 56,
@@ -1535,24 +1728,27 @@ export const AHREFS_BATCH_METRICS = {
   },
   "eyeofdubai.ae": {
     "dr": 46,
-    "traffic": 726,
+    "traffic": 722,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eyeofriyadh.com": {
     "dr": 64,
-    "traffic": 38277,
+    "traffic": 37391,
     "organicCountry": "Saudi Arabia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fontanaheraldnews.com": {
     "dr": 54,
-    "traffic": 2633,
+    "traffic": 2649,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tucsonlocalmedia.com/foothillsnews": {
     "dr": 56,
@@ -1563,17 +1759,19 @@ export const AHREFS_BATCH_METRICS = {
   },
   "fbherald.com": {
     "dr": 47,
-    "traffic": 490,
+    "traffic": 458,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fredericksburgstandard.com": {
     "dr": 46,
-    "traffic": 424,
+    "traffic": 433,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "groesbeckjournal.com": {
     "dr": 14,
@@ -1584,10 +1782,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "insidetucsonbusiness.com": {
     "dr": 55,
-    "traffic": 105,
+    "traffic": 106,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jacksonconews.com": {
     "dr": 24,
@@ -1612,31 +1811,35 @@ export const AHREFS_BATCH_METRICS = {
   },
   "ladowntownnews.com": {
     "dr": 70,
-    "traffic": 1431,
+    "traffic": 1398,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lagunabeachindy.com": {
     "dr": 60,
-    "traffic": 729,
+    "traffic": 740,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "leoweekly.com": {
     "dr": 68,
-    "traffic": 2201,
+    "traffic": 2146,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "littletonindependent.net": {
     "dr": 51,
-    "traffic": 195,
+    "traffic": 181,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "londoninsider.co.uk": {
     "dr": 69,
@@ -1661,38 +1864,43 @@ export const AHREFS_BATCH_METRICS = {
   },
   "mpacorn.com": {
     "dr": 44,
-    "traffic": 551,
+    "traffic": 549,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tribnow.com": {
     "dr": 28,
-    "traffic": 145,
+    "traffic": 153,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newportbeachindy.com": {
     "dr": 58,
-    "traffic": 519,
+    "traffic": 863,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newportbeachmagazine.com": {
     "dr": 41,
-    "traffic": 156,
+    "traffic": 169,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsmirror.net": {
     "dr": 39,
-    "traffic": 600,
+    "traffic": 623,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "parkerchronicle.net": {
     "dr": 42,
@@ -1703,17 +1911,19 @@ export const AHREFS_BATCH_METRICS = {
   },
   "pasadenaweekly.com": {
     "dr": 66,
-    "traffic": 932,
+    "traffic": 1008,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "peoriatimes.com": {
     "dr": 46,
-    "traffic": 835,
+    "traffic": 892,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "phoenix.org/college_times": {
     "dr": 54,
@@ -1731,31 +1941,35 @@ export const AHREFS_BATCH_METRICS = {
   },
   "phoenix.org": {
     "dr": 54,
-    "traffic": 2771,
+    "traffic": 3184,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "queencreektribune.com": {
     "dr": 39,
-    "traffic": 750,
+    "traffic": 736,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "recordgazette.net": {
     "dr": 42,
-    "traffic": 2165,
+    "traffic": 2088,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "redlandscommunitynews.com": {
     "dr": 48,
-    "traffic": 658,
+    "traffic": 742,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "picketfencemedia.com/sanclementetimes": {
     "dr": 63,
@@ -1766,10 +1980,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "sanmarcosrecord.com": {
     "dr": 56,
-    "traffic": 1513,
+    "traffic": 1506,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chandlernews.com/santan": {
     "dr": 45,
@@ -1780,52 +1995,59 @@ export const AHREFS_BATCH_METRICS = {
   },
   "scottsdale.org": {
     "dr": 61,
-    "traffic": 2619,
+    "traffic": 2626,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "simivalleyacorn.com": {
     "dr": 52,
-    "traffic": 2227,
+    "traffic": 1032,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ssnewstelegram.com": {
     "dr": 28,
-    "traffic": 141,
+    "traffic": 154,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theacorn.com": {
     "dr": 63,
-    "traffic": 6687,
+    "traffic": 6799,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "alvinsun.net": {
     "dr": 27,
-    "traffic": 148,
+    "traffic": 80,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "argonautnews.com": {
     "dr": 66,
-    "traffic": 182,
+    "traffic": 196,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cameronherald.com": {
     "dr": 33,
-    "traffic": 61,
+    "traffic": 44,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "picketfencemedia.com/thecapistranodispatch": {
     "dr": 63,
@@ -1850,38 +2072,43 @@ export const AHREFS_BATCH_METRICS = {
   },
   "thefoothillsfocus.com": {
     "dr": 43,
-    "traffic": 505,
+    "traffic": 506,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "glendalestar.com": {
     "dr": 53,
-    "traffic": 726,
+    "traffic": 661,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "grahamleader.com": {
     "dr": 32,
-    "traffic": 456,
+    "traffic": 475,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lightandchampion.com": {
     "dr": 26,
-    "traffic": 9,
+    "traffic": 20,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "themesatribune.com": {
     "dr": 55,
-    "traffic": 993,
+    "traffic": 992,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tempenews.com": {
     "dr": 29,
@@ -1892,360 +2119,411 @@ export const AHREFS_BATCH_METRICS = {
   },
   "wimberleyview.com": {
     "dr": 33,
-    "traffic": 86,
+    "traffic": 80,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "toacorn.com": {
     "dr": 61,
-    "traffic": 2472,
+    "traffic": 2498,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tucsonweekly.com": {
     "dr": 72,
-    "traffic": 1127,
+    "traffic": 1098,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "vcreporter.com": {
     "dr": 65,
-    "traffic": 1375,
+    "traffic": 1400,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "westvalleyview.com": {
     "dr": 54,
-    "traffic": 2671,
+    "traffic": 2466,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "femalefirst.co.uk": {
     "dr": 72,
-    "traffic": 22016,
+    "traffic": 20258,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "houstonpress.com": {
     "dr": 78,
-    "traffic": 229531,
+    "traffic": 229958,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "usa.inquirer.net": {
     "dr": 85,
-    "traffic": 12580,
+    "traffic": 12875,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "metrotimes.com": {
     "dr": 77,
-    "traffic": 9494,
+    "traffic": 8920,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "okmagazine.com": {
     "dr": 76,
-    "traffic": 38462,
+    "traffic": 34866,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "radaronline.com": {
     "dr": 78,
-    "traffic": 65750,
+    "traffic": 68746,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ladygunn.com": {
     "dr": 67,
-    "traffic": 2737,
+    "traffic": 2936,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hautetime.com": {
     "dr": 51,
-    "traffic": 1944,
+    "traffic": 2408,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "aberdeennews.com": {
     "dr": 64,
-    "traffic": 2911,
+    "traffic": 2906,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "reporternews.com": {
     "dr": 70,
-    "traffic": 11482,
+    "traffic": 11081,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "democratherald.com": {
     "dr": 65,
-    "traffic": 3562,
+    "traffic": 3406,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "aledotimesrecord.com": {
     "dr": 31,
-    "traffic": 164,
+    "traffic": 169,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "amarillo.com": {
     "dr": 72,
-    "traffic": 3484,
+    "traffic": 3586,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "argusleader.com": {
     "dr": 75,
-    "traffic": 13632,
+    "traffic": 13384,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "times-gazette.com": {
     "dr": 51,
-    "traffic": 8170,
+    "traffic": 8217,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "onlineathens.com": {
     "dr": 74,
-    "traffic": 15260,
+    "traffic": 14801,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "barnstablepatriot.com": {
     "dr": 54,
-    "traffic": 580,
+    "traffic": 579,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "battlecreekenquirer.com": {
     "dr": 66,
-    "traffic": 2865,
+    "traffic": 2848,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timesonline.com": {
     "dr": 71,
-    "traffic": 19709,
+    "traffic": 19576,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "billboard.com.br": {
     "dr": 64,
-    "traffic": 76755,
+    "traffic": 93520,
     "organicCountry": "Brazil",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "blufftontoday.com": {
     "dr": 64,
-    "traffic": 1518,
+    "traffic": 1509,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldcourier.com": {
     "dr": 70,
-    "traffic": 3954,
+    "traffic": 4240,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bucyrustelegraphforum.com": {
     "dr": 53,
-    "traffic": 627,
+    "traffic": 595,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "burlingtoncountytimes.com": {
     "dr": 64,
-    "traffic": 8109,
+    "traffic": 9117,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "c-heads.com": {
     "dr": 65,
-    "traffic": 2633,
+    "traffic": 2641,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cantondailyledger.com": {
     "dr": 45,
-    "traffic": 1841,
+    "traffic": 1844,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "capecodtimes.com": {
     "dr": 77,
-    "traffic": 20545,
+    "traffic": 20712,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "trib.com": {
     "dr": 75,
-    "traffic": 2863,
+    "traffic": 2586,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "publicopiniononline.com": {
     "dr": 59,
-    "traffic": 3368,
+    "traffic": 6955,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cheboygannews.com": {
     "dr": 48,
-    "traffic": 1052,
+    "traffic": 1094,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chillicothegazette.com": {
     "dr": 63,
-    "traffic": 4418,
+    "traffic": 4357,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chippewa.com": {
     "dr": 62,
-    "traffic": 1688,
+    "traffic": 1417,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedailyreporter.com": {
     "dr": 53,
-    "traffic": 1004,
+    "traffic": 1023,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "columbiadailyherald.com": {
     "dr": 62,
-    "traffic": 1862,
+    "traffic": 1823,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "columbiatribune.com": {
     "dr": 75,
-    "traffic": 12831,
+    "traffic": 10380,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "columbusceo.com": {
     "dr": 62,
-    "traffic": 234,
+    "traffic": 413,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "columbusmonthly.com": {
     "dr": 71,
-    "traffic": 3409,
+    "traffic": 3407,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "the-leader.com": {
     "dr": 55,
-    "traffic": 9258,
+    "traffic": 9014,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coshoctontribune.com": {
     "dr": 57,
-    "traffic": 2999,
+    "traffic": 2970,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "courierpress.com": {
     "dr": 74,
-    "traffic": 24089,
+    "traffic": 23915,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "starexponent.com": {
     "dr": 58,
-    "traffic": 1011,
+    "traffic": 986,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyamerican.com": {
     "dr": 59,
-    "traffic": 8392,
+    "traffic": 8763,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailycomet.com": {
     "dr": 58,
-    "traffic": 2639,
+    "traffic": 2682,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mpnnow.com": {
     "dr": 60,
-    "traffic": 2677,
+    "traffic": 2646,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dnj.com": {
     "dr": 71,
-    "traffic": 3832,
+    "traffic": 3814,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyworld.com": {
     "dr": 53,
-    "traffic": 398,
+    "traffic": 394,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "godanriver.com": {
     "dr": 60,
@@ -2256,66 +2534,75 @@ export const AHREFS_BATCH_METRICS = {
   },
   "news-journalonline.com": {
     "dr": 76,
-    "traffic": 16690,
+    "traffic": 18355,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dothaneagle.com": {
     "dr": 69,
-    "traffic": 3485,
+    "traffic": 3484,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "echo-pilot.com": {
     "dr": 36,
-    "traffic": 220,
+    "traffic": 218,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "elkodaily.com": {
     "dr": 65,
-    "traffic": 5231,
+    "traffic": 4848,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ellwoodcityledger.com": {
     "dr": 55,
-    "traffic": 3060,
+    "traffic": 3066,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "examiner-enterprise.com": {
     "dr": 58,
-    "traffic": 1546,
+    "traffic": 1386,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "falmouthpacket.co.uk": {
     "dr": 65,
-    "traffic": 12683,
+    "traffic": 11983,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fdlreporter.com": {
     "dr": 61,
-    "traffic": 7628,
+    "traffic": 7657,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fosters.com": {
     "dr": 73,
-    "traffic": 5461,
+    "traffic": 5413,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thefranklinnewspost.com": {
     "dr": 39,
@@ -2326,353 +2613,403 @@ export const AHREFS_BATCH_METRICS = {
   },
   "journalstandard.com": {
     "dr": 55,
-    "traffic": 3949,
+    "traffic": 4034,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenews-messenger.com": {
     "dr": 61,
-    "traffic": 4548,
+    "traffic": 4541,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fremonttribune.com": {
     "dr": 57,
-    "traffic": 1887,
+    "traffic": 1856,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "galesburg.com": {
     "dr": 61,
-    "traffic": 4683,
+    "traffic": 4502,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gastongazette.com": {
     "dr": 70,
-    "traffic": 7956,
+    "traffic": 7237,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gazetteherald.co.uk": {
     "dr": 55,
-    "traffic": 4061,
+    "traffic": 4960,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gazette-news.co.uk": {
     "dr": 71,
-    "traffic": 73765,
+    "traffic": 59816,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "poststar.com": {
     "dr": 72,
-    "traffic": 11794,
+    "traffic": 12445,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "goupstate.com": {
     "dr": 72,
-    "traffic": 8003,
+    "traffic": 7683,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hampshirechronicle.co.uk": {
     "dr": 71,
-    "traffic": 18385,
+    "traffic": 16958,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eveningsun.com": {
     "dr": 62,
-    "traffic": 7449,
+    "traffic": 7337,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hattiesburgamerican.com": {
     "dr": 64,
-    "traffic": 5666,
+    "traffic": 8238,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "herald-review.com": {
     "dr": 70,
-    "traffic": 4694,
+    "traffic": 4393,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "htrnews.com": {
     "dr": 63,
-    "traffic": 10135,
+    "traffic": 10296,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hickoryrecord.com": {
     "dr": 63,
-    "traffic": 6419,
+    "traffic": 6374,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hillsdale.net": {
     "dr": 53,
-    "traffic": 1172,
+    "traffic": 1171,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hollandsentinel.com": {
     "dr": 70,
-    "traffic": 5980,
+    "traffic": 5930,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "houmatoday.com": {
     "dr": 69,
-    "traffic": 7579,
+    "traffic": 7508,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "independentmail.com": {
     "dr": 69,
-    "traffic": 2822,
+    "traffic": 2816,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "inverelltimes.com.au": {
     "dr": 37,
-    "traffic": 16460,
+    "traffic": 16461,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "press-citizen.com": {
     "dr": 71,
-    "traffic": 5176,
+    "traffic": 5163,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "countypress.co.uk": {
     "dr": 64,
-    "traffic": 140828,
+    "traffic": 139633,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ithacajournal.com": {
     "dr": 65,
-    "traffic": 4961,
+    "traffic": 4958,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jacksonsun.com": {
     "dr": 70,
-    "traffic": 1735,
+    "traffic": 1999,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jg-tc.com": {
     "dr": 55,
-    "traffic": 1106,
+    "traffic": 1109,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kearneyhub.com": {
     "dr": 61,
-    "traffic": 2168,
+    "traffic": 2218,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kenoshanews.com": {
     "dr": 71,
-    "traffic": 4773,
+    "traffic": 4876,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "record-courier.com": {
     "dr": 59,
-    "traffic": 6981,
+    "traffic": 6900,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lacrossetribune.com": {
     "dr": 72,
-    "traffic": 8943,
+    "traffic": 9127,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lakegenevanews.net": {
     "dr": 51,
-    "traffic": 1653,
+    "traffic": 1669,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lancastereaglegazette.com": {
     "dr": 59,
-    "traffic": 5662,
+    "traffic": 5532,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "leaderlive.co.uk": {
     "dr": 68,
-    "traffic": 67549,
+    "traffic": 69962,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ldnews.com": {
     "dr": 62,
-    "traffic": 7188,
+    "traffic": 7138,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lexch.com": {
     "dr": 42,
-    "traffic": 447,
+    "traffic": 832,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lincolncourier.com": {
     "dr": 48,
-    "traffic": 380,
+    "traffic": 410,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lismorecitynews.com.au": {
     "dr": 39,
-    "traffic": 94,
+    "traffic": 99,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lithgowmercury.com.au": {
     "dr": 40,
-    "traffic": 2737,
+    "traffic": 2587,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "livingstondaily.com": {
     "dr": 64,
-    "traffic": 2162,
+    "traffic": 1982,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "manningrivertimes.com.au": {
     "dr": 48,
-    "traffic": 1110,
+    "traffic": 1111,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mansfieldnewsjournal.com": {
     "dr": 65,
-    "traffic": 8560,
+    "traffic": 8357,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "marshfieldnewsherald.com": {
     "dr": 51,
-    "traffic": 2881,
+    "traffic": 2896,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "martinsvillebulletin.com": {
     "dr": 61,
-    "traffic": 3098,
+    "traffic": 2927,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "indeonline.com": {
     "dr": 58,
-    "traffic": 2006,
+    "traffic": 2044,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mcdonoughvoice.com": {
     "dr": 46,
-    "traffic": 739,
+    "traffic": 733,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "milforddailynews.com": {
     "dr": 66,
-    "traffic": 3231,
+    "traffic": 3264,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "qconline.com": {
     "dr": 66,
-    "traffic": 5976,
+    "traffic": 5970,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mtstandard.com": {
     "dr": 70,
-    "traffic": 4388,
+    "traffic": 4456,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mooresvilletribune.com": {
     "dr": 52,
-    "traffic": 567,
+    "traffic": 546,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "moreechampion.com.au": {
     "dr": 44,
-    "traffic": 621,
+    "traffic": 622,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyrecord.com": {
     "dr": 71,
-    "traffic": 6729,
+    "traffic": 7729,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mtshastanews.com": {
     "dr": 51,
@@ -2683,157 +3020,179 @@ export const AHREFS_BATCH_METRICS = {
   },
   "myaggienation.com": {
     "dr": 35,
-    "traffic": 832,
+    "traffic": 871,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newarkadvocate.com": {
     "dr": 68,
-    "traffic": 7252,
+    "traffic": 7281,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nwfdailynews.com": {
     "dr": 71,
-    "traffic": 3932,
+    "traffic": 3917,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ndinsider.com": {
     "dr": 44,
-    "traffic": 3415,
+    "traffic": 3231,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nvi.com.au": {
     "dr": 38,
-    "traffic": 492,
+    "traffic": 474,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oakridger.com": {
     "dr": 62,
-    "traffic": 2393,
+    "traffic": 2358,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ocala.com": {
     "dr": 73,
-    "traffic": 7163,
+    "traffic": 7154,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenorthwestern.com": {
     "dr": 63,
-    "traffic": 11535,
+    "traffic": 11523,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pal-item.com": {
     "dr": 62,
-    "traffic": 5265,
+    "traffic": 5192,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsherald.com": {
     "dr": 70,
-    "traffic": 5827,
+    "traffic": 4626,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pekintimes.com": {
     "dr": 51,
-    "traffic": 2535,
+    "traffic": 2550,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "petoskeynews.com": {
     "dr": 69,
-    "traffic": 4400,
+    "traffic": 4093,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "poconorecord.com": {
     "dr": 71,
-    "traffic": 14685,
+    "traffic": 14956,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pontiacdailyleader.com": {
     "dr": 45,
-    "traffic": 1791,
+    "traffic": 1855,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "portclintonnewsherald.com": {
     "dr": 54,
-    "traffic": 1203,
+    "traffic": 1167,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pressconnects.com": {
     "dr": 72,
-    "traffic": 17259,
+    "traffic": 17237,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "qctimes.com": {
     "dr": 74,
-    "traffic": 13326,
+    "traffic": 13265,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-33-27.csv"
+    "source": "batch_analysis_2026-12-26_14-33-27.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ravallirepublic.com": {
     "dr": 60,
-    "traffic": 1143,
+    "traffic": 1160,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "readingchronicle.co.uk": {
     "dr": 65,
-    "traffic": 41904,
+    "traffic": 44409,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "redding.com": {
     "dr": 72,
-    "traffic": 7395,
+    "traffic": 7819,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "recordnet.com": {
     "dr": 73,
-    "traffic": 13440,
+    "traffic": 16695,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "reporter-times.com": {
     "dr": 46,
-    "traffic": 1061,
+    "traffic": 1025,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "reviewatlas.com": {
     "dr": 40,
@@ -2844,430 +3203,491 @@ export const AHREFS_BATCH_METRICS = {
   },
   "salina.com": {
     "dr": 64,
-    "traffic": 5486,
+    "traffic": 5015,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "scnow.com": {
     "dr": 70,
-    "traffic": 2598,
+    "traffic": 2631,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "starherald.com": {
     "dr": 64,
-    "traffic": 3856,
+    "traffic": 3901,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sheboyganpress.com": {
     "dr": 66,
-    "traffic": 16320,
+    "traffic": 17884,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "shelbystar.com": {
     "dr": 61,
-    "traffic": 3861,
+    "traffic": 3721,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "shreveporttimes.com": {
     "dr": 74,
-    "traffic": 29328,
+    "traffic": 30404,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "southcoasttoday.com": {
     "dr": 75,
-    "traffic": 8486,
+    "traffic": 8342,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sthelensstar.co.uk": {
     "dr": 65,
-    "traffic": 15993,
+    "traffic": 15712,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "stargazette.com": {
     "dr": 65,
-    "traffic": 11022,
+    "traffic": 11330,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "statesville.com": {
     "dr": 58,
-    "traffic": 1469,
+    "traffic": 1534,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "stevenspointjournal.com": {
     "dr": 60,
-    "traffic": 9922,
+    "traffic": 9342,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sturgisjournal.com": {
     "dr": 51,
-    "traffic": 2557,
+    "traffic": 2006,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sweetyhigh.com": {
     "dr": 68,
-    "traffic": 37473,
+    "traffic": 44746,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "swvatoday.com": {
     "dr": 53,
-    "traffic": 686,
+    "traffic": 719,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tauntongazette.com": {
     "dr": 66,
-    "traffic": 4768,
+    "traffic": 4193,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "the-review.com": {
     "dr": 60,
-    "traffic": 4702,
+    "traffic": 4928,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "amestrib.com": {
     "dr": 67,
-    "traffic": 3428,
+    "traffic": 3591,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "augustachronicle.com": {
     "dr": 74,
-    "traffic": 26065,
+    "traffic": 27463,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "beatricedailysun.com": {
     "dr": 55,
-    "traffic": 1806,
+    "traffic": 1361,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bismarcktribune.com": {
     "dr": 74,
-    "traffic": 5900,
+    "traffic": 5779,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thecalifornian.com": {
     "dr": 70,
-    "traffic": 4450,
+    "traffic": 4556,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "auburnpub.com": {
     "dr": 71,
-    "traffic": 14295,
+    "traffic": 14309,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "columbustelegram.com": {
     "dr": 58,
-    "traffic": 1345,
+    "traffic": 1386,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theadvertiser.com": {
     "dr": 73,
-    "traffic": 8827,
+    "traffic": 8066,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedailyjournal.com": {
     "dr": 61,
-    "traffic": 6606,
+    "traffic": 5884,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tdn.com": {
     "dr": 70,
-    "traffic": 7998,
+    "traffic": 8130,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nonpareilonline.com": {
     "dr": 61,
-    "traffic": 1927,
+    "traffic": 1765,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lenconnect.com": {
     "dr": 61,
-    "traffic": 2643,
+    "traffic": 2652,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedefiant.io": {
     "dr": 77,
-    "traffic": 68882,
+    "traffic": 67301,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedestinlog.com": {
     "dr": 56,
-    "traffic": 1030,
+    "traffic": 1033,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eveningtribune.com": {
     "dr": 58,
-    "traffic": 3930,
+    "traffic": 3942,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fredericksburg.com": {
     "dr": 74,
-    "traffic": 3431,
+    "traffic": 3502,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thegardnernews.com": {
     "dr": 56,
-    "traffic": 6818,
+    "traffic": 5858,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theindependent.com": {
     "dr": 67,
-    "traffic": 7074,
+    "traffic": 5831,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldtimesonline.com": {
     "dr": 71,
-    "traffic": 8319,
+    "traffic": 8016,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "independenttribune.com": {
     "dr": 61,
-    "traffic": 2602,
+    "traffic": 2600,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "journaltimes.com": {
     "dr": 72,
-    "traffic": 5827,
+    "traffic": 5540,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nwemail.co.uk": {
     "dr": 67,
-    "traffic": 35439,
+    "traffic": 34695,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "marionstar.com": {
     "dr": 63,
-    "traffic": 4238,
+    "traffic": 4179,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mcdowellnews.com": {
     "dr": 50,
-    "traffic": 2129,
+    "traffic": 1736,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "monroenews.com": {
     "dr": 64,
-    "traffic": 10299,
+    "traffic": 10286,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "morganton.com": {
     "dr": 62,
-    "traffic": 2015,
+    "traffic": 2017,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "muscatinejournal.com": {
     "dr": 59,
-    "traffic": 1708,
+    "traffic": 1707,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newportri.com": {
     "dr": 68,
-    "traffic": 3565,
+    "traffic": 3371,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsadvance.com": {
     "dr": 73,
-    "traffic": 6105,
+    "traffic": 6020,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsleader.com": {
     "dr": 69,
-    "traffic": 8308,
+    "traffic": 7640,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenewsstar.com": {
     "dr": 69,
-    "traffic": 2484,
+    "traffic": 2442,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsvirginian.com": {
     "dr": 45,
-    "traffic": 3526,
+    "traffic": 3630,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nptelegraph.com": {
     "dr": 60,
-    "traffic": 1784,
+    "traffic": 1795,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pantagraph.com": {
     "dr": 72,
-    "traffic": 5953,
+    "traffic": 7571,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "patriotledger.com": {
     "dr": 75,
-    "traffic": 37152,
+    "traffic": 37783,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "progress-index.com": {
     "dr": 61,
-    "traffic": 2482,
+    "traffic": 2460,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chieftain.com": {
     "dr": 72,
-    "traffic": 16165,
+    "traffic": 16880,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "therecordherald.com": {
     "dr": 53,
-    "traffic": 2153,
+    "traffic": 2152,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sooeveningnews.com": {
     "dr": 50,
-    "traffic": 2876,
+    "traffic": 2888,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cumberlink.com": {
     "dr": 69,
-    "traffic": 51183,
+    "traffic": 51396,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thespectrum.com": {
     "dr": 70,
-    "traffic": 3303,
+    "traffic": 2146,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thestarpress.com": {
     "dr": 68,
-    "traffic": 13136,
+    "traffic": 12520,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetandd.com": {
     "dr": 70,
-    "traffic": 3715,
+    "traffic": 3659,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetimesherald.com": {
     "dr": 68,
-    "traffic": 8450,
+    "traffic": 8293,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timestelegram.com": {
     "dr": 50,
-    "traffic": 1607,
+    "traffic": 1620,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetowntalk.com": {
     "dr": 61,
@@ -3278,108 +3698,123 @@ export const AHREFS_BATCH_METRICS = {
   },
   "swtimes.com": {
     "dr": 67,
-    "traffic": 13883,
+    "traffic": 13572,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timesreporter.com": {
     "dr": 62,
-    "traffic": 6727,
+    "traffic": 6685,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tmnews.com": {
     "dr": 47,
-    "traffic": 669,
+    "traffic": 679,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "magicvalley.com": {
     "dr": 70,
-    "traffic": 2248,
+    "traffic": 2034,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tricountyindependent.com": {
     "dr": 52,
-    "traffic": 1832,
+    "traffic": 1835,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tuscaloosanews.com": {
     "dr": 73,
-    "traffic": 22427,
+    "traffic": 21795,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "uticaod.com": {
     "dr": 71,
-    "traffic": 22687,
+    "traffic": 22227,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "vvdailypress.com": {
     "dr": 69,
-    "traffic": 6569,
+    "traffic": 6216,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wahoo-ashland-waverly.com": {
     "dr": 38,
-    "traffic": 1023,
+    "traffic": 1019,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thepublicopinion.com": {
     "dr": 53,
-    "traffic": 1537,
+    "traffic": 1665,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "westerntelegraph.co.uk": {
     "dr": 65,
-    "traffic": 6579,
+    "traffic": 6410,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wiltshiretimes.co.uk": {
     "dr": 60,
-    "traffic": 11494,
+    "traffic": 10815,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "winonadailynews.com": {
     "dr": 63,
-    "traffic": 1146,
+    "traffic": 1144,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newschief.com": {
     "dr": 51,
-    "traffic": 393,
+    "traffic": 404,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wisconsinrapidstribune.com": {
     "dr": 60,
-    "traffic": 3673,
+    "traffic": 3658,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "yasstribune.com.au": {
     "dr": 38,
@@ -3390,780 +3825,891 @@ export const AHREFS_BATCH_METRICS = {
   },
   "yorknewstimes.com": {
     "dr": 53,
-    "traffic": 1305,
+    "traffic": 1009,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "zanesvilletimesrecorder.com": {
     "dr": 61,
-    "traffic": 2830,
+    "traffic": 2774,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hauteliving.com/hautebeauty": {
     "dr": 78,
-    "traffic": 227,
+    "traffic": 203,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hauteliving.com": {
     "dr": 78,
-    "traffic": 14477,
+    "traffic": 13853,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "beaconjournal.com": {
     "dr": 77,
-    "traffic": 91745,
+    "traffic": 86166,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tucson.com": {
     "dr": 81,
-    "traffic": 37263,
+    "traffic": 44314,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "app.com": {
     "dr": 80,
-    "traffic": 45926,
+    "traffic": 56893,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "billingsgazette.com": {
     "dr": 76,
-    "traffic": 17730,
+    "traffic": 16995,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "burlingtonfreepress.com": {
     "dr": 76,
-    "traffic": 14819,
+    "traffic": 17055,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "caller.com": {
     "dr": 73,
-    "traffic": 21231,
+    "traffic": 22032,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cantonrep.com": {
     "dr": 74,
-    "traffic": 41124,
+    "traffic": 41546,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cincinnati.com": {
     "dr": 82,
-    "traffic": 282187,
+    "traffic": 294314,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "commercialappeal.com": {
     "dr": 78,
-    "traffic": 40920,
+    "traffic": 39658,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "delawareonline.com": {
     "dr": 79,
-    "traffic": 176060,
+    "traffic": 173468,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "delmarvanow.com": {
     "dr": 72,
-    "traffic": 7161,
+    "traffic": 7083,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "democratandchronicle.com": {
     "dr": 79,
-    "traffic": 163472,
+    "traffic": 155979,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "elpasotimes.com": {
     "dr": 75,
-    "traffic": 62221,
+    "traffic": 63045,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "enterprisenews.com": {
     "dr": 71,
-    "traffic": 15681,
+    "traffic": 15632,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jacksonville.com": {
     "dr": 80,
-    "traffic": 90140,
+    "traffic": 91241,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "floridatoday.com": {
     "dr": 78,
-    "traffic": 81642,
+    "traffic": 85134,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "goerie.com": {
     "dr": 74,
-    "traffic": 41989,
+    "traffic": 39932,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gosanangelo.com": {
     "dr": 68,
-    "traffic": 7567,
+    "traffic": 6869,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greatfallstribune.com": {
     "dr": 74,
-    "traffic": 12777,
+    "traffic": 12776,
     "organicCountry": "South Africa",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greenbaypressgazette.com": {
     "dr": 74,
-    "traffic": 31129,
+    "traffic": 30898,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greenvilleonline.com": {
     "dr": 76,
-    "traffic": 29039,
+    "traffic": 27990,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldmailmedia.com": {
     "dr": 73,
-    "traffic": 19745,
+    "traffic": 19725,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "helenair.com": {
     "dr": 72,
-    "traffic": 7061,
+    "traffic": 6927,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "indystar.com": {
     "dr": 83,
-    "traffic": 303786,
+    "traffic": 289082,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ipswichstar.co.uk": {
     "dr": 69,
-    "traffic": 50177,
+    "traffic": 47092,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jconline.com": {
     "dr": 72,
-    "traffic": 9121,
+    "traffic": 9117,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pjstar.com": {
     "dr": 74,
-    "traffic": 29241,
+    "traffic": 29466,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kitsapsun.com": {
     "dr": 74,
-    "traffic": 17790,
+    "traffic": 17735,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "knoxnews.com": {
     "dr": 79,
-    "traffic": 65955,
+    "traffic": 58064,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theledger.com": {
     "dr": 76,
-    "traffic": 11149,
+    "traffic": 10813,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lansingstatejournal.com": {
     "dr": 76,
-    "traffic": 25325,
+    "traffic": 25922,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lcsun-news.com": {
     "dr": 73,
-    "traffic": 15432,
+    "traffic": 14295,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailycommercial.com": {
     "dr": 66,
-    "traffic": 8400,
+    "traffic": 7516,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "journalstar.com": {
     "dr": 78,
-    "traffic": 28139,
+    "traffic": 28121,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "courier-journal.com": {
     "dr": 81,
-    "traffic": 167585,
+    "traffic": 167503,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lubbockonline.com": {
     "dr": 74,
-    "traffic": 16772,
+    "traffic": 19967,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "metrowestdailynews.com": {
     "dr": 74,
-    "traffic": 7279,
+    "traffic": 7096,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jsonline.com": {
     "dr": 85,
-    "traffic": 155031,
+    "traffic": 150411,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "missoulian.com": {
     "dr": 76,
-    "traffic": 7301,
+    "traffic": 7211,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "montgomeryadvertiser.com": {
     "dr": 75,
-    "traffic": 25502,
+    "traffic": 25356,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mycentraljersey.com": {
     "dr": 75,
-    "traffic": 10804,
+    "traffic": 10858,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "naplesnews.com": {
     "dr": 78,
-    "traffic": 12546,
+    "traffic": 12206,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "greensboro.com": {
     "dr": 76,
-    "traffic": 18245,
+    "traffic": 18075,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsandstar.co.uk": {
     "dr": 71,
-    "traffic": 41831,
+    "traffic": 41155,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northjersey.com": {
     "dr": 82,
-    "traffic": 112955,
+    "traffic": 106774,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eveningnews24.co.uk": {
     "dr": 68,
-    "traffic": 208639,
+    "traffic": 32382,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "omaha.com": {
     "dr": 80,
-    "traffic": 33442,
+    "traffic": 33616,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oanow.com": {
     "dr": 63,
-    "traffic": 3178,
+    "traffic": 3138,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "palmbeachdailynews.com": {
     "dr": 74,
-    "traffic": 7242,
+    "traffic": 8833,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pnj.com": {
     "dr": 76,
-    "traffic": 20897,
+    "traffic": 21096,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "phillyburbs.com": {
     "dr": 73,
-    "traffic": 21844,
+    "traffic": 17164,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "postcrescent.com": {
     "dr": 73,
-    "traffic": 21393,
+    "traffic": 20683,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rapidcityjournal.com": {
     "dr": 73,
-    "traffic": 5886,
+    "traffic": 6616,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rgj.com": {
     "dr": 77,
-    "traffic": 22706,
+    "traffic": 22166,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "richmond.com": {
     "dr": 81,
-    "traffic": 20276,
+    "traffic": 20836,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rrstar.com": {
     "dr": 71,
-    "traffic": 14223,
+    "traffic": 14162,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldtribune.com": {
     "dr": 80,
-    "traffic": 20350,
+    "traffic": 19620,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "savannahnow.com": {
     "dr": 77,
-    "traffic": 26295,
+    "traffic": 25800,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "scoop.co.nz": {
     "dr": 80,
-    "traffic": 20420,
+    "traffic": 19769,
     "organicCountry": "New Zealand",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "seacoastonline.com": {
     "dr": 77,
-    "traffic": 13794,
+    "traffic": 13747,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "siouxcityjournal.com": {
     "dr": 73,
-    "traffic": 4452,
+    "traffic": 4373,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "southbendtribune.com": {
     "dr": 75,
-    "traffic": 19488,
+    "traffic": 21661,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "courierpostonline.com": {
     "dr": 74,
-    "traffic": 14753,
+    "traffic": 14506,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "news-leader.com": {
     "dr": 75,
-    "traffic": 10154,
+    "traffic": 9960,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "staugustine.com": {
     "dr": 72,
-    "traffic": 4970,
+    "traffic": 4981,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sctimes.com": {
     "dr": 72,
-    "traffic": 18739,
+    "traffic": 18681,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "stltoday.com": {
     "dr": 83,
-    "traffic": 97520,
+    "traffic": 97532,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tallahassee.com": {
     "dr": 79,
-    "traffic": 94990,
+    "traffic": 106391,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "buffalonews.com": {
     "dr": 81,
-    "traffic": 108712,
+    "traffic": 108891,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "norwichbulletin.com": {
     "dr": 71,
-    "traffic": 18097,
+    "traffic": 17628,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "citizen-times.com": {
     "dr": 77,
-    "traffic": 35147,
+    "traffic": 29843,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "clarionledger.com": {
     "dr": 77,
-    "traffic": 61321,
+    "traffic": 43656,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coloradoan.com": {
     "dr": 76,
-    "traffic": 28323,
+    "traffic": 27656,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyprogress.com": {
     "dr": 75,
-    "traffic": 6718,
+    "traffic": 6107,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "desmoinesregister.com": {
     "dr": 83,
-    "traffic": 91956,
+    "traffic": 85153,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "desertsun.com": {
     "dr": 78,
-    "traffic": 52169,
+    "traffic": 49292,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theeagle.com": {
     "dr": 71,
-    "traffic": 3104,
+    "traffic": 2611,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fayobserver.com": {
     "dr": 75,
-    "traffic": 13739,
+    "traffic": 13244,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gainesville.com": {
     "dr": 76,
-    "traffic": 17315,
+    "traffic": 16854,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hutchnews.com": {
     "dr": 66,
-    "traffic": 7345,
+    "traffic": 7262,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lohud.com": {
     "dr": 79,
-    "traffic": 86840,
+    "traffic": 90686,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theleafchronicle.com": {
     "dr": 68,
-    "traffic": 1849,
+    "traffic": 1706,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "news-press.com": {
     "dr": 77,
-    "traffic": 27172,
+    "traffic": 29298,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "poughkeepsiejournal.com": {
     "dr": 74,
-    "traffic": 15300,
+    "traffic": 15274,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pressofatlanticcity.com": {
     "dr": 76,
-    "traffic": 17295,
+    "traffic": 16762,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "providencejournal.com": {
     "dr": 80,
-    "traffic": 101647,
+    "traffic": 94317,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "registerguard.com": {
     "dr": 76,
-    "traffic": 9277,
+    "traffic": 8710,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "roanoke.com": {
     "dr": 77,
-    "traffic": 16677,
+    "traffic": 16984,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sj-r.com": {
     "dr": 74,
-    "traffic": 27932,
+    "traffic": 29689,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nwitimes.com": {
     "dr": 77,
-    "traffic": 28874,
+    "traffic": 27737,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cjonline.com": {
     "dr": 76,
-    "traffic": 29127,
+    "traffic": 25016,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "recordonline.com": {
     "dr": 75,
-    "traffic": 14051,
+    "traffic": 12991,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tcpalm.com": {
     "dr": 76,
-    "traffic": 30392,
+    "traffic": 27409,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tulsaworld.com": {
     "dr": 79,
-    "traffic": 9430,
+    "traffic": 9451,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "vcstar.com": {
     "dr": 76,
-    "traffic": 33334,
+    "traffic": 31782,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "visaliatimesdelta.com": {
     "dr": 71,
-    "traffic": 7632,
+    "traffic": 7857,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wacotrib.com": {
     "dr": 73,
-    "traffic": 7136,
+    "traffic": 6696,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wcfcourier.com": {
     "dr": 72,
-    "traffic": 8383,
+    "traffic": 8307,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wausaudailyherald.com": {
     "dr": 66,
-    "traffic": 7909,
+    "traffic": 7402,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timesrecordnews.com": {
     "dr": 70,
-    "traffic": 5268,
+    "traffic": 5157,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "starnewsonline.com": {
     "dr": 75,
-    "traffic": 9756,
+    "traffic": 9951,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "journalnow.com": {
     "dr": 77,
-    "traffic": 12504,
+    "traffic": 12405,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "madison.com": {
     "dr": 80,
-    "traffic": 15662,
+    "traffic": 16379,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "telegram.com": {
     "dr": 87,
-    "traffic": 78645,
+    "traffic": 81625,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ydr.com": {
     "dr": 75,
-    "traffic": 40549,
+    "traffic": 37234,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "menafn.com": {
     "dr": 79,
-    "traffic": 35216,
+    "traffic": 32392,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fortune.com": {
     "dr": 92,
-    "traffic": 540817,
+    "traffic": 524794,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "technori.com": {
     "dr": 51,
@@ -4174,10 +4720,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "accountantsdaily.com.au": {
     "dr": 71,
-    "traffic": 3032,
+    "traffic": 3046,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "accountingtimes.com.au": {
     "dr": 64,
@@ -4195,10 +4742,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "australianaviation.com.au": {
     "dr": 67,
-    "traffic": 4712,
+    "traffic": 4800,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-36-45.csv"
+    "source": "batch_analysis_2026-12-26_14-36-45.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "brokerdaily.au": {
     "dr": 65,
@@ -4209,17 +4757,19 @@ export const AHREFS_BATCH_METRICS = {
   },
   "broomfieldenterprise.com": {
     "dr": 53,
-    "traffic": 922,
+    "traffic": 939,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bucksfreepress.co.uk": {
     "dr": 71,
-    "traffic": 19065,
+    "traffic": 17902,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bunburymail.com.au": {
     "dr": 44,
@@ -4230,87 +4780,99 @@ export const AHREFS_BATCH_METRICS = {
   },
   "burlington-record.com": {
     "dr": 33,
-    "traffic": 179,
+    "traffic": 156,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "calendar.com": {
     "dr": 75,
-    "traffic": 20067,
+    "traffic": 61199,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "canoncitydailyrecord.com": {
     "dr": 59,
-    "traffic": 4718,
+    "traffic": 4527,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coinedition.com": {
     "dr": 65,
-    "traffic": 31719,
+    "traffic": 32748,
     "organicCountry": "Brazil",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coincodex.com": {
     "dr": 75,
-    "traffic": 428290,
+    "traffic": 434294,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coingape.com": {
     "dr": 75,
-    "traffic": 26537,
+    "traffic": 37955,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coloradohometownweekly.com": {
     "dr": 50,
-    "traffic": 447,
+    "traffic": 449,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cryptodaily.co.uk": {
     "dr": 71,
-    "traffic": 894,
+    "traffic": 884,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cryptopotato.com": {
     "dr": 76,
-    "traffic": 10527,
+    "traffic": 10409,
     "organicCountry": "Türkiye",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cryptoslate.com": {
     "dr": 80,
-    "traffic": 263721,
+    "traffic": 257699,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cyberdaily.au": {
     "dr": 74,
-    "traffic": 2783,
+    "traffic": 2829,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyfreeman.com": {
     "dr": 72,
-    "traffic": 16909,
+    "traffic": 17359,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyhodl.com": {
     "dr": 72,
@@ -4321,59 +4883,67 @@ export const AHREFS_BATCH_METRICS = {
   },
   "dailylocal.com": {
     "dr": 71,
-    "traffic": 8290,
+    "traffic": 8211,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "defenceconnect.com.au": {
     "dr": 70,
-    "traffic": 1662,
+    "traffic": 1667,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "devx.com": {
     "dr": 75,
-    "traffic": 1260,
+    "traffic": 789,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dlnews.com": {
     "dr": 74,
-    "traffic": 1248,
+    "traffic": 1173,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dorsetecho.co.uk": {
     "dr": 71,
-    "traffic": 16403,
+    "traffic": 16021,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eadt.co.uk": {
     "dr": 74,
-    "traffic": 47259,
+    "traffic": 38446,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eptrail.com": {
     "dr": 54,
-    "traffic": 518,
+    "traffic": 535,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "excelsiorcalifornia.com": {
     "dr": 42,
-    "traffic": 604,
+    "traffic": 608,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "focusmagazine.nl": {
     "dr": 47,
@@ -4384,38 +4954,43 @@ export const AHREFS_BATCH_METRICS = {
   },
   "goulburnpost.com.au": {
     "dr": 54,
-    "traffic": 3032,
+    "traffic": 3013,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "herefordtimes.com": {
     "dr": 69,
-    "traffic": 28777,
+    "traffic": 29811,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hrleader.com.au": {
     "dr": 59,
-    "traffic": 696,
+    "traffic": 685,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ibtimes.com.au": {
     "dr": 72,
-    "traffic": 792918,
+    "traffic": 790259,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jimboombatimes.com.au": {
     "dr": 31,
-    "traffic": 493,
+    "traffic": 438,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "julesburgadvocate.com": {
     "dr": 29,
@@ -4426,10 +5001,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "katherinetimes.com.au": {
     "dr": 49,
-    "traffic": 485,
+    "traffic": 487,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lamarledger.com": {
     "dr": 36,
@@ -4440,94 +5016,107 @@ export const AHREFS_BATCH_METRICS = {
   },
   "lawyersweekly.com.au": {
     "dr": 73,
-    "traffic": 6506,
+    "traffic": 6558,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "reporterherald.com": {
     "dr": 71,
-    "traffic": 5010,
+    "traffic": 5155,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lowellsun.com": {
     "dr": 74,
-    "traffic": 22811,
+    "traffic": 22751,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "macleayargus.com.au": {
     "dr": 53,
-    "traffic": 794,
+    "traffic": 796,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "macombdaily.com": {
     "dr": 72,
-    "traffic": 7549,
+    "traffic": 7498,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mainlinemedianews.com": {
     "dr": 64,
-    "traffic": 7158,
+    "traffic": 7414,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "moneyunder30.com": {
     "dr": 75,
-    "traffic": 845,
+    "traffic": 814,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "morningjournal.com": {
     "dr": 70,
-    "traffic": 13731,
+    "traffic": 13845,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mudgeeguardian.com.au": {
     "dr": 46,
-    "traffic": 1099,
+    "traffic": 1076,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nashobavalleyvoice.com": {
     "dr": 44,
-    "traffic": 105,
+    "traffic": 108,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northqueenslandregister.com.au": {
     "dr": 48,
-    "traffic": 113,
+    "traffic": 114,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oneidadispatch.com": {
     "dr": 56,
-    "traffic": 6706,
+    "traffic": 6800,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "portstephensexaminer.com.au": {
     "dr": 48,
-    "traffic": 1257,
+    "traffic": 1669,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "propertybuzz.com.au": {
     "dr": 39,
@@ -4538,73 +5127,83 @@ export const AHREFS_BATCH_METRICS = {
   },
   "realestatebusiness.com.au": {
     "dr": 67,
-    "traffic": 3651,
+    "traffic": 3510,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "redlandcitybulletin.com.au": {
     "dr": 49,
-    "traffic": 1599,
+    "traffic": 1544,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "redlandsdailyfacts.com": {
     "dr": 63,
-    "traffic": 3322,
+    "traffic": 2738,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "republicanherald.com": {
     "dr": 64,
-    "traffic": 13777,
+    "traffic": 14656,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "saratogian.com": {
     "dr": 68,
-    "traffic": 6212,
+    "traffic": 5629,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "smartpropertyinvestment.com.au": {
     "dr": 63,
-    "traffic": 3282,
+    "traffic": 3265,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "southwalesargus.co.uk": {
     "dr": 73,
-    "traffic": 23605,
+    "traffic": 22610,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "spaceconnectonline.com.au": {
     "dr": 56,
-    "traffic": 320,
+    "traffic": 298,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "standardspeaker.com": {
     "dr": 63,
-    "traffic": 13450,
+    "traffic": 14004,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "stockandland.com.au": {
     "dr": 59,
-    "traffic": 410,
+    "traffic": 371,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "stockjournal.com.au": {
     "dr": 60,
@@ -4622,66 +5221,75 @@ export const AHREFS_BATCH_METRICS = {
   },
   "theadviser.com.au": {
     "dr": 70,
-    "traffic": 3900,
+    "traffic": 4026,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "denvergazette.com": {
     "dr": 76,
-    "traffic": 48719,
+    "traffic": 45553,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenewsherald.com": {
     "dr": 67,
-    "traffic": 4315,
+    "traffic": 4072,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetelegraphandargus.co.uk": {
     "dr": 74,
-    "traffic": 90298,
+    "traffic": 90855,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetimes-tribune.com": {
     "dr": 73,
-    "traffic": 54444,
+    "traffic": 53747,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timesherald.com": {
     "dr": 67,
-    "traffic": 3648,
+    "traffic": 3597,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "trentonian.com": {
     "dr": 70,
-    "traffic": 6561,
+    "traffic": 6468,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "warringtonguardian.co.uk": {
     "dr": 70,
-    "traffic": 62630,
+    "traffic": 71388,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wcexaminer.com": {
     "dr": 43,
-    "traffic": 1071,
+    "traffic": 932,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "africa.billboard.com": {
     "dr": 90,
@@ -4692,108 +5300,123 @@ export const AHREFS_BATCH_METRICS = {
   },
   "bournemouthecho.co.uk": {
     "dr": 75,
-    "traffic": 85666,
+    "traffic": 68031,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailybreeze.com": {
     "dr": 76,
-    "traffic": 16652,
+    "traffic": 15622,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyecho.co.uk": {
     "dr": 74,
-    "traffic": 81013,
+    "traffic": 85026,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailypress.com": {
     "dr": 76,
-    "traffic": 30146,
+    "traffic": 30510,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sundial.csun.edu": {
     "dr": 82,
-    "traffic": 831,
+    "traffic": 875,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "edp24.co.uk": {
     "dr": 77,
-    "traffic": 141847,
+    "traffic": 140541,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "echo-news.co.uk": {
     "dr": 71,
-    "traffic": 58090,
+    "traffic": 59581,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "glasgowtimes.co.uk": {
     "dr": 74,
-    "traffic": 85569,
+    "traffic": 85872,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldscotland.com": {
     "dr": 82,
-    "traffic": 206277,
+    "traffic": 199795,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hollywoodlife.com": {
     "dr": 78,
-    "traffic": 148584,
+    "traffic": 153155,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cw33.com": {
     "dr": 72,
-    "traffic": 55431,
+    "traffic": 55347,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lancashiretelegraph.co.uk": {
     "dr": 73,
-    "traffic": 61377,
+    "traffic": 60074,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "timescall.com": {
     "dr": 71,
-    "traffic": 6645,
+    "traffic": 6509,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsshopper.co.uk": {
     "dr": 72,
-    "traffic": 26647,
+    "traffic": 25303,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oxfordmail.co.uk": {
     "dr": 76,
-    "traffic": 168592,
+    "traffic": 173317,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oxfordmail.co.uk/oxfordtimes": {
     "dr": 76,
@@ -4804,10 +5427,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "readingeagle.com": {
     "dr": 74,
-    "traffic": 42725,
+    "traffic": 41008,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mena.rollingstone.com": {
     "dr": 91,
@@ -4818,185 +5442,211 @@ export const AHREFS_BATCH_METRICS = {
   },
   "sentinelandenterprise.com": {
     "dr": 68,
-    "traffic": 17322,
+    "traffic": 17047,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "swindonadvertiser.co.uk": {
     "dr": 71,
-    "traffic": 58807,
+    "traffic": 60516,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "techtimes.com": {
     "dr": 85,
-    "traffic": 80556,
+    "traffic": 84038,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theargus.co.uk": {
     "dr": 76,
-    "traffic": 114315,
+    "traffic": 115504,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theboltonnews.co.uk": {
     "dr": 73,
-    "traffic": 96622,
+    "traffic": 91322,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gazette.com": {
     "dr": 80,
-    "traffic": 33512,
+    "traffic": 35440,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenational.scot": {
     "dr": 77,
-    "traffic": 122132,
+    "traffic": 126544,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenorthernecho.co.uk": {
     "dr": 76,
-    "traffic": 400943,
+    "traffic": 406624,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wonderwall.com": {
     "dr": 59,
-    "traffic": 1725,
+    "traffic": 1683,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "worcesternews.co.uk": {
     "dr": 72,
-    "traffic": 88768,
+    "traffic": 83782,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "yorkpress.co.uk": {
     "dr": 75,
-    "traffic": 64336,
+    "traffic": 63511,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cpbj.com": {
     "dr": 70,
-    "traffic": 615,
+    "traffic": 618,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coloradobiz.com": {
     "dr": 71,
-    "traffic": 2474,
+    "traffic": 2413,
     "organicCountry": "Peru",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyreporter.com": {
     "dr": 67,
-    "traffic": 657,
+    "traffic": 626,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "designerstoday.com": {
     "dr": 65,
-    "traffic": 883,
+    "traffic": 970,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "djcoregon.com": {
     "dr": 68,
-    "traffic": 494,
+    "traffic": 470,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "finance-commerce.com": {
     "dr": 72,
-    "traffic": 1079,
+    "traffic": 1072,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "furnituretoday.com": {
     "dr": 77,
-    "traffic": 9428,
+    "traffic": 10841,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "homeaccentstoday.com": {
     "dr": 71,
-    "traffic": 1125,
+    "traffic": 1112,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hfndigital.com": {
     "dr": 57,
-    "traffic": 390,
+    "traffic": 391,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hometextilestoday.com": {
     "dr": 66,
-    "traffic": 5009,
+    "traffic": 4865,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "idahobusinessreview.com": {
     "dr": 71,
-    "traffic": 1366,
+    "traffic": 1479,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lvb.com": {
     "dr": 66,
-    "traffic": 727,
+    "traffic": 682,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "libn.com": {
     "dr": 73,
-    "traffic": 2386,
+    "traffic": 2122,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedailyrecord.com": {
     "dr": 76,
-    "traffic": 7323,
+    "traffic": 7371,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "masslawyersweekly.com": {
     "dr": 70,
-    "traffic": 1938,
+    "traffic": 1942,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mecktimes.com": {
     "dr": 52,
@@ -5007,59 +5657,67 @@ export const AHREFS_BATCH_METRICS = {
   },
   "milawyersweekly.com": {
     "dr": 60,
-    "traffic": 394,
+    "traffic": 403,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "minnlawyer.com": {
     "dr": 67,
-    "traffic": 9254,
+    "traffic": 9288,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "molawyersmedia.com": {
     "dr": 63,
-    "traffic": 915,
+    "traffic": 856,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "njbiz.com": {
     "dr": 77,
-    "traffic": 9352,
+    "traffic": 9039,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "neworleanscitybusiness.com": {
     "dr": 70,
-    "traffic": 1051,
+    "traffic": 1035,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nydailyrecord.com": {
     "dr": 58,
-    "traffic": 1850,
+    "traffic": 1876,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nclawyersweekly.com": {
     "dr": 57,
-    "traffic": 212,
+    "traffic": 262,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "petage.com": {
     "dr": 71,
-    "traffic": 711,
+    "traffic": 757,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rilawyersweekly.com": {
     "dr": 49,
@@ -5070,493 +5728,563 @@ export const AHREFS_BATCH_METRICS = {
   },
   "rbj.net": {
     "dr": 72,
-    "traffic": 3425,
+    "traffic": 3830,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sclawyersweekly.com": {
     "dr": 51,
-    "traffic": 87,
+    "traffic": 88,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "journalrecord.com": {
     "dr": 73,
-    "traffic": 5018,
+    "traffic": 5456,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "virginiabusiness.com": {
     "dr": 76,
-    "traffic": 8039,
+    "traffic": 7984,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "valawyersweekly.com": {
     "dr": 66,
-    "traffic": 836,
+    "traffic": 811,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wf-vision.com": {
     "dr": 52,
-    "traffic": 103,
+    "traffic": 102,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wislawjournal.com": {
     "dr": 65,
-    "traffic": 666,
+    "traffic": 626,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "flaunt.com": {
     "dr": 77,
-    "traffic": 127331,
+    "traffic": 128088,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fashiontimes.co.uk": {
     "dr": 48,
-    "traffic": 81872,
+    "traffic": 80075,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "medicaldaily.co.uk": {
     "dr": 21,
-    "traffic": 42,
+    "traffic": 79,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "techtimes.co.uk": {
     "dr": 47,
-    "traffic": 6989,
+    "traffic": 7206,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "elle.ua": {
     "dr": 70,
-    "traffic": 54083,
+    "traffic": 53921,
     "organicCountry": "Ukraine",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fastcompany.mx": {
     "dr": 52,
-    "traffic": 1033,
+    "traffic": 985,
     "organicCountry": "Mexico",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lofficielmonaco.com": {
     "dr": 61,
-    "traffic": 282,
+    "traffic": 266,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fxstreet.com": {
     "dr": 79,
-    "traffic": 457578,
+    "traffic": 452461,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailypioneer.com": {
     "dr": 77,
-    "traffic": 33555,
+    "traffic": 30884,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gulf-times.com": {
     "dr": 77,
-    "traffic": 33608,
+    "traffic": 34803,
     "organicCountry": "Qatar",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nl.mashable.com": {
     "dr": 91,
-    "traffic": 10309,
+    "traffic": 10412,
     "organicCountry": "Netherlands",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "citizensvoice.com": {
     "dr": 70,
-    "traffic": 42530,
+    "traffic": 42151,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "delcotimes.com": {
     "dr": 73,
-    "traffic": 74115,
+    "traffic": 73913,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "denverpost.com": {
     "dr": 87,
-    "traffic": 159096,
+    "traffic": 158290,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "news-herald.com": {
     "dr": 72,
-    "traffic": 17241,
+    "traffic": 16967,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pottsmerc.com": {
     "dr": 69,
-    "traffic": 6525,
+    "traffic": 6516,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pressenterprise.com": {
     "dr": 71,
-    "traffic": 13609,
+    "traffic": 13661,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "siliconvalley.com": {
     "dr": 74,
-    "traffic": 2589,
+    "traffic": 2476,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "themorningsun.com": {
     "dr": 64,
-    "traffic": 8788,
+    "traffic": 8371,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thereporteronline.com": {
     "dr": 65,
-    "traffic": 2727,
+    "traffic": 2697,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "troyrecord.com": {
     "dr": 65,
-    "traffic": 4397,
+    "traffic": 4269,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "twincities.com": {
     "dr": 81,
-    "traffic": 74668,
+    "traffic": 70482,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "whittierdailynews.com": {
     "dr": 65,
-    "traffic": 7174,
+    "traffic": 7278,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "21oak.com": {
     "dr": 44,
-    "traffic": 276,
+    "traffic": 254,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hollywoodunlocked.com": {
     "dr": 57,
-    "traffic": 1267,
+    "traffic": 1256,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "orangecoast.com": {
     "dr": 71,
-    "traffic": 1581,
+    "traffic": 1649,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pasadenamag.com": {
     "dr": 51,
-    "traffic": 807,
+    "traffic": 787,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "womansworld.com": {
     "dr": 77,
-    "traffic": 61371,
+    "traffic": 62222,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "baltimoresun.com": {
     "dr": 86,
-    "traffic": 48379,
+    "traffic": 69043,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bostonherald.com": {
     "dr": 82,
-    "traffic": 67919,
+    "traffic": 66609,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailycamera.com": {
     "dr": 78,
-    "traffic": 25642,
+    "traffic": 19582,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chicagotribune.com": {
     "dr": 90,
-    "traffic": 374109,
+    "traffic": 374140,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailybulletin.com": {
     "dr": 73,
-    "traffic": 7306,
+    "traffic": 6877,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eastbaytimes.com": {
     "dr": 78,
-    "traffic": 26751,
+    "traffic": 25976,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "courant.com": {
     "dr": 82,
-    "traffic": 89255,
+    "traffic": 89005,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailynews.com": {
     "dr": 81,
-    "traffic": 43849,
+    "traffic": 40070,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mercurynews.com": {
     "dr": 87,
-    "traffic": 153959,
+    "traffic": 127317,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nydailynews.com": {
     "dr": 88,
-    "traffic": 304489,
+    "traffic": 282172,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ocregister.com": {
     "dr": 84,
-    "traffic": 71091,
+    "traffic": 70338,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "orlandosentinel.com": {
     "dr": 84,
-    "traffic": 43960,
+    "traffic": 43613,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pasadenastarnews.com": {
     "dr": 73,
-    "traffic": 6593,
+    "traffic": 6504,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "presstelegram.com": {
     "dr": 75,
-    "traffic": 5598,
+    "traffic": 5424,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sandiegouniontribune.com": {
     "dr": 86,
-    "traffic": 136066,
+    "traffic": 136798,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sgvtribune.com": {
     "dr": 72,
-    "traffic": 8298,
+    "traffic": 8213,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "spinmagazine.com": {
     "dr": 79,
-    "traffic": 3312,
+    "traffic": 3550,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sun-sentinel.com": {
     "dr": 84,
-    "traffic": 67323,
+    "traffic": 63777,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mcall.com": {
     "dr": 79,
-    "traffic": 105964,
+    "traffic": 108515,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theoaklandpress.com": {
     "dr": 74,
-    "traffic": 6049,
+    "traffic": 7100,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pilotonline.com": {
     "dr": 80,
-    "traffic": 38686,
+    "traffic": 32885,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ibtimes.co.uk": {
     "dr": 84,
-    "traffic": 184374,
+    "traffic": 228939,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailycaller.com": {
     "dr": 81,
-    "traffic": 116459,
+    "traffic": 116427,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lamag.com": {
     "dr": 81,
-    "traffic": 46986,
+    "traffic": 46956,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lifeandstylemag.com": {
     "dr": 73,
-    "traffic": 21713,
+    "traffic": 21394,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "soapoperadigest.com": {
     "dr": 59,
-    "traffic": 56253,
+    "traffic": 56099,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "reuters.com": {
     "dr": 93,
-    "traffic": 5728577,
+    "traffic": 6104743,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "playboy.nl": {
     "dr": 38,
-    "traffic": 29895,
+    "traffic": 30849,
     "organicCountry": "Netherlands",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "betmentor.com": {
     "dr": 57,
-    "traffic": 183037,
+    "traffic": 174760,
     "organicCountry": "Uganda",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "abc-gcc.net": {
     "dr": 34,
-    "traffic": 3449,
+    "traffic": 3476,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "batemansbaypost.com.au": {
     "dr": 43,
-    "traffic": 2177,
+    "traffic": 2180,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "billboard.it": {
     "dr": 54,
-    "traffic": 5243,
+    "traffic": 5099,
     "organicCountry": "Italy",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "esquire.com.au": {
     "dr": 53,
-    "traffic": 9123,
+    "traffic": 8932,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fault-magazine.com": {
     "dr": 58,
-    "traffic": 153,
+    "traffic": 115,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "grazia.hr": {
     "dr": 56,
-    "traffic": 8825,
+    "traffic": 9538,
     "organicCountry": "Croatia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gulfconstructiononline.com": {
     "dr": 59,
@@ -5574,59 +6302,67 @@ export const AHREFS_BATCH_METRICS = {
   },
   "thegleaner.com": {
     "dr": 52,
-    "traffic": 2208,
+    "traffic": 1042,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "houseandgarden.co.za": {
     "dr": 59,
-    "traffic": 2192,
+    "traffic": 2140,
     "organicCountry": "South Africa",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "starcourier.com": {
     "dr": 42,
-    "traffic": 515,
+    "traffic": 487,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "menshealth.com.au": {
     "dr": 64,
-    "traffic": 10523,
+    "traffic": 10454,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-37-33.csv"
+    "source": "batch_analysis_2026-12-26_14-37-33.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mercedsunstar.com": {
     "dr": 70,
-    "traffic": 18008,
+    "traffic": 16122,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ognnews.com": {
     "dr": 52,
-    "traffic": 670,
+    "traffic": 634,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bellinghamherald.com": {
     "dr": 73,
-    "traffic": 12284,
+    "traffic": 12591,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "daily-jeff.com": {
     "dr": 52,
-    "traffic": 3083,
+    "traffic": 3087,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thedailypour.com": {
     "dr": 63,
@@ -5644,297 +6380,339 @@ export const AHREFS_BATCH_METRICS = {
   },
   "tri-cityherald.com": {
     "dr": 73,
-    "traffic": 19767,
+    "traffic": 23812,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "womenshealth.com.au": {
     "dr": 68,
-    "traffic": 13885,
+    "traffic": 14286,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bnd.com": {
     "dr": 73,
-    "traffic": 13520,
+    "traffic": 15760,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bradenton.com": {
     "dr": 74,
-    "traffic": 30194,
+    "traffic": 29832,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bustle.com": {
     "dr": 88,
-    "traffic": 176407,
+    "traffic": 178420,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "centredaily.com": {
     "dr": 74,
-    "traffic": 590950,
+    "traffic": 591075,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "charlotteobserver.com": {
     "dr": 82,
-    "traffic": 78461,
+    "traffic": 79480,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "eleconomista.com.mx": {
     "dr": 82,
-    "traffic": 581191,
+    "traffic": 469277,
     "organicCountry": "Mexico",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "elitedaily.com": {
     "dr": 82,
-    "traffic": 140087,
+    "traffic": 144765,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fatherly.com": {
     "dr": 78,
-    "traffic": 30387,
+    "traffic": 31095,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fhm.com": {
     "dr": 60,
-    "traffic": 5302,
+    "traffic": 5460,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "star-telegram.com": {
     "dr": 80,
-    "traffic": 57345,
+    "traffic": 57586,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "harpersbazaar.com.au": {
     "dr": 73,
-    "traffic": 129311,
+    "traffic": 128696,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "idahostatesman.com": {
     "dr": 78,
-    "traffic": 19631,
+    "traffic": 51776,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "inverse.com": {
     "dr": 83,
-    "traffic": 66161,
+    "traffic": 67721,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kansascity.com": {
     "dr": 83,
-    "traffic": 125065,
+    "traffic": 121152,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kansas.com": {
     "dr": 78,
-    "traffic": 166528,
+    "traffic": 155587,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "kentucky.com": {
     "dr": 79,
-    "traffic": 34658,
+    "traffic": 35521,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mcclatchydc.com": {
     "dr": 77,
-    "traffic": 657,
+    "traffic": 659,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "miamiherald.com": {
     "dr": 87,
-    "traffic": 418588,
+    "traffic": 388572,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mic.com": {
     "dr": 83,
-    "traffic": 8417,
+    "traffic": 8631,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "myrtlebeachonline.com": {
     "dr": 72,
-    "traffic": 13618,
+    "traffic": 11100,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nylon.com": {
     "dr": 80,
-    "traffic": 54314,
+    "traffic": 55647,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "romper.com": {
     "dr": 78,
-    "traffic": 37069,
+    "traffic": 38931,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sanluisobispo.com": {
     "dr": 75,
-    "traffic": 22862,
+    "traffic": 21083,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "scarymommy.com": {
     "dr": 79,
-    "traffic": 162888,
+    "traffic": 164492,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sunherald.com": {
     "dr": 74,
-    "traffic": 22094,
+    "traffic": 19714,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fresnobee.com": {
     "dr": 78,
-    "traffic": 24372,
+    "traffic": 22646,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldonline.com": {
     "dr": 73,
-    "traffic": 11154,
+    "traffic": 10366,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldsun.com": {
     "dr": 72,
-    "traffic": 8708,
+    "traffic": 7128,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "islandpacket.com": {
     "dr": 73,
-    "traffic": 15195,
+    "traffic": 15207,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "modbee.com": {
     "dr": 74,
-    "traffic": 16263,
+    "traffic": 16273,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newsobserver.com": {
     "dr": 82,
-    "traffic": 65048,
+    "traffic": 72471,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenewstribune.com": {
     "dr": 78,
-    "traffic": 38109,
+    "traffic": 34769,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thenextweb.com": {
     "dr": 90,
-    "traffic": 31526,
+    "traffic": 43981,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theolympian.com": {
     "dr": 74,
-    "traffic": 20330,
+    "traffic": 12734,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sacbee.com": {
     "dr": 84,
-    "traffic": 258401,
+    "traffic": 143261,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sbsun.com": {
     "dr": 73,
-    "traffic": 20116,
+    "traffic": 19959,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thestate.com": {
     "dr": 78,
-    "traffic": 86784,
+    "traffic": 72882,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thezoereport.com": {
     "dr": 81,
-    "traffic": 29191,
+    "traffic": 29238,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thestreet.com": {
     "dr": 87,
-    "traffic": 671560,
+    "traffic": 631042,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tradearabia.com": {
     "dr": 73,
-    "traffic": 807,
+    "traffic": 809,
     "organicCountry": "Bahrain",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "healthmagazine.ae": {
     "dr": 50,
@@ -5945,101 +6723,115 @@ export const AHREFS_BATCH_METRICS = {
   },
   "glamour.co.za": {
     "dr": 65,
-    "traffic": 3868,
+    "traffic": 3515,
     "organicCountry": "South Africa",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gq.co.za": {
     "dr": 69,
-    "traffic": 2487,
+    "traffic": 2480,
     "organicCountry": "South Africa",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "armidaleexpress.com.au": {
     "dr": 48,
-    "traffic": 1509,
+    "traffic": 1522,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "begadistrictnews.com.au": {
     "dr": 62,
-    "traffic": 1665,
+    "traffic": 1672,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bendigoadvertiser.com.au": {
     "dr": 66,
-    "traffic": 14742,
+    "traffic": 14880,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "billboard-japan.com": {
     "dr": 72,
-    "traffic": 60894,
+    "traffic": 72600,
     "organicCountry": "Japan",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bluemountainsgazette.com.au": {
     "dr": 60,
-    "traffic": 2195,
+    "traffic": 2224,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bordermail.com.au": {
     "dr": 67,
-    "traffic": 19273,
+    "traffic": 23437,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "centralwesterndaily.com.au": {
     "dr": 57,
-    "traffic": 11394,
+    "traffic": 11160,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyliberal.com.au": {
     "dr": 58,
-    "traffic": 6705,
+    "traffic": 6047,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dazed.me": {
     "dr": 55,
-    "traffic": 492,
+    "traffic": 609,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ellequebec.com": {
     "dr": 65,
-    "traffic": 22248,
+    "traffic": 22963,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heraldnews.com": {
     "dr": 72,
-    "traffic": 20287,
+    "traffic": 19712,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "farmweekly.com.au": {
     "dr": 63,
-    "traffic": 493,
+    "traffic": 495,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hawkesburygazette.com.au": {
     "dr": 52,
@@ -6050,10 +6842,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "illawarramercury.com.au": {
     "dr": 72,
-    "traffic": 26190,
+    "traffic": 25999,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "itp.live": {
     "dr": 43,
@@ -6064,283 +6857,323 @@ export const AHREFS_BATCH_METRICS = {
   },
   "maitlandmercury.com.au": {
     "dr": 53,
-    "traffic": 4329,
+    "traffic": 4164,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mandurahmail.com.au": {
     "dr": 53,
-    "traffic": 1205,
+    "traffic": 1718,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newcastleherald.com.au": {
     "dr": 73,
-    "traffic": 36444,
+    "traffic": 36081,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northerndailyleader.com.au": {
     "dr": 61,
-    "traffic": 5861,
+    "traffic": 6028,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "northweststar.com.au": {
     "dr": 58,
-    "traffic": 954,
+    "traffic": 1018,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "portnews.com.au": {
     "dr": 58,
-    "traffic": 4561,
+    "traffic": 4537,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "queenslandcountrylife.com.au": {
     "dr": 67,
-    "traffic": 1429,
+    "traffic": 1422,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "southcoastregister.com.au": {
     "dr": 56,
-    "traffic": 3933,
+    "traffic": 3992,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "southernhighlandnews.com.au": {
     "dr": 55,
-    "traffic": 2165,
+    "traffic": 2137,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theadvocate.com.au": {
     "dr": 64,
-    "traffic": 31957,
+    "traffic": 35854,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thecourier.com.au": {
     "dr": 71,
-    "traffic": 27271,
+    "traffic": 45804,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dailyadvertiser.com.au": {
     "dr": 57,
-    "traffic": 13397,
+    "traffic": 13006,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "the-daily-record.com": {
     "dr": 63,
-    "traffic": 15973,
+    "traffic": 14875,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "examiner.com.au": {
     "dr": 71,
-    "traffic": 37945,
+    "traffic": 37372,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theland.com.au": {
     "dr": 70,
-    "traffic": 1920,
+    "traffic": 1755,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "standard.net.au": {
     "dr": 64,
-    "traffic": 30424,
+    "traffic": 22416,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "westernadvocate.com.au": {
     "dr": 57,
-    "traffic": 9401,
+    "traffic": 9028,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "attitude.co.uk": {
     "dr": 74,
-    "traffic": 24004,
+    "traffic": 23892,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "lawandcrime.com": {
     "dr": 75,
-    "traffic": 5744,
+    "traffic": 5448,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "livemint.com": {
     "dr": 89,
-    "traffic": 3205965,
+    "traffic": 2422306,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mediaite.com": {
     "dr": 79,
-    "traffic": 145963,
+    "traffic": 112461,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "avclub.com": {
     "dr": 83,
-    "traffic": 172881,
+    "traffic": 164515,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "jezebel.com": {
     "dr": 82,
-    "traffic": 23550,
+    "traffic": 25559,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pastemagazine.com": {
     "dr": 82,
-    "traffic": 173414,
+    "traffic": 160457,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "azcentral.com": {
     "dr": 87,
-    "traffic": 194453,
+    "traffic": 176356,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "freep.com": {
     "dr": 86,
-    "traffic": 309335,
+    "traffic": 302984,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "due.com": {
     "dr": 76,
-    "traffic": 4328,
+    "traffic": 4201,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ellecanada.com": {
     "dr": 75,
-    "traffic": 20506,
+    "traffic": 17700,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "latintimes.com": {
     "dr": 76,
-    "traffic": 130115,
+    "traffic": 101265,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "medicaldaily.com": {
     "dr": 81,
-    "traffic": 27686,
+    "traffic": 21132,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "njherald.com": {
     "dr": 69,
-    "traffic": 8583,
+    "traffic": 8591,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "palmbeachpost.com": {
     "dr": 81,
-    "traffic": 82224,
+    "traffic": 76344,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dispatch.com": {
     "dr": 83,
-    "traffic": 92859,
+    "traffic": 86057,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "detroitnews.com": {
     "dr": 84,
-    "traffic": 213037,
+    "traffic": 221003,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "themanual.com": {
     "dr": 77,
-    "traffic": 19371,
+    "traffic": 18976,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "oklahoman.com": {
     "dr": 81,
-    "traffic": 76491,
+    "traffic": 72017,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tennessean.com": {
     "dr": 84,
-    "traffic": 107174,
+    "traffic": 106401,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wickedlocal.com": {
     "dr": 80,
-    "traffic": 5308,
+    "traffic": 5173,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "elle.in": {
     "dr": 74,
-    "traffic": 43375,
+    "traffic": 44558,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fashiontimes.com": {
     "dr": 57,
-    "traffic": 1010,
+    "traffic": 954,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "congress.net": {
     "dr": 46,
@@ -6351,129 +7184,147 @@ export const AHREFS_BATCH_METRICS = {
   },
   "marieclaire.nl": {
     "dr": 58,
-    "traffic": 5990,
+    "traffic": 6542,
     "organicCountry": "Netherlands",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rollingstone.co.uk": {
     "dr": 74,
-    "traffic": 5071,
+    "traffic": 5457,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "birdsandblooms.com": {
     "dr": 72,
-    "traffic": 150429,
+    "traffic": 149512,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "businesstoday.me": {
     "dr": 52,
-    "traffic": 127,
+    "traffic": 126,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "canadianbusiness.com": {
     "dr": 76,
-    "traffic": 4373,
+    "traffic": 2240,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ceo-middleeast.com": {
     "dr": 46,
-    "traffic": 127,
+    "traffic": 176,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cnbce.com": {
     "dr": 63,
-    "traffic": 234574,
+    "traffic": 236717,
     "organicCountry": "Türkiye",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cbnme.com": {
     "dr": 65,
-    "traffic": 2104,
+    "traffic": 2036,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cosmopolitanme.com": {
     "dr": 70,
-    "traffic": 10524,
+    "traffic": 11021,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "design-middleeast.com": {
     "dr": 57,
-    "traffic": 405,
+    "traffic": 381,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "entrepreneuralarabiya.com": {
     "dr": 50,
-    "traffic": 41,
+    "traffic": 42,
     "organicCountry": "Saudi Arabia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "esquireme.com": {
     "dr": 70,
-    "traffic": 5218,
+    "traffic": 5194,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "facty.com": {
     "dr": 53,
-    "traffic": 1592,
+    "traffic": 1616,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "foodandwineespanol.com": {
     "dr": 56,
-    "traffic": 6325,
+    "traffic": 6148,
     "organicCountry": "Mexico",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "forbes.com.tr": {
     "dr": 61,
-    "traffic": 54542,
+    "traffic": 54676,
     "organicCountry": "Türkiye",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "forbes.co": {
     "dr": 76,
-    "traffic": 24958,
+    "traffic": 24194,
     "organicCountry": "Colombia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theleader.com.au": {
     "dr": 71,
-    "traffic": 4333,
+    "traffic": 4328,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "harpersbazaararabia.com": {
     "dr": 74,
-    "traffic": 12365,
+    "traffic": 12035,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "heywise.com": {
     "dr": 34,
@@ -6484,52 +7335,59 @@ export const AHREFS_BATCH_METRICS = {
   },
   "hotelandcatering.com": {
     "dr": 58,
-    "traffic": 330,
+    "traffic": 322,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "instyle.mx": {
     "dr": 54,
-    "traffic": 26127,
+    "traffic": 26478,
     "organicCountry": "Mexico",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "marieclaire.ua": {
     "dr": 63,
-    "traffic": 6055,
+    "traffic": 5595,
     "organicCountry": "Ukraine",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "masala.com": {
     "dr": 54,
-    "traffic": 4855,
+    "traffic": 2719,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thegetaway.com": {
     "dr": 27,
-    "traffic": 803,
+    "traffic": 799,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thehabitat.com": {
     "dr": 15,
-    "traffic": 275,
+    "traffic": 285,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "topgearmiddleeast.com": {
     "dr": 24,
-    "traffic": 1209,
+    "traffic": 1178,
     "organicCountry": "Saudi Arabia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "topbusinesssoftware.com": {
     "dr": 73,
@@ -6547,157 +7405,179 @@ export const AHREFS_BATCH_METRICS = {
   },
   "travelandleisure-es.com": {
     "dr": 56,
-    "traffic": 6412,
+    "traffic": 6346,
     "organicCountry": "Argentina",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "watchpro.com": {
     "dr": 72,
-    "traffic": 4481,
+    "traffic": 4433,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "india.entrepreneur.com": {
     "dr": 91,
-    "traffic": 4838,
+    "traffic": 4240,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "player.one": {
     "dr": 59,
-    "traffic": 4982,
+    "traffic": 4728,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "arabianbusiness.com": {
     "dr": 81,
-    "traffic": 89875,
+    "traffic": 86821,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "askmen.com": {
     "dr": 79,
-    "traffic": 53767,
+    "traffic": 56440,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "news.bitcoin.com": {
     "dr": 85,
-    "traffic": 1348617,
+    "traffic": 1284848,
     "organicCountry": "Italy",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gearpatrol.com": {
     "dr": 80,
-    "traffic": 219010,
+    "traffic": 272839,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dpreview.com": {
     "dr": 83,
-    "traffic": 925215,
+    "traffic": 811138,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "calgarysun.com": {
     "dr": 72,
-    "traffic": 22067,
+    "traffic": 20582,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "canada.com": {
     "dr": 80,
-    "traffic": 7995,
+    "traffic": 8369,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "canoe.com": {
     "dr": 72,
-    "traffic": 33135,
+    "traffic": 34274,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "chatelaine.com": {
     "dr": 77,
-    "traffic": 81362,
+    "traffic": 79476,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "edmontonjournal.com": {
     "dr": 79,
-    "traffic": 62702,
+    "traffic": 64809,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "edmontonsun.com": {
     "dr": 71,
-    "traffic": 22896,
+    "traffic": 23424,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "mena.entrepreneur.com": {
     "dr": 91,
-    "traffic": 1837,
+    "traffic": 1883,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "uk.entrepreneur.com": {
     "dr": 91,
-    "traffic": 649,
+    "traffic": 686,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "standard.co.uk": {
     "dr": 89,
-    "traffic": 2506096,
+    "traffic": 2119733,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "familyhandyman.com": {
     "dr": 85,
-    "traffic": 329877,
+    "traffic": 334781,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "fashionmagazine.com": {
     "dr": 75,
-    "traffic": 12364,
+    "traffic": 12553,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "forbes.com.mx": {
     "dr": 82,
-    "traffic": 292273,
+    "traffic": 288335,
     "organicCountry": "Mexico",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "graziamagazine.com/me": {
     "dr": 76,
-    "traffic": 60236,
+    "traffic": 61878,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hellomagazine.com/ca": {
     "dr": 82,
@@ -6708,493 +7588,563 @@ export const AHREFS_BATCH_METRICS = {
   },
   "nordic.ign.com": {
     "dr": 89,
-    "traffic": 14419,
+    "traffic": 14481,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "independent.co.uk": {
     "dr": 91,
-    "traffic": 4904711,
+    "traffic": 5138586,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "inman.com": {
     "dr": 83,
-    "traffic": 8711,
+    "traffic": 8102,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ibtimes.com": {
     "dr": 86,
-    "traffic": 112990,
+    "traffic": 98154,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "investing.com": {
     "dr": 90,
-    "traffic": 70362384,
+    "traffic": 70212812,
     "organicCountry": "Türkiye",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "au.investing.com": {
     "dr": 90,
-    "traffic": 132239,
+    "traffic": 131029,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ca.investing.com": {
     "dr": 90,
-    "traffic": 352253,
+    "traffic": 331229,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cn.investing.com": {
     "dr": 90,
-    "traffic": 810457,
+    "traffic": 794138,
     "organicCountry": "Taiwan",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hk.investing.com": {
     "dr": 90,
-    "traffic": 707856,
+    "traffic": 743199,
     "organicCountry": "Taiwan",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "za.investing.com": {
     "dr": 90,
-    "traffic": 148079,
+    "traffic": 145390,
     "organicCountry": "South Africa",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "uk.investing.com": {
     "dr": 90,
-    "traffic": 625040,
+    "traffic": 613431,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "latimes.com": {
     "dr": 92,
-    "traffic": 2239369,
+    "traffic": 2244196,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "leaderpost.com": {
     "dr": 74,
-    "traffic": 14149,
+    "traffic": 14356,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "linuxjournal.com": {
     "dr": 81,
-    "traffic": 7353,
+    "traffic": 7397,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "macworld.com": {
     "dr": 86,
-    "traffic": 498463,
+    "traffic": 501592,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "macleans.ca": {
     "dr": 82,
-    "traffic": 25126,
+    "traffic": 24958,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "muscleandfitness.com": {
     "dr": 77,
-    "traffic": 132379,
+    "traffic": 131507,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pcworld.com": {
     "dr": 88,
-    "traffic": 984994,
+    "traffic": 814905,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "perezhilton.com": {
     "dr": 75,
-    "traffic": 45410,
+    "traffic": 45358,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pix11.com": {
     "dr": 81,
-    "traffic": 86404,
+    "traffic": 82716,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rd.com": {
     "dr": 86,
-    "traffic": 2202628,
+    "traffic": 2359061,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "securityboulevard.com": {
     "dr": 82,
-    "traffic": 3091,
+    "traffic": 3054,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "tasteofhome.com": {
     "dr": 84,
-    "traffic": 2974065,
+    "traffic": 2956267,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "techadvisor.com": {
     "dr": 81,
-    "traffic": 2753068,
+    "traffic": 2759768,
     "organicCountry": "France",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "canberratimes.com.au": {
     "dr": 81,
-    "traffic": 73940,
+    "traffic": 71546,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thehealthy.com": {
     "dr": 79,
-    "traffic": 65419,
+    "traffic": 67898,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thestarphoenix.com": {
     "dr": 74,
-    "traffic": 23661,
+    "traffic": 27687,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "africa.time.com": {
     "dr": 92,
-    "traffic": 7690,
+    "traffic": 7839,
     "organicCountry": "Bangladesh",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "todaysparent.com": {
     "dr": 78,
-    "traffic": 80898,
+    "traffic": 79850,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "torontolife.com": {
     "dr": 79,
-    "traffic": 60053,
+    "traffic": 57785,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "windsorstar.com": {
     "dr": 75,
-    "traffic": 22879,
+    "traffic": 22932,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "foreignpolicyjournal.com": {
     "dr": 72,
-    "traffic": 41451,
+    "traffic": 56544,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hotelbusiness.com": {
     "dr": 74,
-    "traffic": 1712,
+    "traffic": 1698,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rollingstone.it": {
     "dr": 71,
-    "traffic": 86221,
+    "traffic": 86691,
     "organicCountry": "Italy",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "clashmusic.com": {
     "dr": 76,
-    "traffic": 5632,
+    "traffic": 13318,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "digitaltrends.com": {
     "dr": 89,
-    "traffic": 525276,
+    "traffic": 587786,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "casinomentor.com": {
     "dr": 76,
-    "traffic": 118648,
+    "traffic": 138569,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "calgaryherald.com": {
     "dr": 81,
-    "traffic": 63816,
+    "traffic": 79216,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "financialpost.com": {
     "dr": 86,
-    "traffic": 39702,
+    "traffic": 36843,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "montrealgazette.com": {
     "dr": 81,
-    "traffic": 126097,
+    "traffic": 121094,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nationalpost.com": {
     "dr": 86,
-    "traffic": 425159,
+    "traffic": 414906,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ottawacitizen.com": {
     "dr": 81,
-    "traffic": 84340,
+    "traffic": 83544,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-40-12.csv"
+    "source": "batch_analysis_2026-12-26_14-40-12.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "ottawasun.com": {
     "dr": 71,
-    "traffic": 22965,
+    "traffic": 22134,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theprovince.com": {
     "dr": 75,
-    "traffic": 35847,
+    "traffic": 38022,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "torontosun.com": {
     "dr": 81,
-    "traffic": 414611,
+    "traffic": 412718,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "vancouversun.com": {
     "dr": 84,
-    "traffic": 94489,
+    "traffic": 94468,
     "organicCountry": "Canada",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cio.com": {
     "dr": 89,
-    "traffic": 40760,
+    "traffic": 40512,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "complex.com": {
     "dr": 86,
-    "traffic": 665273,
+    "traffic": 673220,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "computerworld.com": {
     "dr": 89,
-    "traffic": 86302,
+    "traffic": 72085,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "csoonline.com": {
     "dr": 87,
-    "traffic": 51768,
+    "traffic": 53703,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "entrepreneur.com": {
     "dr": 91,
-    "traffic": 293962,
+    "traffic": 274895,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "geekwire.com": {
     "dr": 87,
-    "traffic": 58729,
+    "traffic": 38388,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gulfbusiness.com": {
     "dr": 78,
-    "traffic": 8255,
+    "traffic": 75695,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "de.ign.com": {
     "dr": 89,
-    "traffic": 50985,
+    "traffic": 50327,
     "organicCountry": "Germany",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "infoworld.com": {
     "dr": 87,
-    "traffic": 36621,
+    "traffic": 22973,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "networkworld.com": {
     "dr": 85,
-    "traffic": 19559,
+    "traffic": 19220,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "techcrunch.com": {
     "dr": 92,
-    "traffic": 1097319,
+    "traffic": 1047921,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "usatoday.com": {
     "dr": 92,
-    "traffic": 12984246,
+    "traffic": 12874183,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "venturebeat.com": {
     "dr": 91,
-    "traffic": 5466,
+    "traffic": 5658,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "techlicious.com": {
     "dr": 73,
-    "traffic": 21980,
+    "traffic": 23855,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "adweek.com": {
     "dr": 91,
-    "traffic": 47089,
+    "traffic": 46170,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "decrypt.co": {
     "dr": 85,
-    "traffic": 35801,
+    "traffic": 44897,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gulfnews.com": {
     "dr": 87,
-    "traffic": 1986855,
+    "traffic": 1985182,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theblock.co": {
     "dr": 85,
-    "traffic": 190775,
+    "traffic": 193784,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "emirateswoman.com": {
     "dr": 71,
-    "traffic": 3038,
+    "traffic": 3012,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "forbes.ua": {
     "dr": 78,
-    "traffic": 100187,
+    "traffic": 100690,
     "organicCountry": "Ukraine",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "apac.entrepreneur.com": {
     "dr": 91,
-    "traffic": 528,
+    "traffic": 558,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "slashdot.org": {
     "dr": 88,
-    "traffic": 90462,
+    "traffic": 88697,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sourceforge.net": {
     "dr": 93,
-    "traffic": 3991451,
+    "traffic": 4131308,
     "organicCountry": "India",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bitcoin.com": {
     "dr": 85,
-    "traffic": 1728053,
+    "traffic": 1665983,
     "organicCountry": "Netherlands",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "businesstraveller.com/middle-east": {
     "dr": 77,
@@ -7205,10 +8155,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "decider.com": {
     "dr": 78,
-    "traffic": 597970,
+    "traffic": 592078,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bizjournals.com/tampabay": {
     "dr": 91,
@@ -7233,10 +8184,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "bizjournals.com": {
     "dr": 91,
-    "traffic": 244062,
+    "traffic": 261359,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bizjournals.com/dallas": {
     "dr": 91,
@@ -7275,10 +8227,11 @@ export const AHREFS_BATCH_METRICS = {
   },
   "businessinsider.com": {
     "dr": 92,
-    "traffic": 3070121,
+    "traffic": 3052793,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "bizjournals.com/phoenix": {
     "dr": 91,
@@ -7359,101 +8312,115 @@ export const AHREFS_BATCH_METRICS = {
   },
   "maxim.com": {
     "dr": 77,
-    "traffic": 57663,
+    "traffic": 54648,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pagesix.com": {
     "dr": 83,
-    "traffic": 1377485,
+    "traffic": 1450097,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thehackernews.com": {
     "dr": 89,
-    "traffic": 292766,
+    "traffic": 321918,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "golfdigestme.com": {
     "dr": 42,
-    "traffic": 1491,
+    "traffic": 1534,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "moms.com": {
     "dr": 69,
-    "traffic": 5049,
+    "traffic": 4988,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "golfdigest.com": {
     "dr": 82,
-    "traffic": 215813,
+    "traffic": 212006,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "nypost.com": {
     "dr": 91,
-    "traffic": 7206143,
+    "traffic": 10199837,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "time.com": {
     "dr": 92,
-    "traffic": 1744528,
+    "traffic": 1764798,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "campaignme.com": {
     "dr": 74,
-    "traffic": 970880,
+    "traffic": 984296,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "saudigazette.com.sa": {
     "dr": 77,
-    "traffic": 23126,
+    "traffic": 23718,
     "organicCountry": "Saudi Arabia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "theepochtimes.com": {
     "dr": 83,
-    "traffic": 76187,
+    "traffic": 75676,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "forbes.com.au": {
     "dr": 77,
-    "traffic": 28986,
+    "traffic": 29066,
     "organicCountry": "Australia",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "usmagazine.com": {
     "dr": 84,
-    "traffic": 562990,
+    "traffic": 522089,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hardcoregamer.com": {
     "dr": 71,
-    "traffic": 107831,
+    "traffic": 113180,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "sourcingjournal.com": {
     "dr": 77,
@@ -7464,283 +8431,323 @@ export const AHREFS_BATCH_METRICS = {
   },
   "therichest.com": {
     "dr": 74,
-    "traffic": 83244,
+    "traffic": 81567,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thethings.com": {
     "dr": 71,
-    "traffic": 22807,
+    "traffic": 23524,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wwd.com": {
     "dr": 89,
-    "traffic": 321920,
+    "traffic": 321082,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thesportster.com": {
     "dr": 63,
-    "traffic": 63815,
+    "traffic": 65370,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "newstatesman.com": {
     "dr": 84,
-    "traffic": 22252,
+    "traffic": 21660,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "glamour.com": {
     "dr": 87,
-    "traffic": 869432,
+    "traffic": 876250,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "footballfancast.com": {
     "dr": 61,
-    "traffic": 44598,
+    "traffic": 39779,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "footballleagueworld.co.uk": {
     "dr": 56,
-    "traffic": 41501,
+    "traffic": 56736,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "vogue.ua": {
     "dr": 73,
-    "traffic": 84051,
+    "traffic": 79822,
     "organicCountry": "Ukraine",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "therealdeal.com": {
     "dr": 84,
-    "traffic": 59197,
+    "traffic": 56144,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "simpleflying.com": {
     "dr": 79,
-    "traffic": 478801,
+    "traffic": 484465,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "givemesport.com": {
     "dr": 75,
-    "traffic": 513346,
+    "traffic": 427881,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetravel.com": {
     "dr": 75,
-    "traffic": 121592,
+    "traffic": 101298,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "talksport.com": {
     "dr": 79,
-    "traffic": 838677,
+    "traffic": 822601,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "whatson.ae": {
     "dr": 71,
-    "traffic": 27914,
+    "traffic": 28234,
     "organicCountry": "United Arab Emirates",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hotcars.com": {
     "dr": 72,
-    "traffic": 103266,
+    "traffic": 104287,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "androidpolice.com": {
     "dr": 83,
-    "traffic": 378515,
+    "traffic": 440431,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "carbuzz.com": {
     "dr": 76,
-    "traffic": 468685,
+    "traffic": 478463,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "cbr.com": {
     "dr": 81,
-    "traffic": 1781491,
+    "traffic": 1741104,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "collider.com": {
     "dr": 83,
-    "traffic": 1378472,
+    "traffic": 1399208,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "dualshockers.com": {
     "dr": 74,
-    "traffic": 106679,
+    "traffic": 107172,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "howtogeek.com": {
     "dr": 89,
-    "traffic": 441885,
+    "traffic": 471864,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "makeuseof.com": {
     "dr": 87,
-    "traffic": 349204,
+    "traffic": 757860,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "movieweb.com": {
     "dr": 78,
-    "traffic": 638190,
+    "traffic": 655570,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "pocket-lint.com": {
     "dr": 80,
-    "traffic": 90755,
+    "traffic": 94205,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thegamer.com": {
     "dr": 80,
-    "traffic": 925953,
+    "traffic": 929550,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "topspeed.com": {
     "dr": 74,
-    "traffic": 61794,
+    "traffic": 62363,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "xda-developers.com": {
     "dr": 85,
-    "traffic": 284506,
+    "traffic": 279869,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gamerant.com": {
     "dr": 82,
-    "traffic": 867880,
+    "traffic": 872158,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "the-sun.com": {
     "dr": 82,
-    "traffic": 654639,
+    "traffic": 654209,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thesun.co.uk": {
     "dr": 89,
-    "traffic": 8480803,
+    "traffic": 8515399,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "thetimes.com": {
     "dr": 91,
-    "traffic": 2506383,
+    "traffic": 2428770,
     "organicCountry": "United Kingdom",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "coindesk.com": {
     "dr": 90,
-    "traffic": 1967936,
+    "traffic": 1996493,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "screenrant.com": {
     "dr": 85,
-    "traffic": 2418321,
+    "traffic": 2386559,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "variety.com": {
     "dr": 91,
-    "traffic": 1900000,
+    "traffic": 1836715,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "hollywoodreporter.com": {
     "dr": 91,
-    "traffic": 1402735,
+    "traffic": 1379496,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "rollingstone.com": {
     "dr": 91,
-    "traffic": 1507618,
+    "traffic": 1547085,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "gq.com": {
     "dr": 88,
-    "traffic": 979596,
+    "traffic": 1010230,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "polygon.com": {
     "dr": 86,
-    "traffic": 1067476,
+    "traffic": 1052476,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "wsj.com": {
     "dr": 93,
-    "traffic": 5271619,
+    "traffic": 5205487,
     "organicCountry": "United States",
     "checkedAt": "2026-12-26",
-    "source": "batch_analysis_2026-12-26_14-42-01.csv"
+    "source": "batch_analysis_2026-12-26_14-42-01.csv",
+    "trafficOrigin": "spreadsheet"
   },
   "the420.in": {
     "dr": 65,

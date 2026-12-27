@@ -15,8 +15,9 @@ export const SITES = PUBLISHER_CATALOG.map((entry) => {
   const batch = AHREFS_BATCH_METRICS[key];
   const withTraffic = batch
     ? { ...entry, traffic: batch.traffic ?? 0,
-      trafficSource: batch.traffic === null ? undefined : "https://app.ahrefs.com/site-explorer/overview/v2/subdomains/live?target=" + encodeURIComponent(key),
-      trafficPeriod: batch.checkedAt, trafficProvider: "Ahrefs organic" }
+      trafficSource: batch.traffic === null || batch.trafficOrigin === "spreadsheet" ? undefined : "https://app.ahrefs.com/site-explorer/overview/v2/subdomains/live?target=" + encodeURIComponent(key),
+      trafficPeriod: batch.trafficOrigin === "spreadsheet" ? undefined : batch.checkedAt,
+      trafficProvider: batch.trafficOrigin === "spreadsheet" ? "Provided spreadsheet" : "Ahrefs organic" }
     : ahrefs
     ? { ...entry, traffic: ahrefs.traffic, trafficSource: ahrefs.source, trafficPeriod: ahrefs.checkedAt, trafficProvider: "Ahrefs organic" }
     : !Number(entry.traffic) && reference
