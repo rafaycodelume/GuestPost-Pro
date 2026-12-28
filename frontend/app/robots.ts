@@ -13,6 +13,9 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/account", "/dashboard", "/orders", "/reset-password", "/verify-email"],
     },
-    ...(siteUrl ? { sitemap: new URL("/sitemap.xml", siteUrl).toString() } : {}),
+    ...(siteUrl ? { sitemap: [
+      new URL("/sitemap.xml", siteUrl).toString(),
+      new URL("/blogs/sitemap.xml", siteUrl).toString(),
+    ] } : {}),
   };
 }

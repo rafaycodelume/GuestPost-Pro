@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo";
-import { fetchPublishedBlogs } from "@/lib/blogs";
+import { blogSitemapEntries } from "@/lib/blog-sitemap";
 import { topicGuides } from "@/lib/topic-guides";
 
 const publicPaths = ["/", "/about", "/contact", "/privacy", "/terms", "/disclaimer"];
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
@@ -14,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: path === "/" ? "daily" : "monthly",
     priority: path === "/" ? 1 : path === "/about" || path === "/contact" ? 0.6 : 0.3,
   }));
-  const blogPosts = await fetchPublishedBlogs();
+  const blogEntries = await blogSitemapEntries(siteUrl);
   return [
     ...staticEntries,
     ...topicGuides.map((topic) => ({
@@ -22,12 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    { url: new URL("/blogs", siteUrl).toString(), changeFrequency: "weekly" as const, priority: 0.7 },
-    ...blogPosts.map((post) => ({
-      url: new URL(`/blogs/${post.slug}`, siteUrl).toString(),
-      lastModified: post.updatedAt,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
+    ...blogEntries,
   ];
 }
